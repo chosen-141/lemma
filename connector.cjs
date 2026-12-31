@@ -1,6 +1,10 @@
 // This file is bundled with the same data and calculators as the site by build-connector.cjs.
 const calculators = Object.keys(experiments);
-const ids = [...calculators, ...prompts.map((p) => p.id)];
+const ids = [
+  ...briefs.map((p) => p.id),
+  ...calculators,
+  ...prompts.map((p) => p.id),
+];
 const slug = { type: "string", enum: ids };
 const tool = (name, description, properties = {}, required = []) => ({
   name,
@@ -71,13 +75,15 @@ function run(name, args) {
     return {
       question: p.question,
       context: p.context || insights[id][0],
+      source: p.source,
+      output: p.output,
       reference:
         p.url ||
         "https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title),
       url,
       tasks: [
-        ...(spec?.tasks || [p.start, p.next]),
-        "Check a result independently.",
+        ...(p.next ? [p.start, p.next] : spec.tasks),
+        p.output || "Check a result independently.",
       ],
       inputs: spec?.inputs || [],
       examples: experiments[id]?.choices || [],

@@ -139,6 +139,7 @@ for (const [id, lab] of Object.entries(experiments)) {
 }
 const collectionOrder = Object.keys(experiments);
 function cover(p) {
+  if (p.art) return cover(find(p.art));
   if (p.prompt) return study(p);
   const spec = experiments[p.id];
   if (!spec) return picture(p.f);
@@ -157,7 +158,7 @@ function gallery(items, extra = "") {
     '">' +
     items
       .map((p) => {
-        const text = experiments[p.id]?.hook || info(p);
+        const text = p.question || info(p);
         return (
           '<a class="entry card" href="' +
           destination(p.id) +
@@ -168,16 +169,13 @@ function gallery(items, extra = "") {
           '</span></span><span class="caption"><small>' +
           esc(fields[p.f]) +
           " <span>·</span> " +
-          esc(p.topic) +
+          esc(typeOf(p)) +
           '</small><span class="name">' +
           esc(projectName(p)) +
           '</span><span class="summary">' +
           esc(text.length > 150 ? text.slice(0, 147) + "…" : text) +
           '</span><span class="cardMeta">' +
-          esc(formatName(p)) +
-          " · " +
-          tasksFor(p, false).length +
-          " tasks" +
+          esc(p.source || p.topic) +
           (contributorCount(p)
             ? " · " + contributorCount(p) + " contributors"
             : "") +
@@ -334,10 +332,18 @@ function bindRail() {
   return () => observer.disconnect();
 }
 function related(p) {
-  const more = collectionOrder
-    .map(find)
-    .filter((q) => q.f === p.f && q.id !== p.id)
-    .slice(0, 2);
+  const pool = projectList().filter(
+    (q) =>
+      q.f === p.f &&
+      q.id !== p.id &&
+      !q.kind &&
+      q.art !== (p.art || p.id) &&
+      q.id !== p.art,
+  );
+  const more = [
+    ...pool.filter((q) => q.topic === p.topic),
+    ...pool.filter((q) => q.topic !== p.topic),
+  ].slice(0, 2);
   return (
     '<section class="shelf">' +
     section(

@@ -21,27 +21,30 @@ with sync_playwright() as pw:
     def go(route):
         page.evaluate("r=>location.hash=r",route)
         page.wait_for_function("r=>page===r.split('/')[0]",arg=route)
-    assert L(".guidesGrid .plate").count()==4
+    assert L(".picks .card").count()==4
     assert page.evaluate("guides.length===12 && prompts.length===48")
     assert page.evaluate("prompts.every(p=>insights[p.id]?.length===5)")
     assert page.evaluate("projectList().every(p=>projectName(p)===p.title)")
+    assert page.evaluate("briefs.length===80 && new Set(projectList().map(p=>p.id)).size===140 && fields.every((_,f)=>projectList().filter(p=>p.f===f).length===35)")
+    assert page.evaluate("briefs.every(p=>markdownBrief(p).includes(p.url)&&markdownBrief(p).includes(p.output.slice(1)))")
     L('[data-act=match]').click()
     L("#matchField").select_option("3")
-    L("#matchMode").select_option("guide")
+    L("#matchMode").select_option("Guided project")
     L("#shuffle").click()
     assert "Astronomy" in L("#matchPick").inner_text()
     L("#matchPick .solid").click()
-    L(".check").wait_for()
+    L(".optionalCheck summary").wait_for()
     for slug in page.evaluate("prompts.map(p=>p.id)"):
         page.evaluate('s=>location.hash="project/"+s',slug)
         page.wait_for_function('s=>document.querySelector(".projectHead h1")?.textContent===find(s).title',arg=slug)
         assert "field-" in L(".projectHead .plate").evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
+        L(".optionalCheck summary").click()
         L('[data-guess=false]').click()
         assert "The answer is" in L("#why").inner_text()
         L('[data-guess=true]').click()
         assert L("#why").inner_text().startswith("Correct.")
     go("projects")
-    L("#scope").select_option("Investigation")
+    L("#scope").select_option("Guided project")
     assert L(".entry").count()==48
     L('[data-layout=list]').click()
     assert L(".listView .entry").count()==48

@@ -18,7 +18,7 @@ const disciplines = [
   [
     "ai",
     "AI / ML",
-    "Design controlled experiments on reasoning and generalization. Compare accuracy under the same budget.",
+    "Study what models learn, where they fail and whether published results hold on new data.",
     "Evaluate a model",
     "Clouds spiralling over the ocean",
   ],
@@ -48,7 +48,7 @@ const additions = [
     "Exoplanets",
     "How small a planet could we detect in the brightness measurements of a noisy star?",
     "A transiting planet blocks some of its star’s light. With a uniformly bright star and a non-grazing transit, the fractional dip is approximately the squared ratio of their radii. Starspots and eclipsing stars can also cause dips.",
-    "Vary the radius ratio in the simulator. Compare the depth to the amount of scatter, then check a known system in the NASA Exoplanet Archive.",
+    "Select a confirmed Kepler planet. Compare the published transit depth against the squared planet-to-star radius ratio and document possible reasons for a difference.",
     "https://exoplanetarchive.ipac.caltech.edu/",
   ],
   [
@@ -75,8 +75,9 @@ const additions = [
 for (const [id, f, title, topic, question, context, start, url] of additions) {
   problems.push({ id, f, title, topic, question, context, start, url });
 }
-const featured = ["sums", "sorting", "revision", "transit"];
+const featured = ["m-square-peg", "cs-roads", "ai-tydi", "a-radius-valley"];
 const projectList = () => [
+  ...briefs,
   ...collectionOrder.map(find),
   ...prompts,
   ...libraryProjects(),
@@ -124,7 +125,7 @@ function directory() {
     intro(
       "Lemma",
       "Research fields",
-      "Each field has its own projects and interactive tools. Pick a subject to get started.",
+      "Choose a field to see its projects and sources.",
     ) + fieldsView()
   );
 }
@@ -141,11 +142,7 @@ function fieldView(slug) {
       title,
       description,
       '<div class="actions">' +
-        go(
-          projectRoute(featured[f]) + "/lab",
-          labs[featured[f]].title,
-          "pill solid",
-        ) +
+        go(projectRoute(featured[f]), "Featured project", "pill solid") +
         `<a class="textlink" href="${localHref("write//Project/" + f)}">Start a project</a>` +
         jump("create/" + f, "Draft for GitHub", "textlink") +
         "</div>",
@@ -186,7 +183,7 @@ function explore() {
     action("match", "Help me choose") +
     writeLink("", "Start a project", "Project") +
     "</div>" +
-    '</div><p class="lead">Try one of 12 interactive labs in your browser or follow a research plan in 48 guided projects.</p></div>' +
+    '</div><p class="lead">Find an open problem, analyze public data or check a published result.</p></div>' +
     catalog()
   );
 }
@@ -220,10 +217,10 @@ function collective() {
           timeZone: "UTC",
         }),
       projectName(p),
-      experiments[p.id].hook,
+      p.question,
       '<div class="actions">' +
         go(projectRoute(p.id), "Open project", "pill solid") +
-        jump(projectRoute(p.id) + "/lab", "Try the tool", "light pill") +
+        jump(projectRoute(p.id) + "/tasks", "Research plan", "light pill") +
         "</div>",
     ) +
     cover(p) +
@@ -245,7 +242,7 @@ function taskKey(p, i) {
   );
 }
 function tasksFor(p, personal = true) {
-  const tasks = p.prompt
+  const tasks = p.next
     ? [p.start, p.next]
     : labs[p.id]?.tasks || [
         "Try a small case and explain what you learned.",
@@ -253,7 +250,9 @@ function tasksFor(p, personal = true) {
       ];
   return [
     ...tasks,
-    "Check a result independently. Explain what you reproduced or where your answer differs.",
+    p.output
+      ? "Share " + p.output.charAt(0).toLowerCase() + p.output.slice(1)
+      : "Check a result independently. Explain what you reproduced or where your answer differs.",
     ...sharedTasks(p).map((d) => d.title),
     ...(personal ? state.personal[p.id] || [] : []),
   ];
@@ -296,6 +295,55 @@ function discussion(p) {
     "</div></details>"
   );
 }
+function summaryOf(p) {
+  return p.prompt ? insights[p.id][0] : p.context || p.question;
+}
+function sourceName(p) {
+  return (
+    p.source ||
+    (p.kind
+      ? "Original proposal"
+      : p.url
+        ? new URL(p.url).hostname.replace(/^www\./, "")
+        : "")
+  );
+}
+function markdownBrief(p) {
+  return [
+    "# " + projectName(p),
+    fields[p.f] + " · " + typeOf(p),
+    p.question,
+    summaryOf(p),
+    "## Starting point",
+    p.url
+      ? sourceName(p) + "\n" + p.url
+      : "https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title),
+    "## Research plan",
+    ...tasksFor(p, false).map((t, i) => i + 1 + ". " + t),
+    "## Findings\n\n",
+    "## Limitations\n\n",
+    "## References\n\n",
+    "https://chosen-141.github.io/lemma/#project/" + p.id,
+  ].join("\n\n");
+}
+function overviewText(p) {
+  return `<section class="briefLayout"><article>
+ <h2>Background</h2><p>${esc(summaryOf(p))}</p>
+ <h2>Where to start</h2><p>${esc(p.start)}</p>
+ ${p.output ? `<h2>What to share</h2><p>${esc(p.output)}</p>` : ""}
+ ${p.prompt ? `<details class="optionalCheck"><summary>Check your understanding</summary>${conceptCheck(p)}</details>` : ""}
+ </article><aside>
+ <h3>${p.url ? "Source" : "Literature"}</h3>
+ ${p.url ? link(p.url, sourceName(p)) : ""}
+ ${readingLinks(p)}
+ <h3>Project tools</h3>
+ ${action("brief:" + p.id, "Download brief", "textlink")}
+ ${jump(projectRoute(p.id) + "/agents", "Prepare an AI brief", "textlink")}
+ ${jump(projectRoute(p.id) + "/team", "Contributors", "textlink")}
+ ${jump(projectRoute(p.id) + "/results", "Results on GitHub", "textlink")}
+ ${action("copy", "Copy link", "textlink")}
+ </aside></section>${related(p)}`;
+}
 function projectPage(p, part = "overview") {
   if (!p)
     return (
@@ -304,175 +352,66 @@ function projectPage(p, part = "overview") {
       ) + jump("projects", "Browse projects")
     );
   rememberProject(p);
-  const joined = state.saved.includes(p.id);
-  const root = projectRoute(p.id);
-  const communityProject = !!p.kind;
-  const lab = labs[p.id];
+  const joined = state.saved.includes(p.id),
+    root = projectRoute(p.id);
   const tabs = [
     ["overview", "Overview"],
-    ["lab", lab ? "Lab" : "Notes"],
-    ["tasks", "Tasks"],
-    ["publications", "Publications"],
+    ["tasks", "Research plan"],
     ["discussion", "Discussion"],
-    ["team", "Team"],
-    ["agents", "AI tools"],
-    ["results", "Results"],
+    ["publications", "Publications"],
   ];
+  const aux = {
+    agents: "AI tools",
+    results: "Results",
+    team: "Contributors",
+    lab: "Workspace",
+  };
+  if (Object.hasOwn(aux, part)) tabs.push([part, aux[part]]);
   if (!tabs.some(([id]) => id === part)) part = "overview";
-  const mine = state.drafts.filter((d) => d.root === p.id);
-  return (
-    back("projects", "Projects") +
-    star(p) +
-    '<div class="projectHead ' +
-    (part === "overview" ? "" : "compact") +
-    '"><div><div class="tag">' +
-    jump(fieldRoute(p.f), fields[p.f], "textlink") +
-    "　/　" +
-    esc(p.topic) +
-    "</div><h1>" +
-    esc(projectName(p)) +
-    '</h1><p class="lead">' +
-    esc(experiments[p.id]?.hook || info(p)) +
-    '</p><div class="actions">' +
-    (lab
-      ? go(root + "/lab", "Try experiment", "pill solid")
-      : jump(root + "/tasks", "Start research", "pill solid")) +
-    writeLink(p.id, "Write", "Article", "pill") +
-    action("join:" + p.id, joined ? "Saved" : "Save project", "pill") +
-    '<button class="circleLink" data-act="copy" title="Copy project link" aria-label="Copy project link"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m10 13 4-4m-5 6 6-6m-3-3 2-2a4.25 4.25 0 0 1 6 6l-3.5 3.5a4.25 4.25 0 0 1-6 0m1.5 4.5-2 2a4.25 4.25 0 0 1-6-6l3.5-3.5a4.25 4.25 0 0 1 6 0"/></svg></button>' +
-    '</div><small id="membership">' +
-    (joined ? "Saved on this device. Find it in Notebook." : "") +
-    "</small></div>" +
-    cover(p) +
-    "</div>" +
-    '<nav class="projectTabs" aria-label="Project sections">' +
-    tabs
-      .map(
-        ([id, label]) =>
-          "<a " +
-          (id === part ? 'aria-current="page"' : "") +
-          ' href="#' +
-          root +
-          "/" +
-          id +
-          '">' +
-          label +
-          "</a>",
-      )
-      .join("") +
-    "</nav>" +
-    (part === "overview"
-      ? '<div class="overview"><article><h2>The research question</h2><p>' +
-        (lab ? esc(p.question) + "</p><p>" : "") +
-        esc(p.prompt ? insights[p.id][0] : p.context) +
-        "</p><h3>Where to start</h3><p>" +
-        esc(p.start) +
-        "</p>" +
-        (p.prompt
-          ? readingLinks(p)
-          : link(
-              p.url,
-              communityProject ? "Read original post" : "Background reading",
-            )) +
-        "</article>" +
-        (lab
-          ? sampler(p)
-          : p.prompt
-            ? conceptCheck(p)
-            : "<aside><h3>Share a first step</h3><p>Describe a test or an observation for other contributors.</p>" +
-              go(root + "/lab", "Open research notes") +
-              "</aside>") +
-        "</div>" +
-        projectActions(p) +
-        related(p)
-      : part === "publications"
-        ? projectWorks(p)
-        : part === "tasks"
-          ? taskBoard(p) + scratchpad(p)
-          : part === "team"
-            ? teamPage(p)
-            : part === "agents"
-              ? agents(p)
-              : part === "results"
-                ? resultsPage(p)
-                : part === "discussion"
-                  ? discussion(p)
-                  : (lab
-                      ? workspace(p)
-                      : '<p class="lead">' + esc(info(p)) + "</p>") +
-                    scratchpad(p) +
-                    (examples[p.id]?.choices
-                      ? "<details><summary>Try a short example</summary>" +
-                        example(p.id) +
-                        "</details>"
-                      : "") +
-                    '<section class="panel">' +
-                    section(
-                      "My drafts",
-                      action("write:" + p.id, "Write a note"),
-                    ) +
-                    (mine.map(note).join("") ||
-                      empty(
-                        "Your saved work for this project will appear here.",
-                      )) +
-                    "</section>")
-  );
+  const selected = part === "overview";
+  const body = {
+    overview: () => overviewText(p),
+    tasks: () => taskBoard(p) + scratchpad(p),
+    publications: () => projectWorks(p),
+    discussion: () => discussion(p),
+    agents: () => agents(p),
+    team: () => teamPage(p),
+    results: () => resultsPage(p),
+    // Shared calculation URLs from earlier releases still resolve.
+    lab: () =>
+      (labs[p.id] ? workspace(p) : "") +
+      scratchpad(p) +
+      (examples[p.id]?.choices
+        ? "<details><summary>Try a short example</summary>" +
+          example(p.id) +
+          "</details>"
+        : ""),
+  };
+  return `<div class="crumbs">${jump("projects", "Projects", "textlink")}<span>/</span>${jump(fieldRoute(p.f), fields[p.f], "textlink")}<span>/</span>${esc(typeOf(p))}${star(p)}</div>
+ <section class="projectHead ${selected ? "" : "compact"}">
+ <div><h1>${esc(projectName(p))}</h1>
+ ${
+   selected
+     ? `<p class="lead">${esc(p.question)}</p>
+ <div class="actions">${jump(root + "/tasks", "Start research", "pill solid")}<button class="pill" data-act="join:${p.id}" aria-pressed="${joined}">${joined ? "Saved" : "Save project"}</button>
+ ${writeLink(p.id, "Write", "Article", "textlink")}</div>
+ <small id="membership" role="status">${joined ? "Saved in your notebook." : ""}</small>`
+     : ""
+ }
+ </div>${selected ? cover(p) : ""}</section>
+ <nav class="projectTabs" aria-label="Project sections">${tabs.map(([id, title]) => `<a ${part === id ? 'aria-current="page"' : ""} href="#${root}/${id}">${title}</a>`).join("")}</nav>
+ ${body[part]()}`;
 }
 function about() {
-  return (
-    '<div class="reading">' +
-    intro(
-      "How Lemma works",
-      "Start with one question.",
-      "Lemma is a place to investigate open questions together. You can contribute a single observation, ask for help or publish a full paper.",
-    ) +
-    [
-      [
-        "Choose a project",
-        "Browse the four fields. Save project adds a shortcut to your notebook on this device. You can read and experiment without an account.",
-        "projects",
-        "Browse projects",
-      ],
-      [
-        "Run an experiment",
-        "Change an input and compare the results. For example, make a simulated planet larger and watch how much more starlight it blocks.",
-        "project/transit/lab",
-        "Open the transit simulator",
-      ],
-      [
-        "Work through a task",
-        "Open Tasks and choose a question. Mark your progress privately or use the AI button to prepare a brief. You can paste it into ChatGPT or connect a local client.",
-        "project/sums/tasks",
-        "Find a task",
-      ],
-      [
-        "Keep a research note",
-        "Select “Write up result” to open your inputs and results in the editor. Add what you observed and what someone else could try next. Drafts live in this browser. Share calculation creates a link anyone can use to rerun the experiment with the same inputs.",
-        "notebook",
-        "My notebook",
-      ],
-      [
-        "Share or build on a result",
-        "Choose Write. No account is needed. Your browser holds the key for future edits. Select a project and publish an update, article, paper or code sample. Credit earlier work and disclose any AI help. GitHub is optional for these posts.",
-        "library",
-        "Open the library",
-      ],
-    ]
-      .map(
-        ([title, desc, id, cta], i) =>
-          '<div class="step"><span>0' +
-          (i + 1) +
-          "</span><div><h3>" +
-          title +
-          "</h3><p>" +
-          desc +
-          "</p>" +
-          go(id, cta) +
-          "</div></div>",
-      )
-      .join("") +
-    section("Frequently asked questions") +
-    faq() +
-    '<p class="muted">Project photos illustrate the topics. See <a class="blue" href="#credits">image credits</a> for the sources. The workspace examples use illustrative inputs. Cite your data sources when sharing results.</p></div>'
-  );
+  return `<div class="reading aboutLemma">${intro("About Lemma", "Research in public.", "A small contribution can save the next person hours of work. Lemma brings open questions, public data and the people working on them into one place.")}
+ <article><h2>Pick a question</h2>
+ <p>For example, why are planets around twice the size of Earth relatively rare? Open <a href="#project/a-radius-valley">the exoplanet radius valley project</a> to find a NASA catalog and a plan for comparing two groups of planets.</p>
+ <h2>Choose a contribution</h2>
+ <p>An open problem calls for mathematical progress. A data study asks a question about existing observations. A replication checks a published result, and a guided project lays out a smaller investigation. Check the latest literature before claiming a discovery.</p>
+ <p>Use <strong>Start research</strong> to track your progress. Keep working notes in this browser or download the project brief to work offline.</p>
+ <h2>Share what you learned</h2>
+ <p>Ask a question in Discussion or select Write to publish a result. Include your method, evidence and limitations. Cite your sources and disclose AI assistance. You can also propose a project of your own.</p>
+ <p>Reading and publishing are free. Guest posts use a public byline tied to this browser. Clearing site data removes your ability to edit those posts.</p>
+ <div class="actions">${jump("projects", "Browse projects", "pill solid")}${writeLink("", "Propose a project", "Project", "textlink")}</div>
+ </article><h2>Frequently asked questions</h2>${faq()}<p>Cover images illustrate the subjects. See <a href="#credits">image credits</a> for the original sources.</p></div>`;
 }

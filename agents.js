@@ -62,7 +62,7 @@ function agents(p) {
       : intro(
           "Research tools",
           "Bring your own agent",
-          "Use a task brief with your own ChatGPT, or connect a local client to the experiments.",
+          "Use a task brief with your own ChatGPT, or connect a local client to the project directory.",
         )) +
     `<div class="duo"><div class="box"><h2>Prepare a task</h2><label class="field">Project<select id="briefproject" ${p ? "disabled" : ""}>${projectList()
       .map(
@@ -71,7 +71,7 @@ function agents(p) {
       )
       .join(
         "",
-      )}</select></label><label class="field">Task<select id="briefTask"></select></label><pre id="prompt"></pre><div class="actions">${action("clip:prompt", "Copy brief", "pill solid")}${action("agentNote", "Record findings")}</div></div><div><h2>Local MCP setup</h2>${connections()}<p class="muted">The connector runs on your computer. It can read briefs for all 60 projects, run the 12 interactive labs, score entries and prepare notes for review. It cannot sign in, read your notebook or publish on your behalf. Your AI provider’s usage limits apply.</p></div></div>`
+      )}</select></label><label class="field">Task<select id="briefTask"></select></label><pre id="prompt"></pre><div class="actions">${action("clip:prompt", "Copy brief", "pill solid")}${action("agentNote", "Record findings")}</div></div><div><h2>Local MCP setup</h2>${connections()}<p class="muted">The connector runs on your computer. It can read briefs for all 140 projects, score entries and prepare notes for review. It cannot sign in, read your notebook or publish on your behalf. Your AI provider’s usage limits apply.</p></div></div>`
   );
 }
 function bindBrief(selected) {

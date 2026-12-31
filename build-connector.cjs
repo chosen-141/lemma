@@ -13,6 +13,7 @@ fs.writeFileSync(
     part("projects.js", "const featured"),
     part("catalog.js", "// One sheet per field"),
     part("insights.js"),
+    part("briefs.js"),
     part("labs.js", "const workingInputs"),
     part("experiments.js", "const collectionOrder"),
     part("challenges.js"),

@@ -24,50 +24,36 @@ with sync_playwright() as p:
  t.wait_for_function('posts.length===5')
  assert 'Grid challenge' not in L('body').inner_text()
  assert L('.worldFields a').count()==4
- assert t.evaluate("projectList().filter(p=>!p.kind).length")==60
- assert L('.rail .card').count()==12
- a('slide:next')
- t.wait_for_function("document.querySelector('.rail').scrollLeft>10")
- click('.rail a[href="#project/collatz"]')
- L('.sampler').wait_for()
- t.go_back()
- t.wait_for_function("document.querySelector('.rail')?.scrollLeft>10")
- a('slide:prev')
- t.wait_for_function("document.querySelector('.rail').scrollLeft<2")
- a('surprise')
- t.wait_for_function("page==='project'")
- assert L('.sampler').count()==1
+ assert t.evaluate("projectList().filter(p=>!p.kind).length")==140
+ assert L(".picks .card").count()==4
+ assert "experiment" not in L("main").inner_text().lower()
+ assert t.evaluate("briefs.every(p=>find(p.art)&&p.source&&p.url.startsWith('https://')&&p.output)")
  for slug in t.evaluate('collectionOrder'):
   goto('project/'+slug)
   assert L('.projectHead .cover').is_visible()
   assert L('.related .card').count()==2
-  assert L('.switches button').count()==2
-  first_result=L('#sampleResult h3').inner_text()
-  a(f'sample:{slug}:1')
-  second_result=L('#sampleResult h3').inner_text()
-  assert first_result!=second_result,(slug,first_result,second_result)
-  t.evaluate('sync()')
-  assert L('#sampleResult h3').inner_text()==second_result
-  assert L('.projectHead .solid').get_attribute('href')==f'#project/{slug}/lab/1'
-  click('.editSample')
+  assert L('.projectHead .solid').get_attribute('href')==f'#project/{slug}/tasks'
+  assert L('.briefLayout aside a.blue').first.get_attribute("href").startswith('https://')
+  assert not L('.sampler').count()
+  goto("project/"+slug+"/lab/1")
   L('#lab').wait_for()
-  assert L('.output h3').inner_text()==second_result
+  second_result=L('.output h3').inner_text()
   assert L('[data-example="1"]').get_attribute("aria-pressed")=='true'
   click('[data-example="0"]')
-  assert L('.output h3').inner_text()==first_result
+  assert L('.output h3').inner_text()!=second_result
   assert L('.output :is(.bars,.networks,.chart)').count()==1
  t.reload()
  t.wait_for_function('!busy')
  for f in ['math','cs','ai','astronomy']:
   goto('field/'+f)
-  assert L('.entry').count()==(17 if f=='math' else 15)
-  assert '/lab' in L('.fieldhead .solid').get_attribute('href')
+  assert L('.entry').count()==(37 if f=='math' else 35)
+  assert '#project/' in L('.fieldhead .solid').get_attribute('href')
  goto('projects')
- assert L('.entry').count()==62 and not L('.entry b').count()
+ assert L('.entry').count()==142 and not L('.entry b').count()
  L('.search input').fill('length generalization')
  assert L('.entry').count()==1
  a('filter:1');assert L('.entry').count()==0
- a('reset');a('filter:4');assert L('.entry').count()==15
+ a('reset');a('filter:4');assert L('.entry').count()==35
  a('filter:0');goto('project/i6')
  assert 'Community' in L('main').inner_text()
  goto('project/sums');a('join:sums')
@@ -141,7 +127,7 @@ with sync_playwright() as p:
  t.route('https://api.github.com/**',lambda r:r.fulfill(status=404))
  t.reload();t.wait_for_function('!busy')
  assert 'unavailable' in L('main').inner_text().lower()
- goto('projects');assert L('.entry').count()==60
+ goto('projects');assert L('.entry').count()==140
  goto('project/transit/lab');assert '1% dip' in L('.output').inner_text()
  assert not errors,errors
  print('Passed all tests')

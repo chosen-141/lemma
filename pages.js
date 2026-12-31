@@ -35,7 +35,8 @@ function results() {
           projectName(p),
           experiments[p.id]?.hook,
           experiments[p.id]?.prompt,
-          labs[p.id]?.title,
+          p.source,
+          typeOf(p),
           p.question,
           p.topic,
           fields[p.f],
@@ -49,8 +50,8 @@ function results() {
   );
   renderResultBar(list);
   $("#results").innerHTML = list.length
-    ? gallery(list, state.layout === "list" ? "listView" : "")
-    : empty("No results for this search and subject.");
+    ? gallery(list, state.layout === "cards" ? "" : "listView")
+    : empty("No matching projects. Try another search or clear the filters.");
 }
 function note(d) {
   const parent = posts.find((p) => p.id === d.parent);

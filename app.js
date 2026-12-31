@@ -205,7 +205,7 @@ function render(reset = true) {
   const [route, id, part, preset] = location.hash.slice(1).split("/");
   page = route || "home";
   if (page === "projects" && ["labs", "guided"].includes(id)) {
-    scope = id === "labs" ? "lab" : "Investigation";
+    scope = id === "labs" ? "all" : "Guided project";
     query = "";
     active = 0;
     history.replaceState(null, "", "#projects");
@@ -414,6 +414,9 @@ document.addEventListener("click", async (e) => {
     case "sample":
       selectSample(id, +k);
       break;
+    case "brief":
+      exportText(markdownBrief(find(id)), "lemma-" + id + ".md");
+      break;
     case "capture":
       if (labReport) editor(labReport);
       break;
@@ -424,6 +427,7 @@ document.addEventListener("click", async (e) => {
         : state.saved.filter((x) => x !== id);
       save(joined ? "Saved to your notebook" : "Removed from notebook");
       b.textContent = joined ? "Saved" : "Save project";
+      b.setAttribute("aria-pressed", joined);
 
       $("#membership").textContent = joined
         ? "Saved on this device. Find it in Notebook."
