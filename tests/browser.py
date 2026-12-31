@@ -22,7 +22,7 @@ with sync_playwright() as p:
   t.wait_for_function('s=>page===s',arg=s.split('/')[0])
  t.wait_for_function('posts.length===4')
  click('#pause');click('[data-rotate="1"]')
- assert 'torus' in L('#fig').inner_text()
+ assert 'Trefoil' in L('#fig').inner_text()
  click('a[href="#explore"]')
  t.wait_for_function('page==="explore"')
  L('.search input').fill('count beyond')
