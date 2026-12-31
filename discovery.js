@@ -5,12 +5,7 @@ function contributorCount(p) {
     .map((w) => w.author);
   return team(p).length + new Set(users).size;
 }
-const formatName = (p) =>
-  p.prompt
-    ? "Guided project"
-    : labs[p.id]
-      ? "Interactive lab"
-      : "Community project";
+const formatName = (p) => typeOf(p);
 function viewControls() {
   return `<div class="viewControls"><div><span id="total" role="status"></span><button data-act="reset" id="clearFilters" hidden>Clear filters</button></div>
  <div class="layoutChoice" role="group" aria-label="Display projects">
@@ -26,7 +21,7 @@ function renderResultBar(list) {
   document.querySelectorAll("[data-layout]").forEach((el) => {
     el.setAttribute(
       "aria-pressed",
-      el.dataset.layout === (state.layout || "cards"),
+      el.dataset.layout === (state.layout || "list"),
     );
     el.onclick = () => {
       state.layout = el.dataset.layout;
@@ -39,9 +34,9 @@ function renderResultBar(list) {
 function matchProjects() {
   modal(
     "Find a project",
-    `<div class="matcher"><p>Choose a field and how you want to start.</p>
+    `<div class="matcher"><p>Choose a subject and the kind of work you want to do.</p>
  <label>Field<select id="matchField"><option value="">Any field</option>${fields.map((name, f) => `<option value="${f}" ${active === f + 1 ? "selected" : ""}>${name}</option>`).join("")}</select></label>
- <label>I want to<select id="matchMode"><option value="lab">Try an experiment in my browser</option><option value="guide">Follow a research plan</option><option value="math">Explore an open problem</option></select></label>
+ <label>I want to<select id="matchMode"><option value="">Any approach</option><option value="Open problem">Explore an open problem</option><option value="Data study">Analyze public data</option><option value="Replication">Reproduce a result</option><option value="Guided project">Follow a guided project</option></select></label>
  <div id="matchPick" aria-live="polite"></div>
  <button id="shuffle" class="textlink">Show another project</button></div>`,
   );
@@ -53,20 +48,16 @@ function matchProjects() {
       (p) =>
         !p.kind &&
         (!f.value || p.f === +f.value) &&
-        (mode.value === "lab"
-          ? labs[p.id]
-          : mode.value === "guide"
-            ? p.prompt
-            : typeOf(p) === "Open problem"),
+        (!mode.value || typeOf(p) === mode.value),
     );
     $("#shuffle").hidden = items.length < 2;
     const p = items[step % items.length];
     $("#matchPick").innerHTML = p
-      ? `<a href="${destination(p.id)}">${cover(p)}<div><small>${esc(fields[p.f])} · ${formatName(p)}</small><h3>${esc(projectName(p))}</h3></div></a><p>${esc(experiments[p.id]?.hook || p.question)}</p>${jump(projectRoute(p.id), "Open project", "pill solid")}`
-      : `<p>Our open problems are currently in math and computer science. This field has labs and research plans.</p><button id="instead" class="pill">See research plans</button>`;
+      ? `<a href="${destination(p.id)}">${cover(p)}<div><small>${esc(fields[p.f])} · ${formatName(p)}</small><h3>${esc(projectName(p))}</h3></div></a><p>${esc(p.question)}</p>${jump(projectRoute(p.id), "Open project", "pill solid")}`
+      : `<p>No matching projects in that field yet. Try a guided project.</p><button id="instead" class="pill">See research plans</button>`;
     if ($("#instead"))
       $("#instead").onclick = () => {
-        mode.value = "guide";
+        mode.value = "Guided project";
         step = 0;
         choose();
       };
@@ -214,16 +205,4 @@ function connectDiscovery(id, part) {
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   };
-}
-
-function guidedShelf() {
-  return (
-    '<section class="shelf guided">' +
-    section(
-      "Follow a research plan",
-      jump("projects/guided", "All guided projects", "textlink"),
-    ) +
-    gallery(["packing", "routing", "forget", "moon"].map(find), "guidesGrid") +
-    "</section>"
-  );
 }

@@ -1,0 +1,704 @@
+/* Research pages use local Iowan Old Style and a system serif fallback. */
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(images/source-serif-4.woff2) format("woff2");
+}
+:root {
+  --reading:
+    "Iowan Old Style BT", "Iowan Old Style", Georgia, "Source Serif 4", serif;
+  --radius: 4px;
+  --rule: color-mix(in srgb, var(--ink) 14%, var(--paper));
+}
+body {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+body:not(.night) {
+  --ink: #191a1c;
+  --dim: #5f6166;
+  --blue: #334868;
+}
+body :where(p, .summary, textarea),
+.manuscript p,
+.publication p,
+.briefLayout p,
+.workItem p,
+.aboutLemma p,
+.reading p,
+.gallery .card .summary,
+.gallery.listView .card .summary {
+  font: 400 17px/1.6 var(--reading);
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+main .lead,
+main .intro .lead,
+.projectHead .lead,
+.index-intro .lead {
+  font: 400 clamp(18px, 1.45vw, 22px)/1.48 var(--reading);
+  letter-spacing: 0;
+  color: var(--hint);
+}
+main h1,
+main h2,
+main h3,
+.gallery .card .name,
+.gallery.listView .card .name,
+main .projectHead:not(.compact) h1,
+.manuscript h1,
+.publication .pubHeadline h2,
+.resumeBlock h3,
+.fieldhead h1,
+.reading h1,
+.stream h1,
+.index-intro h1 {
+  font-family: var(--reading);
+  font-weight: 400;
+  letter-spacing: -0.026em;
+  line-height: 1.13;
+  text-wrap: pretty;
+}
+main h2,
+main .shelf h2,
+.invitation h2 {
+  font-size: clamp(26px, 2.45vw, 34px);
+}
+main h3 {
+  font-size: 23px;
+}
+main a.textlink,
+main button.textlink,
+main a.route {
+  font: 400 15px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-underline-offset: 4px;
+}
+a.textlink:hover,
+button.textlink:hover,
+.briefLayout a:hover,
+.curated a.textlink,
+.aboutLemma p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+body .bar.wrap,
+body footer.wrap,
+body main[data-page="home"],
+body
+  main:is(
+    [data-page="projects"],
+    [data-page="explore"],
+    [data-page="field"],
+    [data-page="fields"]
+  ) {
+  width: min(90%, 1190px);
+}
+body main:is([data-page="project"], [data-page="problem"]) {
+  width: min(90%, 1070px);
+}
+body .bar.wrap {
+  height: 80px;
+}
+header .brand,
+footer.wrap .brand {
+  letter-spacing: -0.05em;
+  font-weight: 600;
+}
+header .brand img {
+  width: 30px;
+  height: 30px;
+}
+header .book {
+  background: none;
+  padding-inline: 6px;
+}
+#primary .links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+a.pill,
+button.pill,
+button.solid {
+  font: 400 14px/1.25 var(--sans);
+  letter-spacing: 0;
+}
+main .forward,
+.briefLayout .out,
+.gallery .openIcon {
+  display: none;
+}
+.front {
+  display: grid;
+  grid-template-columns: 45% 50%;
+  gap: 5%;
+  align-items: center;
+  margin: clamp(32px, 4vw, 60px) 0 clamp(68px, 6.4vw, 96px);
+}
+.front h1 {
+  font-size: clamp(42px, 4.67vw, 68px);
+  line-height: 1.08;
+  letter-spacing: -0.052em;
+  margin: 0;
+}
+.front .welcome p {
+  font: 400 clamp(20px, 1.62vw, 24px)/1.47 var(--reading);
+  max-width: 22em;
+  margin: 18px 0 0;
+  color: var(--ink);
+}
+.front .actions {
+  gap: 24px;
+  margin: 28px 0 0;
+}
+.front .actions .solid {
+  padding: 14px 22px;
+}
+.front figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 1.85;
+  background: #07090e;
+}
+.front img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-position: center 44%;
+}
+.curated > .split {
+  margin: 0 0 25px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.curated h2,
+.fieldIndex h2,
+.invitation h2 {
+  margin: 0;
+}
+.curated a.textlink {
+  text-decoration: none;
+}
+.curated a.textlink:hover {
+  text-decoration: underline;
+}
+.gallery.picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.7vw, 28px);
+}
+.gallery .card .name,
+.gallery.listView .card .name {
+  font-size: clamp(23px, 2vw, 29px);
+  margin: 7px 0 8px;
+}
+.gallery .caption small,
+.gallery .cardMeta {
+  font: 400 14px/1.35 var(--sans);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--hint);
+}
+.gallery .caption small span {
+  margin: 0 1px;
+}
+.gallery .card .summary,
+.gallery.listView .card .summary {
+  color: var(--hint);
+  line-height: 1.45;
+}
+.gallery.picks .frame {
+  aspect-ratio: 1.5;
+}
+.gallery.picks .card .name {
+  font-size: clamp(23px, 1.88vw, 27px);
+}
+.gallery.picks .cardMeta,
+.related .cardMeta {
+  display: none;
+}
+.gallery .caption {
+  padding-top: 15px;
+}
+.gallery .card:hover .name {
+  text-decoration: none;
+  color: var(--blue);
+}
+.gallery a.card:is(:hover, :focus-visible) .cover:before {
+  transform: scale(1.035);
+}
+.gallery.listView .card {
+  padding: 24px 0;
+}
+.gallery.listView .card .caption {
+  padding: 0;
+}
+.gallery.listView .frame {
+  width: clamp(114px, 13vw, 158px);
+}
+.gallery.listView .summary {
+  display: block;
+}
+.gallery.listView .cardMeta {
+  margin-top: 7px;
+}
+.gallery.listView .card .name {
+  margin: 4px 0 5px;
+}
+.gallery.listView .caption {
+  max-width: 800px;
+}
+.fieldIndex {
+  margin: 68px 0 0;
+}
+.fieldIndex .worldFields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.7vw, 28px);
+  margin-top: 20px;
+}
+.fieldIndex .worldFields a {
+  font: 400 clamp(21px, 1.78vw, 26px)/1.2 var(--reading);
+  letter-spacing: -0.024em;
+  padding: 17px 0;
+  border-top: 1px solid var(--rule);
+}
+.fieldIndex .worldFields a:hover {
+  border-color: var(--ink);
+}
+.fieldIndex small {
+  display: block;
+  margin-top: 10px;
+  font: 14px/1.35 var(--sans);
+  color: var(--hint);
+  letter-spacing: 0;
+}
+main .invitation {
+  padding: 38px 0;
+  margin: 60px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+main .invitation p {
+  font-size: 18px;
+}
+main .intro.index-intro h1,
+.intro h1,
+.stream h1 {
+  font-size: clamp(42px, 4vw, 58px);
+}
+main .tools {
+  border-color: var(--rule);
+}
+main .viewControls {
+  margin-bottom: 10px;
+}
+main .search,
+main .searchOptions select {
+  font-size: 14px;
+}
+main .index-intro .lead {
+  margin-top: 14px;
+}
+main .crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--hint);
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+main .crumbs .star {
+  margin: 0 0 0 auto;
+  float: none;
+}
+.crumbs span {
+  opacity: 0.55;
+}
+main .projectHead:not(.compact) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 6%;
+  margin: 32px 0;
+  align-items: center;
+}
+main .projectHead:not(.compact) h1 {
+  font-size: clamp(38px, 4.15vw, 58px);
+  letter-spacing: -0.04em;
+  margin: 0;
+  text-wrap: balance;
+}
+main .projectHead.compact h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  margin: 0;
+}
+main .projectHead.compact {
+  margin: 20px 0;
+}
+main .projectHead .lead {
+  margin: 18px 0 25px;
+  color: var(--ink);
+  font-size: clamp(19px, 1.6vw, 23px);
+}
+main .projectHead .actions {
+  gap: 12px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+main .projectHead .actions .textlink {
+  margin-left: 8px;
+}
+main .projectHead .actions .pill {
+  padding: 12px 18px;
+}
+main .projectHead .cover {
+  width: 100%;
+  max-width: none;
+}
+main #membership:not(:empty) {
+  display: block;
+  margin-top: 10px;
+}
+main .briefLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(215px, 29%);
+  gap: 10%;
+  align-items: start;
+}
+.briefLayout h2,
+.aboutLemma article h2 {
+  margin: 30px 0 12px;
+  font-size: 28px;
+}
+.briefLayout article h2:first-child {
+  margin-top: 0;
+}
+.briefLayout p,
+.aboutLemma article p {
+  margin: 0 0 1em;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.briefLayout aside {
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.briefLayout aside h3 {
+  font: 600 15px/1.5 var(--sans);
+  letter-spacing: 0;
+  margin: 22px 0 3px;
+}
+.briefLayout aside h3:first-child {
+  margin-top: 0;
+}
+.briefLayout aside :is(a.blue, button.textlink, a.textlink) {
+  font: 400 15px/1.5 var(--sans);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.briefLayout aside a.blue {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rule);
+}
+.briefLayout aside a.blue:hover {
+  text-decoration-color: currentColor;
+}
+.briefLayout .readingLinks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.optionalCheck {
+  margin: 28px 0;
+}
+.optionalCheck summary {
+  font-size: 16px;
+}
+main .workItem .taskText p {
+  font-size: 18px;
+  margin: 4px 0 0;
+}
+main .workItem .taskText small {
+  font: 14px var(--sans);
+  color: var(--hint);
+}
+main .workItem .actions {
+  align-self: center;
+}
+main .workItem .actions a {
+  white-space: nowrap;
+}
+main .taskBoard .split {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+main .scratch textarea {
+  font-size: 17px;
+}
+main .aboutLemma .actions {
+  margin: 28px 0 55px;
+}
+main .aboutLemma .intro {
+  padding-bottom: 16px;
+}
+main .manuscript p {
+  font-size: 19px;
+  line-height: 1.6;
+}
+main .manuscript code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+main .manuscript h1 {
+  font-size: clamp(35px, 4vw, 56px);
+}
+main .stream .pubHeadline h2 {
+  font-size: clamp(25px, 2.15vw, 32px);
+}
+main .projectTabs a {
+  font-size: 15px;
+}
+main .gallery .entry.card {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 801px) and (max-width: 1010px) {
+  body .bar.wrap {
+    width: 96%;
+  }
+  #primary {
+    gap: 12px;
+    margin-left: 5px;
+  }
+}
+@media (max-width: 960px) {
+  .gallery.picks,
+  .fieldIndex .worldFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+  .front {
+    grid-template-columns: 48% 48%;
+    gap: 4%;
+  }
+  .front h1 {
+    font-size: 4.9vw;
+  }
+  .front figure {
+    aspect-ratio: 1.34;
+  }
+  .front .welcome p {
+    font-size: 19px;
+  }
+  .front .actions {
+    gap: 16px;
+  }
+}
+@media (max-width: 760px) {
+  body .bar.wrap {
+    height: 66px;
+  }
+  .front {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: stretch;
+    margin: 36px 0 44px;
+  }
+  .front figure {
+    aspect-ratio: 2.18;
+  }
+  .front h1 {
+    font-size: clamp(36px, 9.8vw, 52px);
+  }
+  .front .welcome p {
+    font-size: 20px;
+    margin-top: 12px;
+    max-width: 28em;
+  }
+  .front .actions {
+    margin-top: 20px;
+  }
+  .front .actions .solid {
+    padding: 12px 17px;
+  }
+  main .projectHead:not(.compact) {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    align-items: stretch;
+    margin: 20px 0 28px;
+  }
+  main .projectHead:not(.compact) h1 {
+    text-wrap: pretty;
+  }
+  main .projectHead:not(.compact) .cover {
+    width: min(100%, 425px);
+    align-self: start;
+  }
+  main .briefLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  main .briefLayout aside {
+    border-top: 1px solid var(--rule);
+    padding-top: 22px;
+  }
+  main .projectTabs {
+    display: flex;
+    padding: 0 0 8px;
+    gap: 2px 18px;
+    flex-wrap: wrap;
+  }
+  main .projectTabs a {
+    font-size: 14px;
+  }
+  main .workItem .actions {
+    margin: 0;
+  }
+  .fieldIndex {
+    margin-top: 42px;
+  }
+  main .invitation {
+    margin-top: 38px;
+  }
+  .crumbs .textlink {
+    font-size: 14px;
+  }
+  .gallery.listView .frame {
+    width: 105px;
+  }
+}
+@media (max-width: 570px) {
+  main .gallery.picks {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  main .curated > .split {
+    margin-bottom: 4px;
+  }
+  main .curated h2 {
+    font-size: 25px;
+  }
+  main .curated a.textlink {
+    font-size: 14px;
+  }
+  main .gallery:is(.picks, .listView) .card {
+    display: grid;
+    grid-template-columns: 24% minmax(0, 1fr);
+    gap: 15px;
+    align-items: start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+  }
+  main .gallery:is(.picks, .listView) .frame {
+    width: 100%;
+    margin-top: 3px;
+  }
+  main .gallery:is(.picks, .listView) .card .caption {
+    padding: 0;
+  }
+  main .gallery:is(.picks, .listView) .card .name {
+    font-size: 22px;
+    margin: 4px 0;
+  }
+  main .gallery:is(.picks, .listView) .card .summary {
+    font-size: 16px;
+    display: block;
+  }
+  main .gallery:is(.picks, .listView) .cardMeta {
+    display: none;
+  }
+  main .gallery:is(.picks, .listView) small {
+    font-size: 13px;
+  }
+  main .fieldIndex .worldFields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  main .fieldIndex .worldFields a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  main .fieldIndex .worldFields small {
+    margin: 0;
+  }
+  main .projectHead .actions .pill {
+    padding: 11px 13px;
+  }
+  main .projectHead .actions {
+    gap: 8px;
+  }
+  main .projectHead .actions .textlink {
+    margin-left: 4px;
+  }
+  .briefLayout p,
+  .aboutLemma article p {
+    font-size: 18px;
+  }
+  main .crumbs {
+    gap: 6px;
+    font-size: 13px;
+  }
+  main .crumbs a.textlink {
+    font-size: 14px;
+  }
+  main .workItem .taskText p {
+    font-size: 17px;
+  }
+  .projectHead .lead {
+    line-height: 1.4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front img {
+    animation: openingView 1.45s ease-out;
+  }
+  @keyframes openingView {
+    from {
+      transform: scale(1.034);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+.planSource {
+  overflow-wrap: anywhere;
+  margin: 0 0 15px;
+}
+.planSource a {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+.planSource a:hover {
+  text-decoration-color: currentColor;
+}
+.planSource .out {
+  display: none;
+}

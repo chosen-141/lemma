@@ -291,7 +291,7 @@ function projectWorks(p, discussionOnly = false) {
       w.project === p.id &&
       (!discussionOnly || w.kind === "Discussion" || w.kind === "Update"),
   );
-  return `<section class="projectWorks"><div class="split"><h2>${discussionOnly ? "Project discussion" : "Publications"}</h2><div class="actions">${discussionOnly ? writeLink(p.id, "Start discussion", "Discussion") : writeLink(p.id, "Write an article") + writeLink(p.id, "Paper", "Paper", "textlink") + writeLink(p.id, "Code", "Code", "textlink") + writeLink(p.id, "Update", "Update", "textlink")}</div></div>${loading()}${cards(list, discussionOnly ? "What have you tried? Ask the first question or describe a surprising result." : "No work published here yet. Share a first observation or an experiment.")}</section>`;
+  return `<section class="projectWorks"><div class="split"><h2>${discussionOnly ? "Project discussion" : "Publications"}</h2><div class="actions">${discussionOnly ? writeLink(p.id, "Start discussion", "Discussion") : writeLink(p.id, "Write an article") + writeLink(p.id, "Paper", "Paper", "textlink") + writeLink(p.id, "Code", "Code", "textlink") + writeLink(p.id, "Update", "Update", "textlink")}</div></div>${loading()}${cards(list, discussionOnly ? "What have you tried? Ask the first question or describe a surprising result." : "No work published here yet. Share your first finding.")}</section>`;
 }
 function contributors(p) {
   const users = club.people.filter(

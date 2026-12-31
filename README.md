@@ -2,7 +2,7 @@
 
 [Open Lemma](https://chosen-141.github.io/lemma/) to explore research projects in mathematics, computer science, AI/ML and astronomy. Each starter project has a question, background reading, a workspace, contribution tasks and a public notes section. Check the literature before claiming novelty. Credit earlier work and describe any AI assistance.
 
-The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 60 starter projects, 15 per field. There are 48 guided investigations and 12 interactive labs. Projects are prompts for research, with no guarantee of novelty or open status.
+The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 140 research projects, 35 per field. Each of the 80 new briefs links to a publication, dataset, reference or codebase and proposes a concrete deliverable. Projects are prompts for research, with no guarantee of novelty or open status.
 
 ## Write and publish
 
@@ -16,20 +16,20 @@ GitHub Pages serves the gallery and public reader. The editor and byline links o
 
 Open index.html or run `python3 -m http.server 8080` from this directory. This is a static app with relative URLs and hash navigation. There is no build step. Keep main and the GitHub Pages branch gh-pages in sync. Change the asset version in index.html on each release.
 
-## Starter projects
+## Selected projects
 
-| Field | Workspaces |
+| Field | Starting points |
 | --- | --- |
-| [Mathematics](https://chosen-141.github.io/lemma/#field/math) | Distinct subset sums, Collatz trajectories, union closure |
-| [Computer science](https://chosen-141.github.io/lemma/#field/cs) | Comparison sorting, network signatures, matrix multiplication counts |
-| [AI / ML](https://chosen-141.github.io/lemma/#field/ai) | Answer revision, length generalization, inference budgets |
-| [Astronomy](https://chosen-141.github.io/lemma/#field/astronomy) | Simulated transits, transit forecasts, orbital distances |
+| [Mathematics](https://chosen-141.github.io/lemma/#field/math) | Square peg problem, perfect cuboids, Conway’s 99-graph problem |
+| [Computer science](https://chosen-141.github.io/lemma/#field/cs) | Road network routing, Unicode segmentation, spatial indexing |
+| [AI / ML](https://chosen-141.github.io/lemma/#field/ai) | Multilingual retrieval, image classification, annotation artifacts |
+| [Astronomy](https://chosen-141.github.io/lemma/#field/astronomy) | Exoplanet radius valley, white dwarfs, JWST photometric redshifts |
 
-These are starting points for investigations. The tools run locally. AI workspaces accept evaluation counts and budgets. They do not run models. Astronomy uses an illustrative, deterministic signal and simplified estimates. For observational work, check the linked archive and document the dataset, units and time standard. All landscape illustrations are AI-generated.
+These are proposals for investigation. Check the linked literature and document dataset versions, units and exclusions. Photographs are illustrative.
 
 ## Contributing
 
-- Save project adds a shortcut in this browser. Revisit your work in Notebook. Inputs persist while switching tabs in this session. Use Save as draft and then Save draft to store a calculation locally.
+- Save project adds a shortcut in this browser. Revisit your work in Notebook. Open Research plan to keep a private note, track steps or download the brief.
 - Start a project opens the public editor. Draft for GitHub saves a local draft. Include the question, a first task and a reference. Shared community projects get a discussion and research notes. Custom computational tools require a code contribution.
 - Share draft opens a preview. Continue to GitHub sends the draft to GitHub. Keep the metadata line and submit the prefilled issue to publish under your account. Select Refresh community to fetch new posts.
 - Build on this creates an editable note with a parent issue reference. Use GitHub comments for replies. A reviewed label indicates human review. Check the reasoning and issue history independently.
@@ -45,7 +45,7 @@ Install Python Playwright and Chromium, then run `python3 tests/browser.py` and 
 
 ## Collaboration and competitions
 
-Use Tasks to track work on one device. Each task opens a tailored brief through **Use AI**. A team suggestion, introduction, discussion thread or result becomes public after you submit the corresponding GitHub issue. GitHub contributor listings reflect open Lemma issues. Public Lemma profiles are managed separately. Closing all your entries removes you from those directories after a refresh. Existing GitHub history remains public. Use **Share calculation** in any starter workspace to copy a reproducible link. This exposes the inputs to anyone with the link.
+Use Research plan to track work on one device. Each task opens a tailored brief through **AI brief**. A team suggestion, introduction, discussion thread or result becomes public after you submit the corresponding GitHub issue. GitHub contributor listings reflect open Lemma issues. Public Lemma profiles are managed separately. Closing all your entries removes you from those directories after a refresh. Existing GitHub history remains public. Older calculation links still include the original inputs.
 
 [Competitions](https://chosen-141.github.io/lemma/#competitions) are ongoing and free. There are no cash awards. The browser scores each submission again, excludes invalid entries and retains the best score per GitHub username. Ties share rank. Moderators can close an entry on GitHub or apply the reviewed label to record review of a research note. This is an honor system with no identity verification beyond GitHub. The research results page links to an external Lean editor for formal checks.
 
@@ -55,14 +55,10 @@ See [Agents](https://chosen-141.github.io/lemma/#agents) for setup instructions.
 
 After editing calculators, projects or the connector source, rebuild the downloadable copy with `node build-connector.cjs`. Run `python3 tests/research.py` alongside the browser suite. It checks the MCP protocol, scoring, public reading and private drafts, direct experiment links and responsive navigation. The public data fixtures stay local.
 
-## Gallery and experiments
+## Project directory and research plans
 
-Open More beside How it works for fields, competitions, people, agents, results, search and the optional dark theme. On smaller screens these links are in the mobile menu. Use Ctrl+K or Command+K for quick search. The featured gallery supports swiping, mouse dragging and keyboard navigation. Project cover transitions use the browser View Transitions API where available. Reduced motion settings disable these effects.
+Use **Help me choose** to filter by field and research approach. Search includes project titles, sources, topics and questions. Open a project to view its source, download its brief as Markdown, join discussions or start a private research plan. Use Ctrl+K or Command+K for search. The GitHub Pages and hosted origins have separate notebooks. Links to older calculations continue to work for readers of existing posts.
 
-**Pin for comparison** keeps a baseline in the current tab. Change a value, drag a slider or select another example, then restore the baseline to reproduce the first calculation. Hover or drag across the simulated transit and Collatz plots, or use their arrow keys, to read individual values. Run `python3 tests/interactions.py` for gallery, chart and comparison checks.
+New briefs live in briefs.js. Each entry needs a unique stable ID, research type, source URL and name, question, context, two steps, expected output and a cover reference. These proposals do not imply partnerships with dataset providers. The directory uses local Iowan Old Style when available, then Georgia and a self-hosted Source Serif 4 fallback under the [SIL Open Font License](images/OFL.txt).
 
-## Discovery and project learning
-
-Use **Help me choose** for suggestions by field and activity, or switch the catalog between grid and list views. A guided project has a short concept check and a research plan. A lab has a browser calculator and a worked reading guide. Click **Tasks** to save a private note, download Markdown or use the hosted editor to prepare an update. A private note stays local until you deliberately publish. The GitHub Pages and hosted origins have separate local notebooks.
-
-Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 60 briefs. Only the 12 labs accept calculator inputs. Add guided projects to catalog.js and a matching primer, question and answer in insights.js. The [image credits](https://chosen-141.github.io/lemma/#credits) list NASA and all Pexels sources. The 12 guided cover sheets group the fields in catalog order. Rebuild the local connector and run the five browser suites, including tests/discovery.py, before release.
+Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 140 briefs. The 12 original calculators remain available via previously shared links and the connector. Add guided projects to catalog.js and a matching primer, question and answer in insights.js. The [image credits](https://chosen-141.github.io/lemma/#credits) list NASA and all Pexels sources. The 12 guided cover sheets group the fields in catalog order. Rebuild the local connector and run the five browser suites, including tests/discovery.py, before release.

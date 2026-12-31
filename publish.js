@@ -154,6 +154,7 @@ async function openWriter(project = "", kind = "Article") {
  <form id="compose"><div class="picker">
  <label>Format<select name="kind" ${item.id ? "disabled" : ""}>${formats.map((k) => `<option ${item.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
  <label>Project<select name="project"><option value="">Independent work</option>${projectList()
+   .sort((a, b) => projectName(a).localeCompare(projectName(b)))
    .map(
      (p) =>
        `<option value="${p.id}" ${item.project === p.id ? "selected" : ""}>${esc(projectName(p))}</option>`,
@@ -222,7 +223,7 @@ async function openWriter(project = "", kind = "Article") {
       Discussion: "What would you like others to weigh in on?",
       Project:
         "Describe the question, why it matters and a first task for a collaborator.",
-      Update: "What changed since your last experiment?",
+      Update: "What have you learned so far?",
     }[data.kind];
     $("#articlePlan").hidden = code;
     f.body.classList.toggle("codeInput", code);
@@ -430,7 +431,7 @@ async function readWork(id, v) {
  ${articleBody(w)}
  <div class="actions">${sourceLink(w)}${w.attachment ? `<a class="pill" href="${api}?read=${w.id}&v=${w.version}&pdf=1">Download PDF ↓</a>` : ""}
  ${w.body ? '<button id="exportWork" class="textlink">Download ' + (w.kind === "Code" ? "code" : "Markdown") + " ↓</button>" : ""}
- ${w.guide && p ? go(projectRoute(p.id) + "/lab", "Try the experiment", "pill solid") : ""}
+ ${w.guide && p ? go(projectRoute(p.id), "Read the project", "pill solid") : ""}
  ${latest > 1 ? `<select id="versions" aria-label="Version">${Array.from({ length: latest }, (_, i) => `<option value="${latest - i}" ${w.version === latest - i ? "selected" : ""}>Version ${latest - i}</option>`).join("")}</select>` : ""}
  ${mine && !guide && latest === w.version ? jump("write/edit/" + id, "Edit", "textlink") + '<button id="removeWork">Delete</button>' : ""}</div>
  ${

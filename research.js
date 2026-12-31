@@ -97,17 +97,22 @@ function shell() {
   });
 }
 function landing() {
-  return `<section class="planet"><div><h1>Open research<br>for everyone.</h1>
- <p>Pick a question in math, computer science, AI or astronomy. Try an experiment and share what you find. No account needed.</p>
- <div class="actions">${jump("projects", "Browse projects", "pill sun")}${action("match", "Help me choose", "matchLink")}</div></div></section>${resumeBar()}<section class="shelf selection"><div class="split"><h2>Try an experiment</h2><div class="railControls"><button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button>${featuredRail()}${guidedShelf()}
- <section class="shelf subjects"><h2>Browse by field</h2>${fieldsView()}</section>
- <section class="invitation"><div><h2>Have a question of your own?</h2><p>Publish a project so others can help investigate it.</p></div>${writeLink("", "Start a project", "Project")}</section>`;
+  return `<section class="front">
+  <div class="welcome"><h1>Research in public.</h1>
+  <p>Lemma is a place to work together on open questions in mathematics, computer science, AI and astronomy.</p>
+  <div class="actions">${jump("projects", "Browse projects", "pill solid")}${action("match", "Help me choose", "textlink")}</div></div>
+  <figure><img src="images/horizon.webp?v=10" alt="City lights along the Gulf Coast seen from the International Space Station" fetchpriority="high"></figure>
+ </section>
+ <section class="curated">${section("Selected projects", jump("projects", "View all projects", "textlink"))}
+ ${gallery(briefs.slice(0, 4), "picks")}</section>
+ <section class="fieldIndex">${section("Browse by field")}<div class="worldFields">${disciplines.map(([slug, title], f) => `<a href="#field/${slug}">${title}<small>${projectList().filter((p) => p.f === f).length} projects</small></a>`).join("")}</div></section>
+ <section class="invitation"><div><h2>What are you working on?</h2><p>Share a question and describe how someone else could help.</p></div>${writeLink("", "Propose a project", "Project", "pill")}</section>`;
 }
 function faq() {
   return [
     [
       "Where do I begin?",
-      "Try the exoplanet transit lab. Double the planet’s radius and watch how the dip in starlight changes. Choose Write up result to turn your calculation into a draft. You decide whether to publish it.",
+      "Choose a question and read the linked source. The research plan breaks the work into steps. A carefully documented partial result is useful, even if the original question remains open.",
     ],
     [
       "How do I join a team?",
@@ -142,7 +147,9 @@ function palette() {
       ...projectList().map((p) => [
         projectRoute(p.id),
         projectName(p),
-        fields[p.f] + " " + p.title + " " + p.topic,
+        [fields[p.f], p.title, p.topic, p.source, p.question, typeOf(p)].join(
+          " ",
+        ),
       ]),
       ...publications().map((w) => [
         "read/" + w.id,
@@ -192,28 +199,28 @@ document.addEventListener("keydown", (e) => {
   }
 });
 const typeOf = (p) =>
-  p.prompt
-    ? "Investigation"
-    : p.kind
-      ? "Community"
+  p.type ||
+  (p.kind
+    ? "Community"
+    : p.prompt
+      ? "Guided project"
       : p.f === 3
-        ? "Simulation"
+        ? "Data study"
         : p.f === 2
-          ? "Experiment"
-          : "Open problem";
+          ? "Replication"
+          : "Open problem");
 let sortMode = "featured",
   scope = "all";
 function filters() {
   return `<div class="sorters"><select id="scope" aria-label="Project type">${[
     ["all", "All types"],
-    ["lab", "Interactive labs"],
-    ["Investigation", "Guided projects"],
     ["Open problem", "Open problems"],
-    ["Experiment", "Experiments"],
-    ["Simulation", "Simulations"],
+    ["Data study", "Data studies"],
+    ["Replication", "Replications"],
+    ["Guided project", "Guided projects"],
     ["Community", "Community"],
     ["saved", "Saved projects"],
-    ["starred", "Starred"],
+    ...(state.starred.length ? [["starred", "Starred"]] : []),
   ]
     .map(
       ([id, title]) =>
@@ -237,7 +244,6 @@ function applyFilter(list) {
     (p) =>
       scope === "all" ||
       typeOf(p) === scope ||
-      (scope === "lab" && !!labs[p.id]) ||
       (["starred", "saved"].includes(scope) && state[scope].includes(p.id)),
   );
   const lastGithub = (p) =>
@@ -268,12 +274,23 @@ function star(p) {
   return `<button aria-label="Star ${esc(projectName(p))}" title="Star on this device" class="star" data-act="star:${p.id}" aria-pressed="${set}">${set ? "★" : "☆"}</button>`;
 }
 function taskBoard(p) {
-  const tasks = tasksFor(p),
-    key = (k) => taskKey(p, k);
-  return `<div class="taskBoard">${section("Project tasks", jump("project/" + p.id + "/agents", "Use an agent", "pill"))}
- <div id="taskProgress"></div><p class="muted">Progress stays in this browser. Publish an update when you’re ready to share.</p>
- ${tasks.map((task, k) => `<article class="workItem"><div class="taskText"><small>Task ${String(k + 1).padStart(2, "0")}</small><h3>${esc(task)}</h3></div><select data-task="${key(k)}" aria-label="Status of task ${k + 1}">${["To do", "In progress", "Done"].map((v) => `<option ${state.progress[key(k)] === v ? "selected" : ""}>${v}</option>`).join("")}</select><div class="actions">${action("task:" + p.id + ":" + k, "Write note")}${jump("project/" + p.id + "/agents/" + key(k), "Use AI", "pill")}</div></article>`).join("")}
- <div class="actions">${action("addTask:" + p.id, "＋ Add a personal task")}${action("plan:" + p.id, "Propose a team task")}</div></div>`;
+  const tasks = tasksFor(p);
+  return `<section class="taskBoard">
+ <div class="split"><h2>Research plan</h2>${action("brief:" + p.id, "Download brief", "textlink")}</div>
+ ${p.url ? `<p class="planSource">Source · ${link(p.url, sourceName(p))}</p>` : ""}
+ <div id="taskProgress"></div>
+ <p class="muted">Your notes and progress stay in this browser.</p>
+ ${tasks
+   .map(
+     (
+       task,
+       k,
+     ) => `<article class="workItem"><div class="taskText"><small>Step ${k + 1}</small><p>${esc(task)}</p></div>
+ <select data-task="${taskKey(p, k)}" aria-label="Step ${k + 1} status">${["To do", "In progress", "Done"].map((v) => `<option ${state.progress[taskKey(p, k)] === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+ <div class="actions">${jump("project/" + p.id + "/agents/" + taskKey(p, k), "AI brief", "textlink")}</div></article>`,
+   )
+   .join("")}
+ <div class="actions">${action("addTask:" + p.id, "Add a step", "textlink")}${action("plan:" + p.id, "Propose a task on GitHub", "textlink")}</div></section>`;
 }
 function personalTask(p) {
   modal(

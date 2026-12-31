@@ -26,7 +26,7 @@ def call(name, **args):
 assert request("initialize", protocolVersion="2025-06-18")["protocolVersion"] == "2025-06-18"
 assert len(request("tools/list")["tools"]) == 5
 projects = call("list_projects")
-assert len(projects) == 60 and sum(p["interactive"] for p in projects)==12
+assert len(projects) == 140 and sum(p["interactive"] for p in projects)==12
 for project in projects:
     slug = project["id"]
     assert len(call("project_brief", project=slug)["tasks"]) == 3
@@ -101,7 +101,7 @@ with sync_playwright() as playwright:
     assert L(".entry").count() == 1
     L("#scope").select_option("all")
     L("#sort").select_option("popular")
-    assert L(".entry").count() == 61
+    assert L(".entry").count() == 141
     goto("project/sums/tasks")
     assert L(".workItem").count() == 4
     act("addTask:sums")

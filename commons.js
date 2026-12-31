@@ -212,10 +212,10 @@ function resultsPage(p) {
     ) +
     '<section class="shelf">' +
     section("Verification tools") +
-    '<p>Reproduce a calculation in a workspace or check a formal proof using the Lean web editor. Lemma does not run uploaded code.</p><div class="actions">' +
+    '<p>Follow the research plan or check a formal proof in the Lean web editor. Lemma does not run uploaded code.</p><div class="actions">' +
     jump(
-      p ? "project/" + p.id + "/lab" : "projects",
-      p ? "Open workspace" : "Browse workspaces",
+      p ? "project/" + p.id + "/tasks" : "projects",
+      p ? "Research plan" : "Browse projects",
     ) +
     link("https://live.lean-lang.org/", "Open Lean editor") +
     "</div></section>"
