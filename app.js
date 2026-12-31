@@ -55,7 +55,15 @@ let timer,
   posts = [],
   status = "Connecting to GitHub…",
   busy = false;
-let state = { saved: [], drafts: [], boards: {}, ...read() };
+let state = {
+  starred: [],
+  progress: {},
+  personal: {},
+  saved: [],
+  drafts: [],
+  boards: {},
+  ...read(),
+};
 function read() {
   try {
     return JSON.parse(localStorage.getItem("lemma:1")) || {};
@@ -81,7 +89,10 @@ function save(msg) {
 }
 const find = (id) =>
   problems.find((p) => p.id === id) ||
-  posts.find((p) => p.id === id && ["Project", "Conjecture"].includes(p.kind));
+  posts.find(
+    (p) =>
+      !p.closed && p.id === id && ["Project", "Conjecture"].includes(p.kind),
+  );
 function modal(title, html) {
   dlg.innerHTML =
     '<div class="split"><h3 id="dlgTitle">' +
@@ -100,17 +111,23 @@ function editor(seed = {}) {
     ...seed,
   };
   modal(
-    d.kind === "Project"
-      ? "Start a project"
-      : d.kind === "Conjecture"
-        ? "Propose a conjecture"
-        : d.parent
-          ? "Build on a note"
-          : "Write a note",
+    {
+      Thread: "Start a thread",
+      Result: "Submit a result",
+      Task: "Propose a task",
+      Member: "Introduce yourself",
+    }[d.kind] ||
+      (d.kind === "Project"
+        ? "Start a project"
+        : d.kind === "Conjecture"
+          ? "Propose a conjecture"
+          : d.parent
+            ? "Build on a note"
+            : "Write a note"),
     '<form><label class="field">Title<input required maxlength="95" name="title" value="' +
       esc(d.title) +
       '"></label>' +
-      (["Conjecture", "Project"].includes(d.kind)
+      (["Conjecture", "Project", "Thread"].includes(d.kind)
         ? '<label class="field">Field<select name="field">' +
           fields
             .map(
@@ -130,11 +147,15 @@ function editor(seed = {}) {
           (d.parent ? " · Based on #" + d.parent.slice(1) : "") +
           "</p>") +
       '<label class="field">' +
-      (d.kind === "Project"
-        ? "What question are you investigating? Include a first task and a source."
-        : d.kind === "Conjecture"
-          ? "What do you think is true? Why?"
-          : "What did you try? What happened?") +
+      (d.hint
+        ? esc(d.hint)
+        : d.kind === "Thread"
+          ? "What would you like to discuss?"
+          : d.kind === "Project"
+            ? "What question are you investigating? Include a first task and a source."
+            : d.kind === "Conjecture"
+              ? "What do you think is true? Why?"
+              : "What did you try? What happened?") +
       '<textarea required name="body" maxlength="1400" placeholder="' +
       esc(
         d.kind === "Project"
@@ -193,22 +214,18 @@ function render(reset = true) {
 
   $("nav").classList.remove("open");
   $(".mobile").setAttribute("aria-expanded", "false");
-  document.querySelectorAll("nav a").forEach((a) => {
-    if (
-      a.hash ===
-      "#" +
-        (["problem", "project", "explore", "conjectures"].includes(page)
-          ? "projects"
-          : page === "field"
-            ? "fields"
-            : page)
-    )
-      a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
+  shell();
   main.dataset.page = page;
   const pages = {
-    home,
+    home: landing,
+    agents: () => agents(),
+    watch,
+    results: () => resultsPage(),
+    people: () => people(id),
+    competitions,
+    contest: () => contest(id),
+    thread: () => thread(id),
+    discuss: () => discuss(id),
     about,
     collective,
     conjectures,
@@ -227,6 +244,21 @@ function render(reset = true) {
   document.title =
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
+  if ($("#watchForm")) cleanPage = runWatch();
+  if ($("#briefproject")) bindBrief(part === "agents" ? preset : undefined);
+  if ($("#replies")) replies(id);
+  if ($("#attempt")) bindContest(id);
+  if ($("#recent")) $("#recent").innerHTML = postList(writing().slice(0, 3));
+  if ($("#sort")) {
+    $("#sort").onchange = (e) => {
+      sortMode = e.target.value;
+      results();
+    };
+    $("#scope").onchange = (e) => {
+      scope = e.target.value;
+      results();
+    };
+  }
   if ($(".rail")) cleanPage = bindRail();
   if ($("#lab")) bindLab(find(id), preset);
   if ($("#results")) {
@@ -281,6 +313,7 @@ $("#sync").onclick = async () => {
   toast(status);
 };
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("#matches a")) dlg.close();
   if (e.target.closest(".skip")) {
     e.preventDefault();
     main.focus();
@@ -296,6 +329,54 @@ document.addEventListener("click", async (e) => {
       if (dlg.dispatchEvent(new Event("cancel", { cancelable: true })))
         dlg.close();
       break;
+    case "mode":
+      state.day = !state.day;
+      save();
+      shell();
+      break;
+    case "lookup":
+      palette();
+      break;
+    case "clip":
+      copyContent(id);
+      break;
+    case "agent":
+      agentMode = Object.keys(commands)[+id];
+      $(".consoleBox").outerHTML = connections();
+      break;
+    case "agentNote": {
+      const p = find($("#briefproject").value);
+      editor({
+        kind: "Approach",
+        f: p.f,
+        root: p.id,
+        title: tasksFor(p)[$("#briefTask").selectedIndex].slice(0, 95),
+        body: "AI assistance used.\n\n",
+      });
+      break;
+    }
+    case "newThread":
+      editor({ kind: "Thread" });
+      break;
+    case "introduce":
+    case "result":
+    case "plan":
+      openContribution(act, find(id));
+      break;
+    case "addTask":
+      personalTask(find(id));
+      break;
+    case "star": {
+      const active = !state.starred.includes(id);
+      state.starred = active
+        ? [id, ...state.starred]
+        : state.starred.filter((x) => x !== id);
+      save(active ? "Starred in your notebook" : "Removed from starred");
+      b.setAttribute("aria-pressed", String(active));
+      b.textContent = active ? "★" : "☆";
+      if ($("#results") && scope === "starred") results();
+      break;
+    }
     case "surprise":
       location.hash = projectRoute(
         collectionOrder[Math.floor(Math.random() * collectionOrder.length)],
@@ -335,6 +416,8 @@ document.addEventListener("click", async (e) => {
     case "reset":
       query = "";
       active = 0;
+      scope = "all";
+      sortMode = "featured";
       render(false);
       $(".search input").focus();
       break;
@@ -481,6 +564,14 @@ document.addEventListener("click", (e) => {
     },
     "",
   );
+});
+document.addEventListener("change", (e) => {
+  const key = e.target.dataset.task;
+  if (!key) return;
+  state.progress[key] = e.target.value;
+  const id = key.split("-")[0];
+  if (!state.saved.includes(id)) state.saved.push(id);
+  save("Progress saved in your notebook");
 });
 window.onhashchange = () => {
   dlg.close();

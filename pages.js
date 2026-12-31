@@ -22,24 +22,26 @@ function catalog() {
   );
 }
 function results() {
-  const list = projectList().filter(
-    (p) =>
-      (!active || p.f === active - 1) &&
-      [
-        p.title,
-        projectName(p),
-        experiments[p.id]?.hook,
-        experiments[p.id]?.prompt,
-        labs[p.id]?.title,
-        p.question,
-        p.topic,
-        fields[p.f],
-        examples[p.id]?.plain,
-        p.f === 2 ? "artificial intelligence machine learning" : "",
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const list = applyFilter(
+    projectList().filter(
+      (p) =>
+        (!active || p.f === active - 1) &&
+        [
+          p.title,
+          projectName(p),
+          experiments[p.id]?.hook,
+          experiments[p.id]?.prompt,
+          labs[p.id]?.title,
+          p.question,
+          p.topic,
+          fields[p.f],
+          examples[p.id]?.plain,
+          p.f === 2 ? "artificial intelligence machine learning" : "",
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    ),
   );
   $("#results").innerHTML = list.length
     ? gallery(list)
@@ -87,7 +89,7 @@ function note(d) {
         action("publish:" + d.id, "Share draft", "pill solid") +
         action("delete:" + d.id, "Delete", "muted")
       : action("fork:" + d.id, "Build on this") +
-        link(d.url, "Discuss #" + d.id.slice(1)) +
+        jump("thread/" + d.id, "Discuss #" + d.id.slice(1), "blue") +
         (d.kind === "Grid"
           ? jump("arena/" + d.n, "Open leaderboard", "blue")
           : "")) +
@@ -129,6 +131,31 @@ function notebook() {
         action("export", "Export notebook") +
         "</div>",
     ) +
+    (state.starred.length
+      ? section("Starred projects") +
+        collection(state.starred, "No starred projects.")
+      : "") +
+    (state.saved.some((id) =>
+      Object.keys(state.progress).some((k) => k.startsWith(id + "-")),
+    )
+      ? section("My tasks") +
+        state.saved
+          .map(find)
+          .filter(Boolean)
+          .map((p) =>
+            tasksFor(p)
+              .map((t, k) =>
+                state.progress[taskKey(p, k)]
+                  ? go(
+                      projectRoute(p.id) + "/tasks",
+                      state.progress[taskKey(p, k)] + " · " + t,
+                    )
+                  : "",
+              )
+              .join(""),
+          )
+          .join("")
+      : "") +
     section("Drafts") +
     (state.drafts.map(note).join("") ||
       empty("Open a project to write a note or save a workspace result.")) +
@@ -153,7 +180,7 @@ function notebook() {
   );
 }
 function conjectures() {
-  const list = posts.filter((p) => p.kind === "Conjecture");
+  const list = publicPosts().filter((p) => p.kind === "Conjecture");
   return (
     '<div class="reading">' +
     intro(
