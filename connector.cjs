@@ -1,5 +1,6 @@
 // This file is bundled with the same data and calculators as the site by build-connector.cjs.
-const ids = Object.keys(experiments);
+const calculators = Object.keys(experiments);
+const ids = [...calculators, ...prompts.map((p) => p.id)];
 const slug = { type: "string", enum: ids };
 const tool = (name, description, properties = {}, required = []) => ({
   name,
@@ -24,7 +25,7 @@ const tools = [
     "run_experiment",
     "Run the project calculator on the ordered input values from project_brief. Defaults are examples.",
     {
-      project: slug,
+      project: { type: "string", enum: calculators },
       values: {
         type: "array",
         items: { type: ["string", "number"] },
@@ -58,7 +59,8 @@ function run(name, args) {
   if (name === "list_projects")
     return ids.map((k) => ({
       id: k,
-      title: experiments[k].title,
+      title: problems.find((p) => p.id === k).title,
+      interactive: calculators.includes(k),
       field: fields[problems.find((p) => p.id === k).f],
     }));
   check(ids.includes(id), "Choose a project from list_projects.");
@@ -68,12 +70,17 @@ function run(name, args) {
   if (name === "project_brief")
     return {
       question: p.question,
-      context: p.context,
-      reference: p.url,
+      context: p.context || insights[id][0],
+      reference:
+        p.url ||
+        "https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title),
       url,
-      tasks: [...spec.tasks, "Check a result independently."],
-      inputs: spec.inputs,
-      examples: experiments[id].choices,
+      tasks: [
+        ...(spec?.tasks || [p.start, p.next]),
+        "Check a result independently.",
+      ],
+      inputs: spec?.inputs || [],
+      examples: experiments[id]?.choices || [],
       competition: contests[id],
     };
   if (name === "score_entry")
@@ -95,6 +102,10 @@ function run(name, args) {
     };
   }
   check(name === "run_experiment", "Unknown tool.");
+  check(
+    !!spec,
+    "This guided project has a research plan instead of a calculator. See project_brief.",
+  );
   const values = args.values ?? spec.inputs.map((i) => i.value);
   check(
     Array.isArray(values) && values.length === spec.inputs.length,

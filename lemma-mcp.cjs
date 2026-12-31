@@ -17,7 +17,7 @@ const problems = [
   [
     "sorting",
     1,
-    "Sorting with fewer comparisons",
+    "Optimal comparison sorting",
     "Algorithms",
     "What is the fewest number of comparisons needed to sort n distinct items in the worst case?",
     "A binary decision tree must have at least n! leaves. Its height is at least ⌈log₂(n!)⌉. Some comparison trees need more. How can we narrow the gap between achievable and necessary heights?",
@@ -27,7 +27,7 @@ const problems = [
   [
     "length",
     2,
-    "Can a model learn to count beyond its training range?",
+    "Length generalization in transformers",
     "Length generalization",
     "Which changes to positional encoding help a small transformer count symbols in sequences much longer than those it saw in training?",
     "Train on strings of length 8–32 over a binary alphabet. Predict the number of ones as digits. Test on lengths 33–64 and 65–128. Keep the parameter and training budgets fixed.",
@@ -37,7 +37,7 @@ const problems = [
   [
     "sums",
     0,
-    "Distinct subset sums",
+    "Erdős’s distinct subset sums problem",
     "Additive combinatorics",
     "How small can the largest of n distinct positive integers be if every subset must have a different sum?",
     "Powers of two give a construction with largest element 2ⁿ⁻¹. Can we prove that every construction needs a largest element at least c · 2ⁿ for some fixed c > 0?",
@@ -47,7 +47,7 @@ const problems = [
   [
     "matrix",
     1,
-    "The cost of matrix multiplication",
+    "Matrix multiplication complexity",
     "Complexity theory",
     "Can two n × n matrices be multiplied in O(n²⁺ᵋ) arithmetic operations for every ε > 0?",
     "The familiar algorithm uses roughly n³ multiplications. Exploring algorithms for small blocks can reveal ways to reuse intermediate products.",
@@ -57,7 +57,7 @@ const problems = [
   [
     "revision",
     2,
-    "When does a second attempt help?",
+    "Self-correction in language models",
     "Reasoning",
     "Can a model predict when revising an answer will improve it without seeing the answer key?",
     "Compare a policy that always revises with a policy that revises only on low confidence. Use held-out arithmetic questions and match total inference cost.",
@@ -67,7 +67,7 @@ const problems = [
   [
     "union",
     0,
-    "The union-closed sets conjecture",
+    "Union-closed sets conjecture",
     "Combinatorics",
     "Must some element belong to at least half the sets of every finite union-closed family containing a nonempty set?",
     "A family is union-closed when the union of any two members also belongs to the family. A counterexample would have every element occur in strictly fewer than half of its members.",
@@ -77,7 +77,7 @@ const problems = [
   [
     "graph",
     1,
-    "Graph isomorphism in polynomial time",
+    "Graph isomorphism problem",
     "Graph algorithms",
     "Can one decide in polynomial time whether two graphs differ only in how their vertices are named?",
     "A matching list of vertex degrees is necessary but insufficient. A stronger test repeatedly colors each vertex according to the colors of its neighbors.",
@@ -87,7 +87,7 @@ const problems = [
   [
     "compute",
     2,
-    "Where should a model spend extra compute?",
+    "Adaptive inference in language models",
     "Adaptive inference",
     "Under a fixed budget, can a model decide which questions deserve an additional reasoning pass?",
     "Allocate the same total number of generated tokens to a uniform policy and an adaptive policy. Keep the final test set separate from policy design.",
@@ -142,7 +142,7 @@ const additions = [
   [
     "collatz",
     0,
-    "The Collatz conjecture",
+    "Collatz conjecture",
     "Number theory",
     "Does every positive integer reach 1 if you keep halving even numbers and replacing each odd number with three times its value plus one?",
     "A long trajectory can climb far above its starting value before falling. Checking any finite range still leaves infinitely many other starting values.",
@@ -152,7 +152,7 @@ const additions = [
   [
     "transit",
     3,
-    "Planets in starlight",
+    "Exoplanet detection by the transit method",
     "Exoplanets",
     "How small a planet could we detect in the brightness measurements of a noisy star?",
     "A transiting planet blocks some of its star’s light. With a uniformly bright star and a non-grazing transit, the fractional dip is approximately the squared ratio of their radii. Starspots and eclipsing stars can also cause dips.",
@@ -162,7 +162,7 @@ const additions = [
   [
     "timing",
     3,
-    "The next transit",
+    "Transit timing uncertainty",
     "Observation planning",
     "How does uncertainty in a planet’s orbital period affect the best time to observe it again?",
     "A small uncertainty in the period can build up over many orbits. A useful observing window accounts for that drift, the duration of the event and conditions at the telescope.",
@@ -172,7 +172,7 @@ const additions = [
   [
     "orbits",
     3,
-    "Architecture of planetary systems",
+    "Kepler’s third law and exoplanet orbits",
     "Orbital mechanics",
     "How does uncertainty in a star’s mass affect the orbital distances we infer for its planets?",
     "For a planet much lighter than its star, Kepler’s third law relates the orbital period to the semimajor axis. The semimajor axis describes the size of an orbit even if it is not a circle.",
@@ -183,6 +183,482 @@ const additions = [
 for (const [id, f, title, topic, question, context, start, url] of additions) {
   problems.push({ id, f, title, topic, question, context, start, url });
 }
+
+// Independent investigations. Each is a scoped research prompt, not a claimed discovery.
+const investigations = [
+  [
+    [
+      "packing",
+      "Geometry",
+      "Circle packing in a square",
+      "How much empty space is unavoidable when equal circles share a square?",
+      "Compare a square grid with staggered rows for 11 circles. Record the smallest pairwise distance and the distance to each wall.",
+      "Search for a layout that beats both, and publish the coordinates.",
+    ],
+    [
+      "triangles",
+      "Discrete geometry",
+      "Heilbronn triangle problem",
+      "Where should ten points go in a unit square to make the smallest triangle as large as possible?",
+      "Start with six points. Compute the signed area of every triple, including collinear triples.",
+      "Perturb the worst triple and check whether another one takes its place.",
+    ],
+    [
+      "walk",
+      "Probability",
+      "First-passage times for random walks",
+      "How does a reflecting boundary change the time a random walker takes to find home?",
+      "Simulate walks on a short interval with an absorbing left edge and a reflecting right edge.",
+      "Compare the median and mean hitting times across starting positions.",
+    ],
+    [
+      "knots",
+      "Topology",
+      "Knot simplification with Reidemeister moves",
+      "How often can a simple local move undo a complicated knot diagram?",
+      "Draw a closed loop with three removable crossings. Write down every move that simplified it.",
+      "Look for two diagrams where greedy crossing removal gets stuck.",
+    ],
+    [
+      "tiles",
+      "Tiling",
+      "Local patterns in substitution tilings",
+      "How much of a tiling must you see to predict the tile beside it?",
+      "Choose a substitution tiling and catalogue all patches within one edge of a tile.",
+      "Increase the patch radius and compare ambiguous continuations.",
+    ],
+    [
+      "gaps",
+      "Number theory",
+      "Gaps between consecutive primes",
+      "How well does a simple random model reproduce unusually long gaps between consecutive primes?",
+      "Tabulate gaps for primes below 10,000 and compare equal-width intervals.",
+      "Repeat with an odd-number sampling model and report where it breaks.",
+    ],
+    [
+      "fair",
+      "Game theory",
+      "Envy-free cake cutting",
+      "How sensitive is a fair division of a cake to small mistakes in where people make cuts?",
+      "Give three players different piecewise constant valuations. Calculate the value each sees in each slice.",
+      "Shift a cut by one percent and measure the largest resulting envy.",
+    ],
+    [
+      "billiards",
+      "Dynamics",
+      "Periodic orbits in polygonal billiards",
+      "Which launch angles bring a billiard ball back to its starting point?",
+      "Unfold a rectangular table into reflected copies and draw three trajectories from the same point.",
+      "Replace one corner with a slanted edge and track what changes.",
+    ],
+    [
+      "roots",
+      "Polynomials",
+      "Roots of random polynomials",
+      "How does the choice of random coefficients change where polynomial roots cluster?",
+      "Plot roots of 100 degree-eight polynomials with coefficients chosen from −1 and 1.",
+      "Repeat with continuous coefficients and quantify the radial spread.",
+    ],
+    [
+      "colour",
+      "Graph theory",
+      "Greedy graph coloring",
+      "How many extra colours can a greedy graph colouring use when the vertex order changes?",
+      "Enumerate all orderings of a path on six vertices. Count colours used by first-fit.",
+      "Find a small family where two orderings give a growing gap.",
+    ],
+    [
+      "spiral",
+      "Sequences",
+      "Square spirals and residue patterns",
+      "What patterns in a square number spiral survive a change of starting corner?",
+      "Map the first 225 integers to a spiral and derive the formulas for its four diagonals.",
+      "Compare residue frequencies across diagonals and explain a visible stripe.",
+    ],
+    [
+      "voters",
+      "Social choice",
+      "The spoiler effect in voting",
+      "How often does adding a candidate change the winner among the original choices?",
+      "Enumerate three-voter rankings for three candidates under a scoring rule with a fixed tie policy.",
+      "Compare two scoring rules and publish a minimal reversal.",
+    ],
+  ],
+  [
+    [
+      "cache",
+      "Systems",
+      "Cache replacement policies",
+      "When does remembering the most recent request waste a small cache?",
+      "Replay a cyclic list of five items through a four-slot cache under FIFO and LRU.",
+      "Find two access patterns that reverse the ranking of the policies.",
+    ],
+    [
+      "routing",
+      "Algorithms",
+      "Dynamic shortest paths",
+      "How much of a shortest-path tree needs to change when a single road closes?",
+      "Remove each edge of a small weighted map in turn and recompute distances.",
+      "Separate unreachable vertices from detours and compare repair costs.",
+    ],
+    [
+      "parser",
+      "Languages",
+      "Ambiguity in context-free grammars",
+      "How short can an ambiguous expression be under a grammar you design?",
+      "Write a grammar for addition and multiplication without precedence. Draw two parse trees for the same expression.",
+      "Add one grammar rule and count the remaining ambiguities through length nine.",
+    ],
+    [
+      "queue",
+      "Scheduling",
+      "Queue scheduling and waiting times",
+      "Can a scheduling policy shorten average waits without making the longest wait worse?",
+      "Compare arrival order with shortest-job-first on twelve jobs with staggered arrivals.",
+      "Vary the frequency of long jobs and publish the full wait distributions.",
+    ],
+    [
+      "compression",
+      "Information",
+      "Run-length encoding of images",
+      "Which order of reading pixels gives the shortest run-length description?",
+      "Encode the same binary image row by row and column by column, counting run lengths and headers.",
+      "Test a space-filling traversal on diagonal stripes and noisy images.",
+    ],
+    [
+      "mesh",
+      "Graphics",
+      "Polygon simplification",
+      "Which features of a silhouette survive the removal of half its vertices?",
+      "Simplify a polygon with a distance threshold and measure the area lost.",
+      "Compare errors at sharp corners with errors on smooth arcs.",
+    ],
+    [
+      "consensus",
+      "Distributed systems",
+      "Rumor spreading in networks",
+      "How does the shape of a network affect the speed of a rumour?",
+      "Simulate one random neighbour contact per node per round on a ring and a star.",
+      "Match the number of edges and compare times to reach the last node.",
+    ],
+    [
+      "undo",
+      "Data structures",
+      "Delta encoding for version history",
+      "How much memory can an editor save by keeping differences between versions?",
+      "Replay insertions and deletions with snapshots and an operation log.",
+      "Measure reconstruction time for different checkpoint intervals.",
+    ],
+    [
+      "bins",
+      "Online algorithms",
+      "First-fit bin packing",
+      "Which sequence of parcels wastes the most space in a first-fit packing strategy?",
+      "Enumerate short sequences with sizes 2, 3 and 6 in bins of capacity 10.",
+      "Find an ordering that increases the bin count and compare with an optimal packing.",
+    ],
+    [
+      "pixels",
+      "Rendering",
+      "Temporal aliasing in computer graphics",
+      "How few samples per pixel can keep moving edges visually stable?",
+      "Render a line at ten subpixel offsets with centre and four-point sampling.",
+      "Measure changes in total brightness and frame-to-frame flicker.",
+    ],
+    [
+      "searchtree",
+      "Data structures",
+      "Move-to-root search trees",
+      "When does moving a recently accessed key to the root pay off?",
+      "Count comparisons and rotations for repeated lookups of one key.",
+      "Change the popular key halfway through a run and measure recovery time.",
+    ],
+    [
+      "diff",
+      "Software engineering",
+      "Readability of text diffs",
+      "Do shorter text diffs make changes easier to understand?",
+      "Compare character and line edits for a paragraph with a moved sentence.",
+      "Develop a metric that penalises fragmented changes and test it on five examples.",
+    ],
+  ],
+  [
+    [
+      "confidence",
+      "Calibration",
+      "Confidence calibration in classifiers",
+      "When a model says it is 90% confident, how often is it right?",
+      "Collect confidence estimates and correctness on a small set with known answers.",
+      "Compare calibration before and after paraphrasing the questions.",
+    ],
+    [
+      "order",
+      "Evaluation",
+      "Answer order bias in language models",
+      "Does a model favour the first choice on multiple-choice questions?",
+      "Rotate answer options while preserving the correct answer and use a fixed prompt.",
+      "Report accuracy by position and the number of inconsistent choices.",
+    ],
+    [
+      "forget",
+      "Continual learning",
+      "Catastrophic forgetting",
+      "Which earlier examples are lost first when a model learns a new task?",
+      "Train a small classifier on two successive groups of synthetic shapes and retest the first group.",
+      "Compare rehearsal with retraining under an equal update budget.",
+    ],
+    [
+      "digits",
+      "Representations",
+      "Arithmetic generalization across number bases",
+      "Does an arithmetic strategy survive a change from decimal to another base?",
+      "Generate equivalent addition questions in bases five and ten with explicit digit rules.",
+      "Separate mistakes involving a carry from digit interpretation errors.",
+    ],
+    [
+      "noise",
+      "Robustness",
+      "Learning with noisy labels",
+      "Which examples become unreliable when a small fraction of training labels are flipped?",
+      "Train a simple classifier on two synthetic clusters and flip labels near their boundary.",
+      "Compare those errors with random label flips over multiple seeds.",
+    ],
+    [
+      "prompt",
+      "Language",
+      "Prompt sensitivity in language models",
+      "How much do tiny wording changes alter a model’s predictions?",
+      "Write five equivalent prompts for a fixed classification task and check them by hand.",
+      "Compare prediction agreement with accuracy on the same held-out cases.",
+    ],
+    [
+      "budget",
+      "Model selection",
+      "Majority voting at fixed inference cost",
+      "When does voting across several small runs outperform one larger run?",
+      "Set a fixed budget and compare single answers with majority votes from repeated samples.",
+      "Group cases by disagreement and check whether errors are correlated.",
+    ],
+    [
+      "shortcut",
+      "Vision",
+      "Shortcut learning in image classification",
+      "Will a classifier use colour instead of shape when both predict the answer?",
+      "Create circles and squares with a training colour bias and a balanced test set.",
+      "Reverse the bias at test time and plot accuracy against training correlation.",
+    ],
+    [
+      "context",
+      "Retrieval",
+      "Long-context retrieval",
+      "Does the position of a fact affect whether a model can retrieve it?",
+      "Hide a made-up fact in the start, middle or end of equally long passages.",
+      "Change only the number of distractors and compare exact-match rates.",
+    ],
+    [
+      "abstain",
+      "Reliability",
+      "Selective prediction and abstention",
+      "How much accuracy can a model gain by declining uncertain questions?",
+      "Rank predictions by confidence and remove the lowest ten percent.",
+      "Plot accuracy against coverage and compare two confidence measures.",
+    ],
+    [
+      "transfer",
+      "Generalisation",
+      "Sequence generalization across alphabets",
+      "Can a sequence model transfer a learned rule to a new alphabet?",
+      "Construct a copy-and-reverse task and reserve some symbols entirely for testing.",
+      "Compare renamed symbols with longer sequences to isolate two failure modes.",
+    ],
+    [
+      "judges",
+      "Evaluation",
+      "Position bias in LLM judges",
+      "Does a model judging two written answers change its preference if their order is reversed?",
+      "Blind the authors of ten answer pairs and evaluate both orders under one rubric.",
+      "Report ties and reversals separately, then vary the length of one answer.",
+    ],
+  ],
+  [
+    [
+      "twins",
+      "Stellar astronomy",
+      "Eclipsing binaries and planetary transits",
+      "Can unequal eclipse depths distinguish a binary star from a transiting planet?",
+      "Fold a public light curve at a candidate period and again at twice that period.",
+      "Compare odd and even depths with uncertainty estimates.",
+    ],
+    [
+      "dust",
+      "Interstellar matter",
+      "Interstellar reddening of star clusters",
+      "How much does foreground dust change a star cluster’s apparent colour?",
+      "Plot a colour–magnitude diagram for a compact cluster using a consistent catalogue selection.",
+      "Compare regions of the same cluster and discuss membership uncertainty.",
+    ],
+    [
+      "rotation",
+      "Stellar physics",
+      "Stellar rotation from light curves",
+      "Do successive segments of a star’s brightness record imply the same rotation period?",
+      "Pick a variable star and estimate the time between recurring peaks in two separate windows.",
+      "Check whether a harmonic or a data gap could explain the difference.",
+    ],
+    [
+      "moon",
+      "Lunar science",
+      "Lunar crater depth from shadows",
+      "How accurately can a shadow in an orbital image reveal a crater’s depth?",
+      "Choose a crater image with a known pixel scale and Sun elevation. Estimate depth assuming level ground.",
+      "Repeat under a different illumination and compare the estimates.",
+    ],
+    [
+      "galaxies",
+      "Galaxies",
+      "Pitch angles of spiral galaxies",
+      "Does the pitch of a spiral arm change from the centre to the edge?",
+      "Trace an arm on a nearly face-on galaxy and fit a logarithmic spiral in two radial bands.",
+      "Vary the assumed galaxy centre and measure the effect on pitch.",
+    ],
+    [
+      "flares",
+      "Time series",
+      "Stellar flare detection and sampling cadence",
+      "Which stellar flares disappear when observations are spaced further apart?",
+      "Inject synthetic flare profiles into a quiet light curve and average adjacent samples.",
+      "Measure recovery as a function of amplitude and duration.",
+    ],
+    [
+      "clusters",
+      "Astrometry",
+      "Star cluster membership from proper motion",
+      "Can common motion reveal a cluster that is hard to see in a sky image?",
+      "Compare proper motions for stars inside and just outside a candidate cluster.",
+      "Add a parallax cut and estimate how many candidates change membership.",
+    ],
+    [
+      "resonance",
+      "Planetary systems",
+      "Orbital period ratios and resonance",
+      "How common are orbital period ratios close to simple fractions?",
+      "Select confirmed multi-planet systems and calculate adjacent period ratios.",
+      "Compare distances to 2:1 and 3:2 with a shuffled baseline and discuss selection effects.",
+    ],
+    [
+      "limb",
+      "Exoplanets",
+      "Stellar limb darkening in transit models",
+      "How does limb darkening change the inferred size of a planet?",
+      "Simulate a central transit across a uniform disk and a disk that dims toward the edge.",
+      "Fit both with a uniform model and report the radius bias.",
+    ],
+    [
+      "seasons",
+      "Planetary climate",
+      "Orbital eccentricity and stellar irradiance",
+      "How does orbital eccentricity redistribute sunlight through a planet’s year?",
+      "Sample a simple elliptical orbit at equal time intervals and compute inverse-square flux.",
+      "Compare the largest flux with the time average at fixed semimajor axis.",
+    ],
+    [
+      "comet",
+      "Small bodies",
+      "Comet brightness near perihelion",
+      "Does a simple brightness law describe a comet equally well before and after its closest approach?",
+      "Select a comet with measurements on both sides of perihelion and record observer distances.",
+      "Match distance ranges and compare residuals from the same fitted law.",
+    ],
+    [
+      "crowding",
+      "Photometry",
+      "Source blending in stellar photometry",
+      "When do two nearby stars become indistinguishable in a noisy image?",
+      "Combine two synthetic Gaussian spots and change their separation while holding total flux fixed.",
+      "Repeat with unequal source brightness and map where the second peak disappears.",
+    ],
+  ],
+];
+const prompts = [];
+for (let k = 0; k < 12; k++)
+  investigations.forEach((group, f) => {
+    const [id, topic, title, question, start, next] = group[k];
+    const p = {
+      id,
+      f,
+      title,
+      question,
+      topic,
+      start,
+      next,
+      artIndex: k * 4 + f,
+      context: "",
+      prompt: true,
+    };
+    prompts.push(p);
+    problems.push(p);
+  });
+
+// Project-specific primers and prediction checks. Columns are context, question,
+// correct option, alternative and explanation. Display order varies by project.
+const insights = Object.fromEntries(
+  `
+packing|The closest pair of centers limits how large the disks can grow. A wall can impose an even tighter limit.|Two centers are 0.30 apart. Both are at least 0.20 from every wall. What radius lets the disks just touch?|0.15|0.30|Two radii fit between the centers. At 0.15 both disks still clear the walls.
+triangles|Your score is the area of the smallest triangle among all triples. One bad triple can ruin an otherwise strong layout.|If three points lie on one line, what is the score?|Zero|It depends on the other points|That triple has height zero, so its area is zero. No triangle can have negative area.
+walk|The first-passage time counts steps until the first visit to a target. A few unusually long walks can dominate the mean.|Three walks take 1, 2 and 30 steps. Which statistic is larger?|Mean|Median|The mean is 11 steps. The middle observation, or median, is only 2.
+knots|Reidemeister moves change the drawing of a knot while preserving how its strand is tied.|Can a Reidemeister move add a crossing without changing the knot type?|Yes|No|A type I move can twist a small loop into the diagram. Crossing count depends on the drawing.
+tiles|In a substitution tiling a fixed rule replaces each tile with a patch of smaller ones. Local repetition can survive without a repeating global grid.|Does one repeated patch prove the entire tiling is periodic?|No|Yes|Periodicity requires a nonzero translation that preserves every tile across the entire plane.
+gaps|A prime gap is the difference between consecutive primes. Sampling odd candidates gives a baseline for testing how unusual a gap looks.|Which gap follows 23 in the list of primes?|6|4|25 is divisible by 5 and 27 by 3. The next prime is 29.
+fair|People can value the same slice differently. A division is envy-free if each player values their own portion at least as much as anyone else’s.|A player values the three portions at 40%, 35% and 25% and receives the 35% portion. Is this envy-free?|No|Yes|The first portion is worth five percentage points more to this player. One envious player is enough.
+billiards|Reflecting the table at a bounce turns a zigzag trajectory into a straight line through copies of the same table.|Does returning to one point in a different direction complete a periodic orbit?|No|Yes|The position and direction must both repeat for the motion to restart in the same state.
+roots|A polynomial root is an input that makes the polynomial zero. Plotting complex roots turns a list of solutions into a pattern of points.|Where do both roots of x² + 1 lie?|On the unit circle|On the real axis|The roots are i and −i. Both have magnitude 1 and neither is real.
+colour|First-fit coloring gives each vertex the smallest available color as vertices arrive. Earlier choices can make a later vertex expensive.|In a path A–B–C–D, visit A, D, B, C in that order. How many colors are used?|3|2|A and D get color 1. B gets 2. C now touches colors 1 and 2 and needs a third.
+spiral|A number spiral wraps consecutive integers around a center. Each complete layer adds a ring of cells.|How many entries does a 5 × 5 spiral add beyond its 3 × 3 center?|16|12|There are 25 cells in the large square and 9 inside it. The difference counts each corner once.
+voters|A spoiler can draw votes away from a leading candidate. The original voters can keep exactly the same preferences between the two original options.|A leads B by 52 to 48. A new candidate takes five votes from A. Who wins under plurality?|B|A|A falls to 47, B stays at 48 and the new candidate has 5. Only first choices count.
+cache|A cache holds recently used items. Least recently used eviction removes the item that has gone untouched for longest.|A two-slot LRU cache receives A, B, A, C. Which item gets evicted?|B|A|The second A refreshes its position. B is now the least recently used item.
+routing|Shortest paths minimize the sum of edge costs. Closing a road can change routes to destinations far beyond that road.|The only routes cost 4 and 7. After the cheaper route closes, how much does the best cost increase?|3|7|The new cost is 7. Subtract the original cost of 4 to get the increase.
+parser|A grammar is ambiguous if one input has more than one parse tree. Different trees can produce different values.|Without precedence rules, can 2 + 3 × 4 have two values?|Yes|No|Grouping the addition first gives 20. Grouping the multiplication first gives 14.
+queue|Waiting time measures how long a job waits before it starts. Running short jobs first can reduce the average while delaying a long job.|Jobs of length 8 and 2 arrive together. What is the mean wait if the short one runs first?|1|5|The short job starts immediately. The other waits two units. The average is one.
+compression|Run-length encoding describes spans of identical pixels by their color and length. Scan order determines where spans break.|How many runs are in AAABBBAA?|3|2|AAA, BBB and AA form three separate runs even though only two symbols appear.
+mesh|A simplified outline replaces chains of short segments with fewer long ones. Measure how far the new outline strays from the old one.|Which vertex can be removed with no change to a straight edge?|Its midpoint|A sharp corner|Removing a point between its two collinear neighbors leaves exactly the same segment.
+consensus|In a synchronous network, newly informed nodes start sharing in the next round. Information can travel at most one edge per round.|Starting at A on A–B–C–D, how soon can D learn the message?|Round 3|Round 2|B learns in round one, C in round two and D in round three.
+undo|Delta encoding saves the changes between versions. Restoring an old version may require replaying several changes.|A 100-byte file has three 5-byte deltas. Ignoring overhead, how much storage is needed?|115 bytes|300 bytes|Keep one 100-byte base and three changes of 5 bytes each.
+bins|First-fit places each item in the earliest bin with enough remaining space. Reordering items can change the result.|With capacity 10, how many bins does first-fit use for 4, 4, 6, 6?|3|2|Both 4s enter bin one. The two 6s then need separate bins. Try alternating 4 and 6.
+pixels|Sampling a moving shape only at fixed times can make it appear stationary or even reverse direction.|A marked wheel turns once between every pair of frames. How does the mark appear?|Stationary|Moving backward|Every sample sees the mark at exactly the same angle. Intermediate motion is invisible.
+searchtree|A move-to-root tree promotes the most recently accessed key. It trades restructuring work now for a possible shortcut later.|Immediately after promoting a key, how many nodes does another lookup of that key visit?|1|2|The key is already at the root. The search finishes on the first comparison.
+diff|A text diff records edits between two versions. Minimum edit cost alone does not determine which changes a reader will understand fastest.|Can two different edit scripts have the same length?|Yes|No|To turn AB into BA, move A to the end or B to the start. Each uses a deletion and an insertion.
+confidence|A calibrated model should be right about 90% of the time on predictions it assigns 90% confidence.|A model is 90% confident on 100 answers and gets 72 right. What is the calibration gap in this group?|18 percentage points|28 percentage points|Subtract 72% accuracy from 90% confidence. The model is overconfident on this group.
+order|An answer-order test shuffles the options while keeping their content fixed. Match predictions to the answer text after each shuffle.|The correct answer moves from A to C. What should stay fixed for a consistent model?|The answer text|The letter A|The label is arbitrary. Remapping it separates position preference from a real change of answer.
+forget|Training on a new task can erode performance on earlier tasks. Retest the same held-out examples before and after training.|Old-task accuracy drops from 88% to 73%. How large is the drop?|15 percentage points|73 percentage points|The difference is 88 minus 73. Keep the old evaluation set fixed to make this comparison meaningful.
+digits|A numeral’s value depends on its base. Changing the notation while preserving the underlying operation tests whether a learned rule transfers.|What is 11 in base two, written in decimal?|3|11|The first digit contributes two and the second contributes one.
+noise|A flipped training label tells a model the wrong answer. A clean evaluation set lets you measure how much the corrupted training examples matter.|Where should you inject noise to isolate the effect of noisy training labels?|Training set only|Test set only|Changing test labels corrupts the measurement itself. Keep a clean reference for comparison.
+prompt|A prompt sensitivity test compares equivalent instructions on the same examples. Repeated runs reveal ordinary sampling variation.|What should stay fixed when isolating wording changes?|Model and evaluation set|Only the number of questions|Changing which examples are scored could explain a difference even if wording has no effect.
+budget|Majority voting combines several sampled answers into one prediction. To compare it fairly with a single long run, account for every sample.|At 300 tokens per run, how many complete runs fit in 1,000 tokens?|3|4|Three runs use 900 tokens. A fourth would bring the total to 1,200.
+shortcut|A classifier may learn an accidental correlation, such as background color, instead of the intended feature.|What test best exposes a color shortcut in a shape classifier?|Swap the colors|Repeat the training images|Break the correlation while preserving the shapes. Then see whether predictions follow the colors.
+context|A retrieval test hides a known fact in a longer passage. Move the fact while keeping the length and question fixed.|Which comparison isolates the effect of position?|Same fact at two positions|Two facts at one position|Changing just the position keeps the target information identical.
+abstain|A model can decline uncertain cases. Coverage is the fraction it answers. Accuracy on answered cases needs to be reported alongside it.|The model answers 80 of 100 questions and gets 72 right. What is its accuracy on answered cases?|90%|72%|Divide 72 by 80. Coverage is 80%, so the accuracy figure alone omits how many cases it skipped.
+transfer|A sequence rule can be independent of the symbols used. Renaming symbols tests whether a model learned their relationships.|Map A to X and B to Y. Which sequence preserves the pattern ABA?|XYX|XYY|The first and last symbols must match while the middle one differs.
+judges|A judge can favor the first response even when its content changes. Reverse the order to test whether the preference follows the answer.|The first answer wins both before and after swapping. Did the judge select the same text twice?|No|Yes|The two texts traded places. Repeat with many pairs to distinguish a systematic bias from noise.
+twins|Two stars can eclipse one another in turn. Different surface brightnesses can produce alternating deep and shallow dips.|Which pattern gives a reason to investigate an eclipsing pair?|Alternating depths|A constant baseline alone|Successive eclipses can block different amounts of light. This clue alone cannot confirm a binary.
+dust|Interstellar dust usually dims blue light more strongly than red light. A distant cluster can look redder than it really is.|Which color is usually attenuated more strongly by dust?|Blue|Red|Shorter visible wavelengths typically suffer greater extinction along the same line of sight.
+rotation|A dark starspot can rotate in and out of view, leaving a repeating dip in the measured brightness.|A single persistent spot faces us on days 2, 8 and 14. What period does this suggest?|6 days|12 days|Consecutive returns are six days apart. Multiple spots can complicate the interpretation.
+moon|A shadow and the local angle of the Sun give a height estimate when the surrounding ground is level.|At 45° solar elevation, a vertical rim casts a 100 m shadow on flat ground. How high is it?|100 m|50 m|Height equals shadow length times the tangent of the elevation. At 45° the tangent is one.
+galaxies|Pitch angle measures how far a spiral arm departs from a circle centered on the galaxy.|Which arm winds more tightly around the center?|Pitch angle 8°|Pitch angle 28°|An angle near zero follows a nearly circular path. Deproject the image before comparing arms.
+flares|A flare is a brief rise in stellar brightness. Sampling cadence describes the interval between measurements.|Which cadence is more likely to catch a two-minute flare with short exposures?|30 seconds|10 minutes|Ten-minute gaps can contain the entire flare. Faster sampling records more of its shape.
+clusters|Proper motion is a star’s apparent movement across the sky over time. Stars moving together may share a physical origin.|Which extra measurement helps distinguish nearby stars from distant ones?|Parallax|Image file size|Parallax constrains distance. A shared motion and similar distances strengthen a membership case.
+resonance|Planets near a simple ratio of orbital periods are candidates for resonance. Establishing resonance also requires dynamical evidence.|Two planets orbit in 6 and 9 days. What is the longer-to-shorter period ratio?|3 to 2|2 to 1|Divide both periods by 3. The ratio alone cannot prove resonance.
+limb|A star’s visible disk is often dimmer at its edge. A planet blocks different amounts of light depending on where it crosses.|For equal covered area, where is the dip usually deeper on a limb-darkened star?|Near the center|Near the edge|The same patch of sky contains more stellar light near the center.
+seasons|An eccentric orbit changes the distance between a planet and its star. Received light per unit area varies with the inverse square of distance.|If the distance doubles, how much of the original flux remains?|One quarter|One half|The same luminosity spreads across four times the area at twice the distance.
+comet|Near perihelion a comet is closest to the Sun. Its apparent brightness also depends on the distance to the observer.|What should you match when comparing brightness before and after perihelion?|Both distances|Only the calendar date|Control the distances to the Sun and observer so that geometry does not masquerade as a change in activity.
+crowding|Even a point source spreads out in a telescope image. Overlapping light profiles can look like one source.|With fixed blur and brightness, what makes two stars easier to separate?|Greater separation|Smaller separation|As the peaks move apart, the valley between their light profiles becomes easier to distinguish.
+`
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [id, ...parts] = line.split("|");
+      return [id, parts];
+    }),
+);
 
 function comparisonCounts(a) {
   const b = a.slice();
@@ -671,7 +1147,6 @@ function decodeRun(spec, preset) {
 // Each preview runs the same computation as its workspace, with two reproducible inputs.
 const experiments = {
   transit: {
-    title: "A planet in the noise",
     hook: "A planet passes in front of a star. How small can it get before the dip in starlight disappears into the noise?",
     prompt:
       "Keep the simulated noise fixed. Can you still see the dip when the planet shrinks to a fifth of its radius?",
@@ -683,7 +1158,6 @@ const experiments = {
     slot: 1,
   },
   revision: {
-    title: "When AI changes its mind",
     hook: "An AI fixes 16 mistakes on its second try. How many right answers did it give up along the way?",
     prompt:
       "In these example runs, both models fix 16 mistakes. Change how often a correct answer turns wrong and compare the final scores.",
@@ -695,7 +1169,6 @@ const experiments = {
     slot: 2,
   },
   sums: {
-    title: "Sixteen ways to weigh",
     hook: "Four weights give you 16 ways to load a scale. Can you make every reading unique while keeping the heaviest weight small?",
     prompt:
       "The weights 1, 2 and 4 add up to 7. Which fourth weight gives every combination a different total?",
@@ -707,7 +1180,6 @@ const experiments = {
     slot: 0,
   },
   sorting: {
-    title: "The race to sort",
     hook: "Two algorithms, the same eight numbers. Can you reverse the winner just by rearranging the starting list?",
     prompt:
       "Compare insertion sort with merge sort. The only thing that changes is the order of the eight numbers.",
@@ -719,7 +1191,6 @@ const experiments = {
     slot: 3,
   },
   collatz: {
-    title: "The long road to one",
     hook: "Start with 26 or 27. One reaches 1 in ten steps. The other climbs past 9,000. Does every starting number come back down?",
     prompt:
       "Halve even numbers. For odd numbers, multiply by three and add one. Compare the two paths on a log scale.",
@@ -731,7 +1202,6 @@ const experiments = {
     slot: 0,
   },
   graph: {
-    title: "Networks in disguise",
     hook: "Shuffle every name in a network. What clues reveal whether its connections stayed the same?",
     prompt:
       "Each point has two neighbors. Compare a six-point ring with two triangles, then with a ring whose labels have changed.",
@@ -743,7 +1213,6 @@ const experiments = {
     slot: 1,
   },
   length: {
-    title: "Beyond the training set",
     hook: "A model learns to count ones in 32 digits. What happens when you give it 128 digits?",
     prompt:
       "The short test score is fixed. Compare two example scores on longer sequences to see how much accuracy carries over.",
@@ -755,7 +1224,6 @@ const experiments = {
     slot: 2,
   },
   timing: {
-    title: "Catch the next transit",
     hook: "A planet’s orbital period is uncertain by just 12 seconds. After a year, could your telescope miss the start of the show?",
     prompt:
       "For a fictional planet with a 3.24-day orbit, see how a 12-second uncertainty builds up. The starting time is held fixed.",
@@ -767,7 +1235,6 @@ const experiments = {
     slot: 3,
   },
   union: {
-    title: "The union-closed sets puzzle",
     hook: "Combine sets until no new sets appear. Must at least one item show up in half the sets or more?",
     prompt:
       "Start with three single letters. Try including the empty set as well. Watch how the share of sets containing each letter changes.",
@@ -779,7 +1246,6 @@ const experiments = {
     slot: 0,
   },
   matrix: {
-    title: "One fewer multiplication",
     hook: "A trick cuts eight multiplications down to seven. What happens if you repeat it inside a much larger matrix?",
     prompt:
       "Compare the standard method with Strassen’s shortcut. Try a tiny matrix, then scale it up to 64 rows.",
@@ -791,7 +1257,6 @@ const experiments = {
     slot: 1,
   },
   compute: {
-    title: "Spend the last 20,000 tokens",
     hook: "An AI has 100 answers to review and a fixed budget. Should it revisit everything or focus on the hardest ten?",
     prompt:
       "Each first answer costs 300 tokens. After that, split the remaining 20,000 tokens equally among the answers you revisit.",
@@ -803,7 +1268,6 @@ const experiments = {
     slot: 2,
   },
   orbits: {
-    title: "A year around another sun",
     hook: "Two planets both take a year to orbit their star. Could one travel on an orbit twice as wide as the other?",
     prompt:
       "Keep the year at 365.25 days. Make the star eight times as massive and compare the orbital sizes in astronomical units.",
@@ -815,6 +1279,10 @@ const experiments = {
     slot: 3,
   },
 };
+// The catalog owns project names for cards, search, reader and the local connector.
+for (const [id, lab] of Object.entries(experiments)) {
+  lab.title = problems.find((p) => p.id === id).title;
+}
 
 const contests = {
   sums: {
@@ -859,7 +1327,8 @@ function score(id, s) {
 }
 
 // This file is bundled with the same data and calculators as the site by build-connector.cjs.
-const ids = Object.keys(experiments);
+const calculators = Object.keys(experiments);
+const ids = [...calculators, ...prompts.map((p) => p.id)];
 const slug = { type: "string", enum: ids };
 const tool = (name, description, properties = {}, required = []) => ({
   name,
@@ -884,7 +1353,7 @@ const tools = [
     "run_experiment",
     "Run the project calculator on the ordered input values from project_brief. Defaults are examples.",
     {
-      project: slug,
+      project: { type: "string", enum: calculators },
       values: {
         type: "array",
         items: { type: ["string", "number"] },
@@ -918,7 +1387,8 @@ function run(name, args) {
   if (name === "list_projects")
     return ids.map((k) => ({
       id: k,
-      title: experiments[k].title,
+      title: problems.find((p) => p.id === k).title,
+      interactive: calculators.includes(k),
       field: fields[problems.find((p) => p.id === k).f],
     }));
   check(ids.includes(id), "Choose a project from list_projects.");
@@ -928,12 +1398,17 @@ function run(name, args) {
   if (name === "project_brief")
     return {
       question: p.question,
-      context: p.context,
-      reference: p.url,
+      context: p.context || insights[id][0],
+      reference:
+        p.url ||
+        "https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title),
       url,
-      tasks: [...spec.tasks, "Check a result independently."],
-      inputs: spec.inputs,
-      examples: experiments[id].choices,
+      tasks: [
+        ...(spec?.tasks || [p.start, p.next]),
+        "Check a result independently.",
+      ],
+      inputs: spec?.inputs || [],
+      examples: experiments[id]?.choices || [],
       competition: contests[id],
     };
   if (name === "score_entry")
@@ -955,6 +1430,10 @@ function run(name, args) {
     };
   }
   check(name === "run_experiment", "Unknown tool.");
+  check(
+    !!spec,
+    "This guided project has a research plan instead of a calculator. See project_brief.",
+  );
   const values = args.values ?? spec.inputs.map((i) => i.value);
   check(
     Array.isArray(values) && values.length === spec.inputs.length,

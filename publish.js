@@ -84,6 +84,7 @@ async function openWriter(project = "", kind = "Article") {
       sessionStorage.setItem("lemma:return", location.hash.slice(1));
     return;
   }
+  document.title = "Write · Lemma";
   const owner = club.me.handle;
   let key = crypto.randomUUID(),
     item = {
@@ -91,6 +92,17 @@ async function openWriter(project = "", kind = "Article") {
       project: find(project)?.id || "",
       field: find(project)?.f || 0,
     };
+  const fieldHint = location.hash.split("/")[3];
+  if (kind === "Project" && /^[0-3]$/.test(fieldHint))
+    item.field = Number(fieldHint);
+  if (
+    location.hash.split("/")[3] === "note" &&
+    item.project &&
+    kind === "Update"
+  ) {
+    item.title = projectName(find(project)) + " — progress update";
+    item.body = state.notes?.[project] || "";
+  }
   if (project === "draft") {
     const saved = manuscripts(owner)[kind];
     if (!idOK(kind) || !Object.hasOwn(manuscripts(owner), kind) || !saved) {
@@ -122,7 +134,7 @@ async function openWriter(project = "", kind = "Article") {
  <label>Field<select name="field">${fields.map((f, i) => `<option value="${i}" ${+item.field === i ? "selected" : ""}>${f}</option>`).join("")}</select></label></div>
  <input class="paperTitle" aria-label="Title" required minlength="3" maxlength="140" name="title" placeholder="Title" value="${esc(item.title)}">
  <textarea name="summary" rows="2" maxlength="600" aria-label="Summary" placeholder="A short summary">${esc(item.summary)}</textarea>
- <div class="writeTools"><button type="button" data-insert="heading">Heading</button><button type="button" data-insert="bold">Bold</button><button type="button" data-insert="code">Code block</button><button type="button" id="preview">Preview</button></div>
+ <div class="writeTools"><button type="button" id="articlePlan">Insert outline</button><button type="button" data-insert="heading">Heading</button><button type="button" data-insert="bold">Bold</button><button type="button" data-insert="code">Code block</button><button type="button" id="preview">Preview</button></div>
  <textarea name="body" rows="14" maxlength="60000" aria-label="Manuscript">${esc(item.body)}</textarea><div id="paperPreview" hidden></div>
  <div class="split"><small id="words"></small><button type="button" id="downloadDraft">Download draft ↓</button></div>
  <label class="field">Source or repository URL<input type="url" name="url" placeholder="https://" maxlength="600" value="${esc(item.url)}"></label>
@@ -184,6 +196,7 @@ async function openWriter(project = "", kind = "Article") {
         "Describe the question, why it matters and a first task for a collaborator.",
       Update: "What changed since your last experiment?",
     }[data.kind];
+    $("#articlePlan").hidden = code;
     f.body.classList.toggle("codeInput", code);
     node.querySelectorAll("[data-insert]").forEach((b) => (b.hidden = code));
     if (!preview.hidden) preview.innerHTML = articleBody(data);
@@ -192,6 +205,11 @@ async function openWriter(project = "", kind = "Article") {
       : (data.body.match(/\S+/g) || []).length + " words";
   }
   update();
+  if (fieldHint === "note" && item.body) {
+    saveManuscript();
+    if (manuscripts(owner)[key])
+      history.replaceState(null, "", "#write/draft/" + key);
+  }
   form.oninput = () => {
     update();
     saveManuscript();
@@ -224,6 +242,45 @@ async function openWriter(project = "", kind = "Article") {
         saveManuscript();
       }),
   );
+  $("#articlePlan").onclick = () => {
+    const sections = {
+      Article: [
+        "Question",
+        "Background",
+        "Example",
+        "What to try next",
+        "References",
+      ],
+      Paper: [
+        "Introduction",
+        "Methods",
+        "Results",
+        "Limitations",
+        "References",
+      ],
+      Discussion: ["Question", "What I tried", "Where I need help"],
+      Update: ["What changed", "Evidence", "Next step"],
+      Project: [
+        "Research question",
+        "Why it matters",
+        "First task",
+        "Background reading",
+      ],
+    }[f.kind.value];
+    if (!sections) return;
+    const extra = sections.map((s) => "## " + s + "\n\n").join("\n");
+    if (f.body.value.length + extra.length + 2 > 60000) {
+      toast("The outline would exceed the length limit.");
+      return;
+    }
+    f.body.value += (f.body.value ? "\n\n" : "") + extra;
+    update();
+    saveManuscript();
+    if (!preview.hidden) $("#preview").click();
+    f.body.focus();
+    const pos = f.body.value.length - extra.length + sections[0].length + 5;
+    f.body.setSelectionRange(pos, pos);
+  };
   $("#downloadDraft").onclick = () => {
     const d = values();
     exportText(
@@ -317,6 +374,7 @@ async function readWork(id, v) {
             (Number(v) > 0 ? "&v=" + Number(v) : ""),
         );
     if (!node.isConnected) return;
+    document.title = w.title + " · Lemma";
     const mine = club.me?.handle === w.author,
       p = find(w.project);
     const citation =

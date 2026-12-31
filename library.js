@@ -105,27 +105,75 @@ const loading = () =>
 const guides = [
   [
     "transit",
-    "The dip that disappears",
+    "Measuring a transit’s depth",
     "Try measuring a planet by the light it blocks.",
     "A star dims for a moment. What could you actually infer from that single observation?\n\n## Start with area\nFor a central crossing of a uniformly bright star, the blocked fraction is the ratio of the two disk areas. A planet one tenth of the star’s radius hides one hundredth of its light. Shrink the planet by a factor of five and the depth falls by a factor of twenty-five.\n\n## Keep the noise fixed\nPin the large-planet result. Switch to the smaller planet, then inspect the samples near the centre of the dip. Record the expected depth and the range of variation outside the transit.\n\nA simulated dip tells you how a particular model behaves. In real data, ask whether it repeats and whether an eclipsing binary could explain it.",
   ],
   [
     "sums",
-    "When two collections weigh the same",
+    "Finding collisions in subset sums",
     "A small experiment with a surprisingly strict constraint.",
     "Four weights admit sixteen subsets, counting the empty set. With weights 1, 2, 4 and 7, the reading 7 could come from a single weight or from the first three together.\n\n## One change\nReplace the 7 with an 8. The sums without the new weight range from 0 through 7. Including it shifts that entire interval to 8 through 15. The two intervals are disjoint.\n\n## A new question\nRepeat with six weights. If the intervals overlap, is a repeated reading inevitable? Consider what changes when the smaller weights leave gaps in the first interval.",
   ],
   [
     "sorting",
-    "The order before the sort",
+    "How input order affects sorting cost",
     "What does it cost to put a list back in order?",
     "Imagine moving left to right through a hand of cards. Each time you draw a new card, you slide it past the larger cards already in your hand.\n\n## Count what moves\nWrite down the list 3, 1, 2. The 1 moves past the 3, and then the 2 moves past the 3. Both swaps remove a pair that was out of order.\n\n## Watch the difference\nUse the workspace to compare a sorted list with its reverse. Count comparisons separately from swaps. Even when a card is already in place, the algorithm may still need to check its neighbour.",
   ],
   [
     "revision",
-    "A second answer can cost a point",
+    "Measuring the gains and losses from self-correction",
     "How to see the mistakes hidden by a single accuracy score.",
     "Suppose a model initially gets 70 questions right out of 100. On a second pass it repairs 16 errors and spoils 9 correct answers. Its final score is 77.\n\n## Keep the pair together\nSaving only the first and final totals loses the distinction between fixing 7 answers with no regressions and changing 25 answers with a net gain of 7.\n\n## Try it\nPin a result, then change the number of spoiled answers. Keep the number of fixes steady. At what point would you prefer the first answer? Record your decision rule before trying another batch.",
+  ],
+  [
+    "collatz",
+    "Comparing Collatz trajectories",
+    "Why two neighboring numbers can take very different routes to 1.",
+    "Start at 6. Halving gives 3. The odd step produces 10, followed by 5, 16, 8, 4, 2 and 1. That takes eight steps.\n\n## Look for a meeting point\nStart a second trajectory at 10. Once two sequences visit the same number, their remaining terms coincide because the rule fixes the next step.\n\n## Test a larger pair\nCompare 26 and 27. Record the largest value and total steps separately. A long search can reveal striking behavior, but it cannot prove what happens for every positive integer.",
+  ],
+  [
+    "union",
+    "Testing union-closed families",
+    "Count membership frequencies in the smallest examples.",
+    "Begin with the sets {a} and {b}. Their union {a,b} must also appear. Both letters now belong to two of the three sets.\n\n## Add the empty set\nTaking a union with the empty set leaves the other set unchanged. The family is still closed under unions, but each frequency falls to two out of four.\n\n## Try it\nAdd a third singleton and close the family again. Record the most frequent letter and its share of all the sets.",
+  ],
+  [
+    "matrix",
+    "Counting multiplications in Strassen’s algorithm",
+    "Trace how one saved multiplication changes a recursive calculation.",
+    "Computing each entry of a two-by-two matrix product directly requires two multiplications. Four entries therefore need eight. Strassen’s formulas use seven products along with extra additions.\n\n## Split into blocks\nAt two levels, direct recursion gives 8 × 8 = 64 scalar products. Strassen’s approach gives 7 × 7 = 49.\n\n## Interpret the result\nCompare powers of two in the lab. These counts exclude memory traffic, additions and overhead. To measure actual performance, benchmark an implementation.",
+  ],
+  [
+    "graph",
+    "Graph isomorphism beyond degree counts",
+    "Find an invariant that distinguishes a cycle from two triangles.",
+    "Picture six vertices on a single ring. Now split them into two groups of three and connect each group as a triangle. Every vertex still has two neighbors.\n\n## Try a walk\nFrom a single vertex in the ring, you can walk to all five others. In the pair of triangles, you can reach only two. No renaming can change that fact.\n\n## Test an invariant\nCompare the connected components and vertex degrees recorded by the lab. Matching one statistic alone does not establish isomorphism.",
+  ],
+  [
+    "length",
+    "Testing length generalization",
+    "Separate longer inputs from other changes in difficulty.",
+    "Suppose a counting model scores 95 out of 100 on short strings and 63 out of 100 on long ones. The gap is 32 percentage points.\n\n## Design a control\nTry extending each short string with zeros. Its length increases while the correct number of ones stays fixed. Compare that with adding random digits.\n\n## Report the difference\nRecord accuracy by length and by target count. This helps distinguish sensitivity to length from unfamiliar output values.",
+  ],
+  [
+    "compute",
+    "Allocating an inference budget",
+    "Compare selective review with equal token allocations.",
+    "With 50,000 tokens and 100 questions, spending 300 tokens on each first answer leaves 20,000 tokens.\n\n## Divide the remainder\nReview everything and each question gets 200 more tokens. Review only ten answers and each selected question gets 2,000.\n\n## Check the selection rule\nBefore seeing the answer key, specify how the ten questions are chosen. Compare final accuracy at equal total cost and report how often the selector found an actual error.",
+  ],
+  [
+    "timing",
+    "Forecasting the next exoplanet transit",
+    "Follow the accumulation of orbital period uncertainty.",
+    "Suppose a planet’s period is uncertain by 12 seconds. A single period estimate is reused for the entire forecast.\n\n## Propagate a period error\nIf that estimate is 12 seconds too long, the tenth predicted transit is 120 seconds late. The hundredth is 1,200 seconds late, or 20 minutes.\n\n## Plan an observation\nIn real data, include the uncertainty of the starting epoch, its covariance with the period and possible timing variations. Record the time standard you used.",
+  ],
+  [
+    "orbits",
+    "Estimating orbital size from a period",
+    "Use Kepler’s third law to compare two planetary systems.",
+    "For a planet much lighter than its host, the cube of its orbital semimajor axis is proportional to stellar mass times the square of its period.\n\n## Hold the period fixed\nIncrease stellar mass by a factor of eight. Taking the cube root gives an orbit twice as large.\n\n## Compare planets around one star\nFor two planets orbiting the same star, the stellar mass cancels in the ratio. Try a period ratio of eight and predict the ratio of orbital sizes before running the lab.",
   ],
 ].map(([project, title, summary, body]) => ({
   id: "guide-" + project,
@@ -146,7 +194,7 @@ function cards(list, message = "No publications here yet.") {
       .map(
         (
           w,
-        ) => `<article class="publication"><div class="pubMeta">${w.guide ? "Lemma guide" : userLink(w.author) + " · " + stamp(w.updated)}${w.project ? " · " + jump("project/" + w.project, projectName(find(w.project) || { title: "Project" }), "") : ""}</div>
+        ) => `<article class="publication">${w.guide ? `<a class="guidePic" tabindex="-1" aria-hidden="true" href="#read/${w.id}">${cover(find(w.project))}</a>` : ""}<div class="pubMeta">${w.guide ? "Lemma guide" : userLink(w.author) + " · " + stamp(w.updated)}${w.project ? " · " + jump("project/" + w.project, projectName(find(w.project) || { title: "Project" }), "") : ""}</div>
  <a class="pubHeadline" href="#read/${esc(w.id)}"><h2>${esc(w.title)}</h2><p>${esc(w.summary || w.excerpt || "")}</p></a>
  <div class="pubMeta">${esc(fields[w.field])} · ${esc(w.kind)}${w.guide ? "" : " · v" + w.version + " · " + w.stars + " stars · " + w.replies + " replies"}${w.attachment ? " · PDF" : ""}</div></article>`,
       )

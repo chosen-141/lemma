@@ -64,7 +64,7 @@ with sync_playwright() as p:
   assert '/lab' in L('.fieldhead .solid').get_attribute('href')
  goto('projects')
  assert L('.entry').count()==62 and not L('.entry b').count()
- L('.search input').fill('count beyond')
+ L('.search input').fill('length generalization')
  assert L('.entry').count()==1
  a('filter:1');assert L('.entry').count()==0
  a('reset');a('filter:4');assert L('.entry').count()==15
@@ -72,9 +72,9 @@ with sync_playwright() as p:
  assert 'Community' in L('main').inner_text()
  goto('project/sums');a('join:sums')
  t.reload();t.wait_for_function('!busy')
- assert 'Joined' in L('#membership').inner_text()
+ assert 'Saved' in L('#membership').inner_text()
  goto('project/sums/discussion');a('fork:i2')
- L('textarea').fill('New line of work');click('dialog form button')
+ L('dialog textarea').fill('New line of work');click('dialog form button')
  t.wait_for_function('page==="notebook"')
  assert 'New line' in L('main').inner_text()
  def share():
@@ -86,12 +86,12 @@ with sync_playwright() as p:
  assert '"parent":"i2"' in body and 'Based on #2' in body
  goto('field/astronomy');click('a[href="#create/3"]')
  assert L('dialog select[name=field]').input_value()=='3'
- L('[name="title"]').fill('Transit observation');L('textarea').fill('An example project');click('dialog form button')
+ L('[name="title"]').fill('Transit observation');L('dialog textarea').fill('An example project');click('dialog form button')
  t.wait_for_function('page==="notebook"')
  body=share()
  assert '"kind":"Project"' in body and '"f":3' in body
  goto('conjectures');click('a[href="#new"]')
- L('[name="title"]').fill('A new conjecture');L('textarea').fill('Example question');click('dialog form button')
+ L('[name="title"]').fill('A new conjecture');L('dialog textarea').fill('Example question');click('dialog form button')
  t.wait_for_function('page==="notebook"')
  t.reload();t.wait_for_function('!busy')
  assert L('.note').count()==3
@@ -121,7 +121,7 @@ with sync_playwright() as p:
  goto('project/transit/discussion');goto('project/transit/lab')
  assert first.input_value()=='20'
  a('capture')
- assert '4% dip' in L('textarea').input_value()
+ assert '4% dip' in L('dialog textarea').input_value()
  click('dialog form button');t.wait_for_function('page==="notebook"')
  assert '"root":"transit"' in share()
  goto('collective');click('[data-act^="task:"]')

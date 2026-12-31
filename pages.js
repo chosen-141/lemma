@@ -20,7 +20,9 @@ function catalog() {
     esc(query) +
     '"></label>' +
     filters() +
-    '</div></div><div id="results" aria-live="polite"></div>'
+    "</div></div>" +
+    viewControls() +
+    '<div id="results" aria-live="polite"></div>'
   );
 }
 function results() {
@@ -45,10 +47,10 @@ function results() {
           .includes(query.trim().toLowerCase()),
     ),
   );
+  renderResultBar(list);
   $("#results").innerHTML = list.length
-    ? gallery(list)
-    : empty("No results for this search and subject.") +
-      action("reset", "Clear filters");
+    ? gallery(list, state.layout === "list" ? "listView" : "")
+    : empty("No results for this search and subject.");
 }
 function note(d) {
   const parent = posts.find((p) => p.id === d.parent);
@@ -127,12 +129,13 @@ function notebook() {
     intro(
       "On this device",
       "Notebook",
-      "Your drafts and joined projects stay in this browser. Use Share draft to publish on GitHub.",
+      "Private notes, saved projects and progress live in this browser. Export a copy before clearing your data.",
       '<div class="actions">' +
-        jump("create", "Start a project", "pill solid") +
+        jump("projects", "Find a project", "pill solid") +
         action("export", "Export notebook") +
         "</div>",
     ) +
+    resumeBar(true) +
     (state.starred.length
       ? section("Starred projects") +
         collection(state.starred, "No starred projects.")
@@ -164,8 +167,8 @@ function notebook() {
     (state.drafts.map(note).join("") ||
       empty("Open a project to write a note or save a workspace result.")) +
     '<section class="panel">' +
-    section("Joined projects", go("projects", "Browse projects")) +
-    collection(state.saved, "Join a project to keep working on it here.") +
+    section("Saved projects", go("projects", "Browse projects")) +
+    collection(state.saved, "Choose Save project on any project page.") +
     "</section>" +
     (Object.keys(state.boards).length
       ? '<section class="panel">' +

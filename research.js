@@ -48,6 +48,15 @@ function shell() {
   document.body.classList.toggle("night", dark);
   $('meta[name="theme-color"]').content = dark ? "#151515" : "#ffffff";
   identity();
+  const selectedProject = ["project", "problem"].includes(page)
+    ? find(location.hash.split("/")[1])
+    : null;
+  $("#headerWrite").href = localHref(
+    "write/" + (selectedProject?.id || "") + "/Article",
+  );
+  $("#headerWrite").title = selectedProject
+    ? "Write about " + projectName(selectedProject)
+    : "Write a publication";
   const current =
     {
       problem: "projects",
@@ -64,10 +73,10 @@ function shell() {
     (navigator.platform.includes("Mac") ? "⌘" : "Ctrl") +
     " K</kbd></button>" +
     [
-      "write",
       "competitions",
       "agents",
-      "discuss",
+      "fields",
+      "collective",
       "people",
       "results",
       "watch",
@@ -88,10 +97,9 @@ function shell() {
   });
 }
 function landing() {
-  return `<section class="planet"><div><h1>Solve open problems<br>together.</h1>
- <p>Pick a question in mathematics, computer science, AI or astronomy. Try an experiment and share what you find.</p>
- <div class="actions">${go("projects", "Explore projects", "pill sun")}<button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button></div></div></section>
- ${featuredRail()}
+  return `<section class="planet"><div><h1>Research starts<br>with a question.</h1>
+ <p>Explore open questions in math, computer science, AI and astronomy. Run experiments and publish what you discover.</p>
+ <div class="actions">${jump("projects", "Browse projects", "pill sun")}${action("match", "Help me choose", "matchLink")}</div></div></section>${resumeBar()}<section class="shelf selection"><div class="split"><h2>Interactive labs</h2><div class="railControls"><button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button>${featuredRail()}${guidedShelf()}
  <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
  <section class="shelf takePart">${section("Get involved", go("about", "How it works"))}
  <div class="pathList">${[
@@ -115,21 +123,21 @@ function landing() {
        `<a href="${id === "write" ? localHref(id) : "#" + id}"><h3>${h}</h3><p>${t}</p>${forward}</a>`,
    )
    .join("")}</div></section>
- <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
+ <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${writeLink("", "Start a project", "Project")}</section>`;
 }
 function faq() {
   return [
     [
       "Where do I begin?",
-      "Open any project and compare its two examples. Choose Tasks for a specific question to work on. Anyone can try the tools without signing in.",
+      "Choose an interactive lab to change inputs in the browser. Guided projects start with a short question and a research plan. Open Tasks to track your progress.",
     ],
     [
       "How do I join a team?",
-      "Join project saves the project to this browser. Use Introduce yourself under Team and submit the GitHub issue to appear publicly. Close your introduction on GitHub to leave the public roster.",
+      "Ask a question in Discussion. Publishing a contribution puts your profile on the project’s Team page. You can also introduce yourself through GitHub.",
     ],
     [
       "Can I use my own ChatGPT?",
-      "Yes. Choose Agents in a project and copy a task brief into your chat. Local MCP tools are also available for Codex and Claude Code. Review every output and disclose AI help.",
+      "Yes. Choose AI tools in a project and copy a task brief into your chat. Local MCP tools are also available for Codex and Claude Code. Review every output and disclose AI help.",
     ],
     [
       "How are results checked?",
@@ -137,7 +145,7 @@ function faq() {
     ],
     [
       "What becomes public?",
-      "Your joined projects, task progress and drafts stay in this browser. Public posts and replies use your GitHub identity. You can edit or close your own posts on GitHub.",
+      "Saved projects, progress and notes stay in this browser. Publications, earlier versions and replies show your public Lemma handle. GitHub contributions use your GitHub username.",
     ],
   ]
     .map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)
@@ -220,12 +228,13 @@ let sortMode = "featured",
 function filters() {
   return `<div class="sorters"><select id="scope" aria-label="Project type">${[
     ["all", "All types"],
-    ["Investigation", "Investigations"],
+    ["lab", "Interactive labs"],
+    ["Investigation", "Guided projects"],
     ["Open problem", "Open problems"],
     ["Experiment", "Experiments"],
     ["Simulation", "Simulations"],
     ["Community", "Community"],
-    ["saved", "Joined projects"],
+    ["saved", "Saved projects"],
     ["starred", "Starred"],
   ]
     .map(
@@ -250,16 +259,26 @@ function applyFilter(list) {
     (p) =>
       scope === "all" ||
       typeOf(p) === scope ||
+      (scope === "lab" && !!labs[p.id]) ||
       (["starred", "saved"].includes(scope) && state[scope].includes(p.id)),
   );
-  const latest = (p) =>
+  const lastGithub = (p) =>
     publicPosts()
       .filter((q) => q.root === p.id || q.id === p.id)
       .map((q) => q.updated)
       .sort()
       .at(-1) || "";
+  const latest = (p) =>
+    [
+      lastGithub(p),
+      ...club.works
+        .filter((w) => w.project === p.id || "p" + w.id === p.id)
+        .map((w) => new Date(w.updated).toISOString()),
+    ]
+      .sort()
+      .at(-1);
   if (sortMode === "popular")
-    group.sort((a, b) => team(b).length - team(a).length);
+    group.sort((a, b) => contributorCount(b) - contributorCount(a));
   if (sortMode === "recent")
     group.sort((a, b) => latest(b).localeCompare(latest(a)));
   if (sortMode === "title")
@@ -274,7 +293,7 @@ function taskBoard(p) {
   const tasks = tasksFor(p),
     key = (k) => taskKey(p, k);
   return `<div class="taskBoard">${section("Project tasks", jump("project/" + p.id + "/agents", "Use an agent", "pill"))}
- <p class="muted">Your progress stays in this browser. Share your draft to tell the team what you found.</p>
+ <div id="taskProgress"></div><p class="muted">Progress stays in this browser. Publish an update when you’re ready to share.</p>
  ${tasks.map((task, k) => `<article class="workItem"><div class="taskText"><small>Task ${String(k + 1).padStart(2, "0")}</small><h3>${esc(task)}</h3></div><select data-task="${key(k)}" aria-label="Status of task ${k + 1}">${["To do", "In progress", "Done"].map((v) => `<option ${state.progress[key(k)] === v ? "selected" : ""}>${v}</option>`).join("")}</select><div class="actions">${action("task:" + p.id + ":" + k, "Write note")}${jump("project/" + p.id + "/agents/" + key(k), "Use AI", "pill")}</div></article>`).join("")}
  <div class="actions">${action("addTask:" + p.id, "＋ Add a personal task")}${action("plan:" + p.id, "Propose a team task")}</div></div>`;
 }

@@ -1,7 +1,6 @@
 // Each preview runs the same computation as its workspace, with two reproducible inputs.
 const experiments = {
   transit: {
-    title: "A planet in the noise",
     hook: "A planet passes in front of a star. How small can it get before the dip in starlight disappears into the noise?",
     prompt:
       "Keep the simulated noise fixed. Can you still see the dip when the planet shrinks to a fifth of its radius?",
@@ -13,7 +12,6 @@ const experiments = {
     slot: 1,
   },
   revision: {
-    title: "When AI changes its mind",
     hook: "An AI fixes 16 mistakes on its second try. How many right answers did it give up along the way?",
     prompt:
       "In these example runs, both models fix 16 mistakes. Change how often a correct answer turns wrong and compare the final scores.",
@@ -25,7 +23,6 @@ const experiments = {
     slot: 2,
   },
   sums: {
-    title: "Sixteen ways to weigh",
     hook: "Four weights give you 16 ways to load a scale. Can you make every reading unique while keeping the heaviest weight small?",
     prompt:
       "The weights 1, 2 and 4 add up to 7. Which fourth weight gives every combination a different total?",
@@ -37,7 +34,6 @@ const experiments = {
     slot: 0,
   },
   sorting: {
-    title: "The race to sort",
     hook: "Two algorithms, the same eight numbers. Can you reverse the winner just by rearranging the starting list?",
     prompt:
       "Compare insertion sort with merge sort. The only thing that changes is the order of the eight numbers.",
@@ -49,7 +45,6 @@ const experiments = {
     slot: 3,
   },
   collatz: {
-    title: "The long road to one",
     hook: "Start with 26 or 27. One reaches 1 in ten steps. The other climbs past 9,000. Does every starting number come back down?",
     prompt:
       "Halve even numbers. For odd numbers, multiply by three and add one. Compare the two paths on a log scale.",
@@ -61,7 +56,6 @@ const experiments = {
     slot: 0,
   },
   graph: {
-    title: "Networks in disguise",
     hook: "Shuffle every name in a network. What clues reveal whether its connections stayed the same?",
     prompt:
       "Each point has two neighbors. Compare a six-point ring with two triangles, then with a ring whose labels have changed.",
@@ -73,7 +67,6 @@ const experiments = {
     slot: 1,
   },
   length: {
-    title: "Beyond the training set",
     hook: "A model learns to count ones in 32 digits. What happens when you give it 128 digits?",
     prompt:
       "The short test score is fixed. Compare two example scores on longer sequences to see how much accuracy carries over.",
@@ -85,7 +78,6 @@ const experiments = {
     slot: 2,
   },
   timing: {
-    title: "Catch the next transit",
     hook: "A planet’s orbital period is uncertain by just 12 seconds. After a year, could your telescope miss the start of the show?",
     prompt:
       "For a fictional planet with a 3.24-day orbit, see how a 12-second uncertainty builds up. The starting time is held fixed.",
@@ -97,7 +89,6 @@ const experiments = {
     slot: 3,
   },
   union: {
-    title: "The union-closed sets puzzle",
     hook: "Combine sets until no new sets appear. Must at least one item show up in half the sets or more?",
     prompt:
       "Start with three single letters. Try including the empty set as well. Watch how the share of sets containing each letter changes.",
@@ -109,7 +100,6 @@ const experiments = {
     slot: 0,
   },
   matrix: {
-    title: "One fewer multiplication",
     hook: "A trick cuts eight multiplications down to seven. What happens if you repeat it inside a much larger matrix?",
     prompt:
       "Compare the standard method with Strassen’s shortcut. Try a tiny matrix, then scale it up to 64 rows.",
@@ -121,7 +111,6 @@ const experiments = {
     slot: 1,
   },
   compute: {
-    title: "Spend the last 20,000 tokens",
     hook: "An AI has 100 answers to review and a fixed budget. Should it revisit everything or focus on the hardest ten?",
     prompt:
       "Each first answer costs 300 tokens. After that, split the remaining 20,000 tokens equally among the answers you revisit.",
@@ -133,7 +122,6 @@ const experiments = {
     slot: 2,
   },
   orbits: {
-    title: "A year around another sun",
     hook: "Two planets both take a year to orbit their star. Could one travel on an orbit twice as wide as the other?",
     prompt:
       "Keep the year at 365.25 days. Make the star eight times as massive and compare the orbital sizes in astronomical units.",
@@ -145,6 +133,10 @@ const experiments = {
     slot: 3,
   },
 };
+// The catalog owns project names for cards, search, reader and the local connector.
+for (const [id, lab] of Object.entries(experiments)) {
+  lab.title = problems.find((p) => p.id === id).title;
+}
 const collectionOrder = Object.keys(experiments);
 function cover(p) {
   if (p.prompt) return study(p);
@@ -182,11 +174,13 @@ function gallery(items, extra = "") {
           '</span><span class="summary">' +
           esc(text.length > 150 ? text.slice(0, 147) + "…" : text) +
           '</span><span class="cardMeta">' +
-          esc(typeOf(p)) +
+          esc(formatName(p)) +
           " · " +
           tasksFor(p, false).length +
           " tasks" +
-          (team(p).length ? " · " + team(p).length + " contributors" : "") +
+          (contributorCount(p)
+            ? " · " + contributorCount(p) + " contributors"
+            : "") +
           "</span></span></a>"
         );
       })
@@ -304,8 +298,7 @@ function comparison(id, [a, b, c, d]) {
 }
 function featuredRail() {
   return (
-    '<section class="shelf selection"><div class="split"><h2>Featured projects</h2><div class="railControls">' +
-    jump("projects", "View all", "textlink") +
+    jump("projects/labs", "All labs", "textlink") +
     '<button data-act="slide:prev" aria-label="Previous projects">' +
     forward +
     '</button><button data-act="slide:next" aria-label="Next projects">' +

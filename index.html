@@ -9,31 +9,34 @@
       content="Join a research project in mathematics, computer science, AI or astronomy. Try an experiment and share your findings."
     />
     <title>Lemma · Open research</title>
-    <link rel="icon" href="mark.svg?v=public8" />
-    <link rel="stylesheet" href="style.css?v=public8" />
-    <link rel="stylesheet" href="guide.css?v=public8" />
-    <link rel="stylesheet" href="projects.css?v=public8" />
-    <link rel="stylesheet" href="gallery.css?v=public8" />
-    <link rel="stylesheet" href="lab.css?v=public8" />
+    <link rel="icon" href="mark.svg?v=atlas9" />
+    <link rel="stylesheet" href="style.css?v=atlas9" />
+    <link rel="stylesheet" href="guide.css?v=atlas9" />
+    <link rel="stylesheet" href="projects.css?v=atlas9" />
+    <link rel="stylesheet" href="gallery.css?v=atlas9" />
+    <link rel="stylesheet" href="lab.css?v=atlas9" />
     <link rel="preload" as="image" href="images/horizon.webp" />
-    <script defer src="data.js?v=public8"></script>
-    <script defer src="guide.js?v=public8"></script>
-    <script defer src="pages.js?v=public8"></script>
-    <script defer src="arena.js?v=public8"></script>
-    <script defer src="community.js?v=public8"></script>
-    <script defer src="labs.js?v=public8"></script>
-    <script defer src="projects.js?v=public8"></script>
-    <script defer src="experiments.js?v=public8"></script>
-    <script defer src="challenges.js?v=public8"></script>
-    <script defer src="research.js?v=public8"></script>
-    <script defer src="commons.js?v=public8"></script>
-    <script defer src="agents.js?v=public8"></script>
-    <script defer src="motion.js?v=public8"></script>
-    <link rel="stylesheet" href="public.css?v=public8" />
-    <script defer src="catalog.js?v=public8"></script>
-    <script defer src="library.js?v=public8"></script>
-    <script defer src="publish.js?v=public8"></script>
-    <script defer src="app.js?v=public8"></script>
+    <script defer src="data.js?v=atlas9"></script>
+    <script defer src="guide.js?v=atlas9"></script>
+    <script defer src="pages.js?v=atlas9"></script>
+    <script defer src="arena.js?v=atlas9"></script>
+    <script defer src="community.js?v=atlas9"></script>
+    <script defer src="labs.js?v=atlas9"></script>
+    <script defer src="projects.js?v=atlas9"></script>
+    <script defer src="experiments.js?v=atlas9"></script>
+    <script defer src="challenges.js?v=atlas9"></script>
+    <script defer src="research.js?v=atlas9"></script>
+    <script defer src="commons.js?v=atlas9"></script>
+    <script defer src="agents.js?v=atlas9"></script>
+    <script defer src="motion.js?v=atlas9"></script>
+    <link rel="stylesheet" href="public.css?v=atlas9" />
+    <script defer src="catalog.js?v=atlas9"></script>
+    <script defer src="library.js?v=atlas9"></script>
+    <script defer src="publish.js?v=atlas9"></script>
+    <link rel="stylesheet" href="atlas.css?v=atlas9" />
+    <script defer src="insights.js?v=atlas9"></script>
+    <script defer src="discovery.js?v=atlas9"></script>
+    <script defer src="app.js?v=atlas9"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -41,13 +44,12 @@
     <header>
       <div class="wrap bar">
         <a class="brand" href="#home"
-          ><img alt="" src="mark.svg?v=public8" />Lemma</a
+          ><img alt="" src="mark.svg?v=atlas9" />Lemma</a
         >
         <nav id="primary" aria-label="Primary">
           <div class="links">
             <a href="#projects">Projects</a><a href="#library">Library</a
-            ><a href="#fields">Fields</a><a href="#collective">Monthly focus</a
-            ><a href="#about">How it works</a>
+            ><a href="#discuss">Discussions</a><a href="#about">How it works</a>
           </div>
           <button
             id="toolToggle"
@@ -56,23 +58,37 @@
             aria-expanded="false"
             aria-controls="toolList"
           >
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 20 20"
+            More<svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.4"
-              aria-hidden="true"
+              stroke-width="1.6"
             >
-              <rect x="2" y="2" width="6" height="6" rx="1.5" />
-              <rect x="12" y="2" width="6" height="6" rx="1.5" />
-              <rect x="2" y="12" width="6" height="6" rx="1.5" />
-              <rect x="12" y="12" width="6" height="6" rx="1.5" />
+              <path d="m3 6 5 5 5-5" />
             </svg>
           </button>
           <div id="toolList"></div>
         </nav>
+        <button
+          id="topSearch"
+          data-act="lookup"
+          aria-label="Search Lemma"
+          title="Search Lemma"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" />
+          </svg>
+        </button>
         <a href="#account" id="identity">Sign in</a
         ><a class="book" href="#notebook"
           ><svg
@@ -88,7 +104,8 @@
             <path d="M7 2v16" /></svg
           >Notebook</a
         >
-        <button
+        <a id="headerWrite" class="pill solid" href="#write">Write</a
+        ><button
           class="mobile"
           aria-controls="primary"
           aria-label="Toggle navigation"
@@ -114,7 +131,7 @@
     >
     <footer class="wrap">
       <a href="#home" class="brand"
-        ><img src="mark.svg?v=public8" alt="" />Lemma</a
+        ><img src="mark.svg?v=atlas9" alt="" />Lemma</a
       ><a href="#about">How it works</a><a href="#fields">Fields</a
       ><a href="#collective">Monthly focus</a
       ><a href="#conjectures">Propose an idea</a

@@ -34,7 +34,7 @@ const additions = [
   [
     "collatz",
     0,
-    "The Collatz conjecture",
+    "Collatz conjecture",
     "Number theory",
     "Does every positive integer reach 1 if you keep halving even numbers and replacing each odd number with three times its value plus one?",
     "A long trajectory can climb far above its starting value before falling. Checking any finite range still leaves infinitely many other starting values.",
@@ -44,7 +44,7 @@ const additions = [
   [
     "transit",
     3,
-    "Planets in starlight",
+    "Exoplanet detection by the transit method",
     "Exoplanets",
     "How small a planet could we detect in the brightness measurements of a noisy star?",
     "A transiting planet blocks some of its star’s light. With a uniformly bright star and a non-grazing transit, the fractional dip is approximately the squared ratio of their radii. Starspots and eclipsing stars can also cause dips.",
@@ -54,7 +54,7 @@ const additions = [
   [
     "timing",
     3,
-    "The next transit",
+    "Transit timing uncertainty",
     "Observation planning",
     "How does uncertainty in a planet’s orbital period affect the best time to observe it again?",
     "A small uncertainty in the period can build up over many orbits. A useful observing window accounts for that drift, the duration of the event and conditions at the telescope.",
@@ -64,7 +64,7 @@ const additions = [
   [
     "orbits",
     3,
-    "Architecture of planetary systems",
+    "Kepler’s third law and exoplanet orbits",
     "Orbital mechanics",
     "How does uncertainty in a star’s mass affect the orbital distances we infer for its planets?",
     "For a planet much lighter than its star, Kepler’s third law relates the orbital period to the semimajor axis. The semimajor axis describes the size of an orbit even if it is not a circle.",
@@ -146,7 +146,8 @@ function fieldView(slug) {
           labs[featured[f]].title,
           "pill solid",
         ) +
-        jump("create/" + f, "Start a project", "textlink") +
+        `<a class="textlink" href="${localHref("write//Project/" + f)}">Start a project</a>` +
+        jump("create/" + f, "Draft for GitHub", "textlink") +
         "</div>",
     ) +
     picture(f) +
@@ -172,7 +173,7 @@ function entry(p) {
     '</span><span class="summary">' +
     esc(text.length > 155 ? text.slice(0, 152) + "…" : text) +
     '</span></span><span class="toolname">' +
-    esc(labs[p.id]?.title || "Community project") +
+    esc(formatName(p)) +
     '</span><span class="arrow">' +
     forward +
     "</span></a>"
@@ -181,8 +182,11 @@ function entry(p) {
 function explore() {
   return (
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
+    '<div class="actions">' +
+    action("match", "Help me choose") +
     writeLink("", "Start a project", "Project") +
-    '</div><p class="lead">60 starting points across four fields. Explore an investigation or try one of 12 interactive labs.</p></div>' +
+    "</div>" +
+    '</div><p class="lead">Try one of 12 interactive labs in your browser or follow a research plan in 48 guided projects.</p></div>' +
     catalog()
   );
 }
@@ -299,18 +303,19 @@ function projectPage(p, part = "overview") {
         busy ? "Looking up this project…" : "Project unavailable. " + status,
       ) + jump("projects", "Browse projects")
     );
+  rememberProject(p);
   const joined = state.saved.includes(p.id);
   const root = projectRoute(p.id);
   const communityProject = !!p.kind;
   const lab = labs[p.id];
   const tabs = [
     ["overview", "Overview"],
-    ["lab", lab ? "Workspace" : "Research notes"],
+    ["lab", lab ? "Interactive lab" : "Notes"],
     ["publications", "Publications"],
     ["tasks", "Tasks"],
     ["discussion", "Discussion"],
     ["team", "Team"],
-    ["agents", "Agents"],
+    ["agents", "AI tools"],
     ["results", "Results"],
   ];
   if (!tabs.some(([id]) => id === part)) part = "overview";
@@ -331,14 +336,14 @@ function projectPage(p, part = "overview") {
     '</p><div class="actions">' +
     (lab
       ? go(root + "/lab", "Try experiment", "pill solid")
-      : writeLink(p.id, "Write")) +
-    (lab ? writeLink(p.id, "Write", "Article", "pill") : "") +
-    action("join:" + p.id, joined ? "✓ Joined" : "Join project", "pill") +
+      : jump(root + "/tasks", "Start research", "pill solid")) +
+    writeLink(p.id, "Write", "Article", "pill") +
+    action("join:" + p.id, joined ? "Saved" : "Save project", "pill") +
     '<button class="circleLink" data-act="copy" title="Copy project link" aria-label="Copy project link"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m10 13 4-4m-5 6 6-6m-3-3 2-2a4.25 4.25 0 0 1 6 6l-3.5 3.5a4.25 4.25 0 0 1-6 0m1.5 4.5-2 2a4.25 4.25 0 0 1-6-6l3.5-3.5a4.25 4.25 0 0 1 6 0"/></svg></button>' +
     '</div><small id="membership">' +
     (joined
-      ? "In your notebook. Choose Joined to leave."
-      : "Joining adds this project to your notebook on this device.") +
+      ? "Saved on this device. Find it in Notebook."
+      : "Save privately to your notebook. Anyone can read and explore.") +
     "</small></div>" +
     cover(p) +
     "</div>" +
@@ -359,14 +364,14 @@ function projectPage(p, part = "overview") {
       .join("") +
     "</nav>" +
     (part === "overview"
-      ? '<div class="overview"><article><h2>What we’re investigating</h2><p>' +
+      ? '<div class="overview"><article><h2>The research question</h2><p>' +
         (lab ? esc(p.question) + "</p><p>" : "") +
-        esc(p.prompt ? p.next : p.context) +
-        "</p><p>" +
+        esc(p.prompt ? insights[p.id][0] : p.context) +
+        "</p><h3>Where to start</h3><p>" +
         esc(p.start) +
         "</p>" +
         (p.prompt
-          ? go(root + "/tasks", "See the tasks")
+          ? readingLinks(p)
           : link(
               p.url,
               communityProject ? "Read original post" : "Background reading",
@@ -374,16 +379,18 @@ function projectPage(p, part = "overview") {
         "</article>" +
         (lab
           ? sampler(p)
-          : "<aside><h3>Share a first step</h3><p>Describe a test or an observation for other contributors.</p>" +
-            go(root + "/lab", "Open research notes") +
-            "</aside>") +
+          : p.prompt
+            ? conceptCheck(p)
+            : "<aside><h3>Share a first step</h3><p>Describe a test or an observation for other contributors.</p>" +
+              go(root + "/lab", "Open research notes") +
+              "</aside>") +
         "</div>" +
-        steps(p) +
+        projectActions(p) +
         related(p)
       : part === "publications"
         ? projectWorks(p)
         : part === "tasks"
-          ? taskBoard(p)
+          ? taskBoard(p) + scratchpad(p)
           : part === "team"
             ? teamPage(p)
             : part === "agents"
@@ -395,6 +402,7 @@ function projectPage(p, part = "overview") {
                   : (lab
                       ? workspace(p)
                       : '<p class="lead">' + esc(info(p)) + "</p>") +
+                    scratchpad(p) +
                     (examples[p.id]?.choices
                       ? "<details><summary>Try a short example</summary>" +
                         example(p.id) +
@@ -423,7 +431,7 @@ function about() {
     [
       [
         "Choose a project",
-        "Browse the four fields. Join adds a shortcut to your notebook on this device. You can read and experiment without an account.",
+        "Browse the four fields. Save project adds a shortcut to your notebook on this device. You can read and experiment without an account.",
         "projects",
         "Browse projects",
       ],
@@ -447,9 +455,9 @@ function about() {
       ],
       [
         "Share or build on a result",
-        "Choose Share draft and submit the prefilled issue on GitHub. Public notes show your GitHub name. “Build on this” creates a draft with a link to the original contribution. Credit previous work and disclose AI assistance.",
-        "create",
-        "Start a project",
+        "Choose Write, sign in with ChatGPT and pick a public handle. Select a project and publish an update, article, paper or code sample. Credit earlier work and disclose any AI help. GitHub is optional for these posts.",
+        "library",
+        "Open the library",
       ],
     ]
       .map(

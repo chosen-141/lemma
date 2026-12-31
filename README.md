@@ -29,15 +29,15 @@ These are starting points for investigations. The tools run locally. AI workspac
 
 ## Contributing
 
-- Join project adds a shortcut in this browser. Revisit your work in Notebook. Inputs persist while switching tabs in this session. Use Save as draft and then Save draft to store a calculation locally.
-- Start a project creates a draft. Include the question, a first task and a reference. Shared community projects get a discussion and research notes. Custom computational tools require a code contribution.
+- Save project adds a shortcut in this browser. Revisit your work in Notebook. Inputs persist while switching tabs in this session. Use Save as draft and then Save draft to store a calculation locally.
+- Start a project opens the public editor. Draft for GitHub saves a local draft. Include the question, a first task and a reference. Shared community projects get a discussion and research notes. Custom computational tools require a code contribution.
 - Share draft opens a preview. Continue to GitHub sends the draft to GitHub. Keep the metadata line and submit the prefilled issue to publish under your account. Select Refresh community to fetch new posts.
 - Build on this creates an editable note with a parent issue reference. Use GitHub comments for replies. A reviewed label indicates human review. Check the reasoning and issue history independently.
 - Notebook uses local storage shared by sites on the same origin. Avoid secrets. Export a JSON copy before clearing browser data.
 
 ## Implementation
 
-experiments.js defines the gallery, teaser questions, cover positions and paired examples. Each example calls the corresponding workspace function. The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation.
+experiments.js defines the gallery, teaser questions, cover positions and paired examples. Each example calls the corresponding workspace function. The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation for issues. Lemma uses ChatGPT sign-in for its own publications.
 
 ## Tests
 
@@ -57,6 +57,12 @@ After editing calculators, projects or the connector source, rebuild the downloa
 
 ## Gallery and experiments
 
-Open the four-square menu beside Notebook for competitions, discussions, people, agents, results, search and the optional dark theme. On smaller screens these links are in the mobile menu. Use Ctrl+K or Command+K for quick search. The featured gallery supports swiping, mouse dragging and keyboard navigation. Project cover transitions use the browser View Transitions API where available. Reduced motion settings disable these effects.
+Open More beside How it works for fields, competitions, people, agents, results, search and the optional dark theme. On smaller screens these links are in the mobile menu. Use Ctrl+K or Command+K for quick search. The featured gallery supports swiping, mouse dragging and keyboard navigation. Project cover transitions use the browser View Transitions API where available. Reduced motion settings disable these effects.
 
 **Pin for comparison** keeps a baseline in the current tab. Change a value, drag a slider or select another example, then restore the baseline to reproduce the first calculation. Hover or drag across the simulated transit and Collatz plots, or use their arrow keys, to read individual values. Run `python3 tests/interactions.py` for gallery, chart and comparison checks.
+
+## Discovery and project learning
+
+Use **Help me choose** for suggestions by field and activity, or switch the catalog between grid and list views. A guided project has a short concept check and a research plan. A lab has a browser calculator and a worked reading guide. Click **Tasks** to save a private note, download Markdown or use the hosted editor to prepare an update. A private note stays local until you deliberately publish. The GitHub Pages and hosted origins have separate local notebooks.
+
+Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 60 briefs. Only the 12 labs accept calculator inputs. Add guided projects to catalog.js and a matching primer, question and answer in insights.js. The four field sheets use AI-generated illustrations for the guided projects. Rebuild the local connector and run the five browser suites, including tests/discovery.py, before release.
