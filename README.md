@@ -4,6 +4,10 @@
 
 The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 140 research projects, 35 per field. Each of the 80 new briefs links to a publication, dataset, reference or codebase and proposes a concrete deliverable. Projects are prompts for research, with no guarantee of novelty or open status.
 
+## Getting started
+
+The homepage introduces one real project in How it works. Explore projects opens the full directory. Help me choose supports browsing a single suggestion or opening the set of matches. Use the arrow keys while the photograph has focus, swipe on touchscreens or select an indicator. Photographs only change on request. The site follows your operating system’s reduced motion setting. Choose More → Reduce motion to also disable animations in this browser.
+
 ## Keeping track of work
 
 Use Preview for a question, source and first step. Bookmark two projects to compare them in Notebook. Notes can be saved against a project or an individual step. Download plan and notes creates a Markdown copy of both. Export notebook saves the browser’s project records and GitHub drafts as JSON. Download manuscripts separately in Write. Guide bookmarks stay in Library → Saved on this origin.
@@ -67,4 +71,4 @@ Use **Help me choose** to filter by field and research approach. Search includes
 
 New briefs live in briefs.js. Each entry needs a unique stable ID, research type, source URL and name, question, context, two steps, expected output and a cover reference. These proposals do not imply partnerships with dataset providers. The directory uses local Iowan Old Style when available, then Georgia and a self-hosted Source Serif 4 fallback under the [SIL Open Font License](images/OFL.txt).
 
-Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 140 briefs. The 12 original calculators remain available via previously shared links and the connector. Add guided projects to catalog.js, a matching primer and question in insights.js and a reading link, suggested contribution and quality check in references.js. The [image credits](https://chosen-141.github.io/lemma/#credits) list NASA and all Pexels sources. The 12 guided cover sheets group the fields in catalog order. Rebuild the local connector and run all six browser suites, including tests/desk.py and tests/discovery.py, before release.
+Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 140 briefs. The 12 original calculators remain available via previously shared links and the connector. Add guided projects to catalog.js, a matching primer and question in insights.js and a reading link, suggested contribution and quality check in references.js. The [image credits](https://chosen-141.github.io/lemma/#credits) list NASA and all Pexels sources. The 12 guided cover sheets group the fields in catalog order. Rebuild the local connector and run all seven browser suites, including tests/landing.py, tests/desk.py and tests/discovery.py, before release.

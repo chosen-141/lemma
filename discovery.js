@@ -34,23 +34,36 @@ function renderResultBar(list) {
 function matchProjects() {
   modal(
     "Find a project",
-    `<div class="matcher"><p>Choose a subject and the kind of work you want to do.</p>
+    `<div class="matcher"><p>Choose a field or the kind of work you’d like to try.</p>
  <label>Field<select id="matchField"><option value="">Any field</option>${fields.map((name, f) => `<option value="${f}" ${(page === "home" ? focusField === f : active === f + 1) ? "selected" : ""}>${name}</option>`).join("")}</select></label>
- <label>I want to<select id="matchMode"><option value="">Any approach</option><option value="Open problem">Explore an open problem</option><option value="Data study">Analyze public data</option><option value="Replication">Reproduce a result</option><option value="Guided project">Follow a guided project</option></select></label>
+ <label>I want to<select id="matchMode"><option value="">Any approach</option><option value="Open problem">Explore an open problem</option><option value="Data study">Analyze public data</option><option value="Replication">Reproduce a result</option><option value="Guided project">Start with a guided project</option></select></label>
  <div id="matchPick" aria-live="polite"></div>
- <button id="shuffle" class="textlink">Show another project</button></div>`,
+ <div class="matchFooter"><button id="shuffle" class="textlink">Try another suggestion</button><button type="button" class="textlink" id="allMatches">See all matches</button></div></div>`,
   );
   const f = $("#matchField"),
     mode = $("#matchMode");
   let step = 0;
   function choose() {
-    const items = projectList().filter(
-      (p) =>
-        !p.kind &&
-        (!f.value || p.f === +f.value) &&
-        (!mode.value || typeOf(p) === mode.value),
+    const pool = projectList().filter(
+      (p) => !p.kind && (!f.value || p.f === +f.value),
     );
+    for (const option of mode.options)
+      option.disabled =
+        !!option.value && !pool.some((p) => typeOf(p) === option.value);
+    if (mode.selectedOptions[0]?.disabled) mode.value = "";
+    const items = pool.filter((p) => !mode.value || typeOf(p) === mode.value);
     $("#shuffle").hidden = items.length < 2;
+    $("#allMatches").hidden = items.length === 0;
+    $("#allMatches").textContent = "View matching projects →";
+    $("#allMatches").onclick = () => {
+      active = f.value === "" ? 0 : 1 + Number(f.value);
+      query = "";
+      sortMode = "featured";
+      scope = mode.value || "all";
+      dlg.close();
+      if (page === "projects") render();
+      else location.hash = "projects";
+    };
     const p = items[step % items.length];
     $("#matchPick").innerHTML = p
       ? `<a href="${destination(p.id)}">${cover(p)}<div><small>${esc(fields[p.f])} · ${formatName(p)}</small><h3>${esc(projectName(p))}</h3></div></a><p>${esc(p.question)}</p><details><summary>How to start</summary><p>${esc(p.start)}</p>${p.url ? link(p.url, sourceName(p)) : ""}</details><div class="actions">${jump(projectRoute(p.id), "Open project", "pill solid")}${savedButton(p)}<small>${1 + (step % items.length)} of ${items.length}</small></div>`
@@ -114,8 +127,22 @@ function resumeBar(full = false) {
 function updateProgress(p) {
   if (!p || !$("#taskProgress")) return;
   const { done, total } = taskStats(p);
-  $("#taskProgress").innerHTML =
-    `<progress max="${total}" value="${done}" aria-label="Completed tasks"></progress><span>${done} of ${total} complete</span>`;
+  const rows = Array.from(main.querySelectorAll(".workItem"));
+  const values = rows.map((row) => row.querySelector("select").value);
+  const active = values.includes("In progress")
+    ? values.indexOf("In progress")
+    : values.indexOf("To do");
+  rows.forEach((row, i) => {
+    row.classList.toggle("hasResult", values[i] === "Done");
+    row.classList.toggle("currentStep", i === active);
+  });
+  $("#taskProgress progress").max = total;
+  $("#taskProgress progress").value = done;
+  $("#taskProgress span").textContent = done + " of " + total + " complete";
+  const btn = $("#taskProgress button");
+  btn.hidden = active < 0;
+  btn.textContent = "Go to step " + (active + 1);
+  $(".planCheck").classList.toggle("finished", done === total);
 }
 function readingLinks(p) {
   return `<div class="readingLinks">${link("https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title), "Find related papers")}${link("https://arxiv.org/search/?searchtype=all&query=" + encodeURIComponent(p.title), "Search arXiv")}</div>`;
@@ -129,7 +156,7 @@ function conceptCheck(p) {
 function projectActions(p) {
   const route = projectRoute(p.id);
   return `<section class="nextActions"><h2>Work on this project</h2><div>${[
-    ["tasks", "Research plan", "Track tasks and keep a private note."],
+    ["tasks", "Research plan", "Track your steps and keep notes."],
     [
       "discussion",
       "Ask a question",

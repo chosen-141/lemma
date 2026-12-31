@@ -200,6 +200,7 @@ function editor(seed = {}) {
 }
 let cleanPage;
 function render(reset = true) {
+  if (reset) $("#toast").classList.remove("on");
   cleanPage?.();
   cleanPage = null;
   const [route, id, part, preset] = location.hash.slice(1).split("/");
@@ -297,6 +298,7 @@ function render(reset = true) {
     (card || main).focus({ preventScroll: true });
     main.classList.remove("in");
     void main.offsetWidth;
+    main.classList.toggle("returning", !!card);
     if (!moving) main.classList.add("in");
   }
   if (route === "new") editor();
@@ -355,6 +357,18 @@ document.addEventListener("click", async (e) => {
       if (dlg.dispatchEvent(new Event("cancel", { cancelable: true })))
         dlg.close();
       break;
+    case "motion": {
+      state.still = !state.still;
+      save(state.still ? "Animations reduced" : "Animations enabled");
+      closeTools();
+      setMotionPreference();
+      shell();
+      (matchMedia("(max-width:800px)").matches
+        ? mobileButton
+        : toolsButton
+      ).focus();
+      break;
+    }
     case "mode":
       state.theme = state.theme === "dark" ? "light" : "dark";
       save();
@@ -403,6 +417,7 @@ document.addEventListener("click", async (e) => {
         : state.starred.filter((x) => x !== id);
       save(active ? "Starred in your notebook" : "Removed from starred");
       b.setAttribute("aria-pressed", String(active));
+      if (active) confirmMotion(b);
       b.textContent = active ? "★" : "☆";
       if ($("#results") && scope === "starred") results();
       break;

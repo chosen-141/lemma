@@ -1,16 +1,3 @@
-// The home selection survives navigation within the tab, without writing to the notebook.
-let focusField = -1,
-  featureIndex = 0,
-  pickRound = 0;
-function slideIcon(right) {
-  return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${right ? "M3 12H21m-7-7 7 7-7 7" : "M21 12H3m7-7-7 7 7 7"}"/></svg>`;
-}
-function featurePanel() {
-  const f = featureIndex - 1,
-    first = f < 0;
-  return `<a class="featureImage" href="#${first ? "credits" : fieldRoute(f)}">${first ? '<img src="images/horizon.webp?v=10" alt="City lights along the Gulf Coast seen from the International Space Station" fetchpriority="high">' : picture(f)}</a>
-  <figcaption>${first ? '<a href="https://www.nasa.gov/image-article/u-s-gulf-coast-night/" rel="noopener" target="_blank">Gulf Coast at night · NASA ' + arrow + "</a>" : jump(fieldRoute(f), "Explore " + fields[f] + " →", "")}</figcaption>`;
-}
 function fieldStrip(key, selected) {
   return `<div class="fieldStrip" role="group" aria-label="Filter by field">${["All", ...fields].map((name, i) => `<button data-desk="${key}" data-value="${i - 1}" aria-pressed="${selected === i - 1}"><span>${name}</span><span>${["All", "Math", "CS", "AI / ML", "Astronomy"][i]}</span></button>`).join("")}</div>`;
 }
@@ -39,20 +26,22 @@ function guideShelf() {
 function researchHome() {
   const last = state.recent?.map(find).find((p) => p && engaged(p));
   return `<section class="front">
- <div class="welcome"><h1>Research in public.</h1>
- <p>Explore open questions in mathematics, computer science, AI and astronomy. Choose a project and share what you find.</p>
- <div class="actions">${jump("projects", "Browse projects", "pill solid")}${action("match", "Help me choose", "textlink")}</div></div>
- <div class="feature"><figure aria-live="polite">${featurePanel()}</figure>
- <div class="cycles"><button aria-label="Previous photograph" data-desk="photo" data-value="-1">${slideIcon(false)}</button><button aria-label="Next photograph" data-desk="photo" data-value="1">${slideIcon(true)}</button></div></div>
- </section>
+ <div class="welcome">
+ <h1>Open research <em>for everyone.</em></h1>
+ <p><span>Pick a question in math, computer science, AI or astronomy.</span> <span>Follow a research plan and share what you find.</span></p>
+ <div class="actions">${jump("projects", "Explore projects", "pill solid exploreCTA")}${action("match", "Help me choose", "pill chooseCTA")}</div>
+ </div>
+ ${featurePanel()}</section>
  ${last ? `<div class="returnLine">${jump(projectRoute(last.id) + "/tasks", "Continue working on " + projectName(last) + " →", "textlink")}${jump("notebook", "Notebook", "textlink")}</div>` : ""}
- <section class="curated">${section("Selected projects", jump("projects", "View all projects →", "textlink"))}
- <div class="pickers">${fieldStrip("picks", focusField)}<button data-desk="more" class="morePicks" aria-label="Show a new selection" title="Show a new selection">New selection <span><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></span></button></div>
+ <section class="curated">${section("Featured projects", jump("projects", "View all projects →", "textlink"))}
+ <div class="pickers">${fieldStrip("picks", focusField)}<button data-desk="more" class="morePicks" aria-label="Show a new selection" title="Show a new selection">Shuffle projects <span><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></span></button></div>
  <div id="chosen" aria-live="polite">${pickProjects()}</div></section>
- <section class="fieldIndex">${section("Browse by field")}<div class="worldFields">${disciplines.map(([slug, title], f) => `<a href="#field/${slug}">${title}<small>${projectList().filter((p) => p.f === f).length} projects</small></a>`).join("")}</div></section>
+ ${subjectIndex()}
+ ${firstSteps()}
  ${guideShelf()}
- <section class="invitation"><div><h2>Have a question of your own?</h2><p>Describe the problem and the first thing a collaborator could try.</p></div>${writeLink("", "Propose a project", "Project", "pill")}</section>`;
+ <section class="invitation"><div><h2>Have a question of your own?</h2><p>Explain what you want to find out and how someone could help.</p></div>${writeLink("", "Propose a project", "Project", "pill")}</section>`;
 }
+
 function matchWords(text, query) {
   const simple = (s) =>
     s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
@@ -280,6 +269,8 @@ function forumFeed() {
 }
 function bindDesk() {
   bindComparison();
+  bindPhotographs();
+  bindWalkthrough();
   if ($("#bookQuery"))
     $("#bookQuery").oninput = (e) => {
       bookTerm = e.target.value;
@@ -308,19 +299,38 @@ document.addEventListener("click", (e) => {
   }
   switch (desk) {
     case "photo":
-      featureIndex = (featureIndex + Number(value) + 5) % 5;
-      $(".feature figure").innerHTML = featurePanel();
-      reveal($(".featureImage"));
+      turnPhoto(+value);
       break;
+    case "scene":
+      switchScene(+value);
+      break;
+    case "nextStep": {
+      const target = main.querySelector(".workItem.currentStep");
+      if (target) {
+        target.scrollIntoView({
+          behavior: reduceMotion.matches ? "instant" : "smooth",
+          block: "center",
+        });
+        target.querySelector("select").focus({ preventScroll: true });
+      }
+      break;
+    }
     case "more":
     case "picks":
       if (desk === "picks") {
+        if (focusField === +value) return;
         focusField = +value;
         pickRound = 0;
         selectGroup();
-      } else pickRound++;
+      } else {
+        const total = Math.ceil(
+          briefs.filter((p) => focusField < 0 || p.f === focusField).length / 4,
+        );
+        pickRound =
+          (pickRound + 1 + Math.floor(Math.random() * (total - 1))) % total;
+      }
       $("#chosen").innerHTML = pickProjects();
-      reveal($("#chosen"));
+      sequenceIn($("#chosen .picks"));
       break;
     case "preview":
       previewProject(find(value));
@@ -334,6 +344,7 @@ document.addEventListener("click", (e) => {
       document.querySelectorAll(".saveMini").forEach((el) => {
         if (el.dataset.value !== value) return;
         el.setAttribute("aria-pressed", !saved);
+        if (!saved) confirmMotion(el.querySelector("svg"));
         el.querySelector("path").parentNode.setAttribute(
           "fill",
           saved ? "none" : "currentColor",

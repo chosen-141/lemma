@@ -1,5 +1,49 @@
 // Keep links native so browser Back, new tabs and shared experiments keep working.
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = {
+  get matches() {
+    return systemMotion.matches || !!state.still;
+  },
+};
+function setMotionPreference() {
+  document.documentElement.classList.toggle("still", reduceMotion.matches);
+  if (reduceMotion.matches) document.getAnimations().forEach((a) => a.cancel());
+}
+systemMotion.addEventListener("change", () => {
+  setMotionPreference();
+  shell();
+});
+function sequenceIn(parent) {
+  if (reduceMotion.matches || !parent) return;
+  Array.from(parent.children)
+    .slice(0, 6)
+    .forEach((el, i) =>
+      el.animate(
+        [
+          { opacity: 0.12, transform: "translateY(13px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: 420,
+          delay: 48 * i,
+          fill: "backwards",
+          easing: "cubic-bezier(.22,.75,.22,1)",
+        },
+      ),
+    );
+}
+function confirmMotion(el) {
+  if (!el || reduceMotion.matches) return;
+  el.animate(
+    [
+      { transform: "scale(.84)" },
+      { transform: "scale(1.23)", offset: 0.44 },
+      { transform: "scale(1)" },
+    ],
+    { duration: 380, easing: "ease-out" },
+  );
+}
+
 let moving = false;
 function reveal(el) {
   if (!reduceMotion.matches)

@@ -132,46 +132,6 @@ main .forward,
 .gallery .openIcon {
   display: none;
 }
-.front {
-  display: grid;
-  grid-template-columns: 45% 50%;
-  gap: 5%;
-  align-items: center;
-  margin: clamp(32px, 4vw, 60px) 0 clamp(68px, 6.4vw, 96px);
-}
-.front h1 {
-  font-size: clamp(42px, 4.67vw, 68px);
-  line-height: 1.08;
-  letter-spacing: -0.052em;
-  margin: 0;
-}
-.front .welcome p {
-  font: 400 clamp(20px, 1.62vw, 24px)/1.47 var(--reading);
-  max-width: 22em;
-  margin: 18px 0 0;
-  color: var(--ink);
-}
-.front .actions {
-  gap: 24px;
-  margin: 28px 0 0;
-}
-.front .actions .solid {
-  padding: 14px 22px;
-}
-.front figure {
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-  aspect-ratio: 1.85;
-  background: #07090e;
-}
-.front img {
-  display: block;
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  object-position: center 44%;
-}
 .curated > .split {
   margin: 0 0 25px;
   align-items: baseline;
@@ -497,50 +457,10 @@ main .gallery .entry.card {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 32px;
   }
-  .front {
-    grid-template-columns: 48% 48%;
-    gap: 4%;
-  }
-  .front h1 {
-    font-size: 4.9vw;
-  }
-  .front figure {
-    aspect-ratio: 1.34;
-  }
-  .front .welcome p {
-    font-size: 19px;
-  }
-  .front .actions {
-    gap: 16px;
-  }
 }
 @media (max-width: 760px) {
   body .bar.wrap {
     height: 66px;
-  }
-  .front {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    align-items: stretch;
-    margin: 36px 0 44px;
-  }
-  .front figure {
-    aspect-ratio: 2.18;
-  }
-  .front h1 {
-    font-size: clamp(36px, 9.8vw, 52px);
-  }
-  .front .welcome p {
-    font-size: 20px;
-    margin-top: 12px;
-    max-width: 28em;
-  }
-  .front .actions {
-    margin-top: 20px;
-  }
-  .front .actions .solid {
-    padding: 12px 17px;
   }
   main .projectHead:not(.compact) {
     display: flex;
@@ -673,20 +593,6 @@ main .gallery .entry.card {
     line-height: 1.4;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .front img {
-    animation: openingView 1.45s ease-out;
-  }
-  @keyframes openingView {
-    from {
-      transform: scale(1.034);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-}
-
 .planSource {
   overflow-wrap: anywhere;
   margin: 0 0 15px;

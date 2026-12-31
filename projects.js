@@ -182,9 +182,9 @@ function explore() {
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
     '<div class="actions">' +
     action("match", "Help me choose") +
-    writeLink("", "Start a project", "Project") +
+    writeLink("", "Propose a project", "Project") +
     "</div>" +
-    '</div><p class="lead">Find an open problem, analyze public data or check a published result.</p></div>' +
+    '</div><p class="lead">Preview a project to see how to start. Save two to compare them in your notebook.</p></div>' +
     catalog()
   );
 }
@@ -332,9 +332,10 @@ function markdownBrief(p) {
 function overviewText(p) {
   return `<section class="briefLayout"><article>
  <h2>Background</h2><p>${esc(summaryOf(p))}</p>
- <h2>Where to start</h2><p>${esc(p.start)}</p>
+ <h2>First step</h2><p>${esc(p.start)}</p>
  ${p.output ? `<h2>What to share</h2><p>${esc(p.output)}</p>` : ""}
  <h2>What to check</h2><p>${esc(qualityCheck(p))}</p>
+ <div class="continuePlan">${jump(projectRoute(p.id) + "/tasks", "Open research plan →", "textlink")}<small>Track your steps and keep private notes here.</small></div>
  ${p.prompt ? `<details class="optionalCheck"><summary>Check your understanding</summary>${conceptCheck(p)}</details>` : ""}
  </article><aside>
  <h3>${p.url ? "Source" : "Literature"}</h3>
@@ -346,9 +347,9 @@ function overviewText(p) {
      (w) => "<h3>Short read</h3>" + jump("read/" + w.id, w.title, "textlink"),
    )
    .join("")}
- <h3>Project tools</h3>
+ <h3>Tools and contributors</h3>
  ${action("brief:" + p.id, "Download brief", "textlink")}
- ${jump(projectRoute(p.id) + "/agents", "Prepare an AI brief", "textlink")}
+ ${jump(projectRoute(p.id) + "/agents", "Get a prompt for your AI assistant", "textlink")}
  ${jump(projectRoute(p.id) + "/team", "Contributors", "textlink")}
  ${jump(projectRoute(p.id) + "/results", "Results on GitHub", "textlink")}
  ${action("copy", "Copy link", "textlink")}
@@ -403,7 +404,7 @@ function projectPage(p, part = "overview") {
  ${
    selected
      ? `<p class="lead">${esc(p.question)}</p>
- <div class="actions">${jump(root + "/tasks", engaged(p) ? "Continue research" : "Start research", "pill solid")}<button class="pill" data-act="join:${p.id}" aria-pressed="${joined}">${joined ? "Saved" : "Save project"}</button>
+ <div class="actions">${jump(root + "/tasks", engaged(p) ? "Continue my plan" : "Open research plan", "pill solid")}<button class="pill" data-act="join:${p.id}" aria-pressed="${joined}">${joined ? "Saved" : "Save project"}</button>
  ${writeLink(p.id, "Write", "Article", "textlink")}</div>
  <small id="membership" role="status">${joined ? "Saved in your notebook." : ""}</small>`
      : ""
@@ -418,7 +419,7 @@ function about() {
  <p>For example, why are planets around twice the size of Earth relatively rare? Open <a href="#project/a-radius-valley">the exoplanet radius valley project</a> to find a NASA catalog and a plan for comparing two groups of planets.</p>
  <h2>Choose a contribution</h2>
  <p>An open problem calls for mathematical progress. A data study asks a question about existing observations. A replication checks a published result, and a guided project lays out a smaller investigation. Check the latest literature before claiming a discovery.</p>
- <p>Use <strong>Start research</strong> to track your progress. Keep working notes in this browser or download the project brief to work offline.</p>
+ <p>Use <strong>Open research plan</strong> to track your progress. Keep working notes in this browser or download the project brief to work offline.</p>
  <h2>Share what you learned</h2>
  <p>Ask a question in Discussion or select Write to publish a result. Include your method, evidence and limitations. Cite your sources and disclose AI assistance. You can also propose a project of your own.</p>
  <p>Reading and publishing are free. Guest posts use a public byline tied to this browser. Clearing site data removes your ability to edit those posts.</p>
