@@ -107,121 +107,24 @@ const go = (id, title, cls = "route") =>
   esc(title) +
   forward +
   "</a>";
-function example(id, standalone = false) {
+function example(id) {
   const e = examples[id];
-  if (!e) return "";
-  const grid = id === "grid";
-  const puzzle = grid
-    ? '<div class="sample">' +
-      Array.from(
-        { length: 16 },
-        (_, i) =>
-          '<button data-act="demo:' +
-          i +
-          '" aria-label="Row ' +
-          (1 + Math.floor(i / 4)) +
-          ", column " +
-          (1 + (i % 4)) +
-          '" ' +
-          ([0, 5].includes(i) ? 'disabled class="fixed"' : "") +
-          "></button>",
-      ).join("") +
-      "</div>"
-    : '<div class="choices">' +
-      e.choices.map((c, i) => action("answer:" + id + ":" + i, c)).join("") +
-      "</div>";
   return (
-    '<section class="practice ' +
-    (grid ? "with-grid" : "") +
-    '"><div><div class="tag">' +
-    (standalone ? "Try it here" : "A quick example") +
-    "</div><h2>" +
+    '<section class="practice"><h2>' +
     esc(e.prompt) +
-    "</h2>" +
-    (grid ? "" : puzzle) +
-    '<div role="status" id="feedback">' +
-    (grid
-      ? "Tap an empty square. You can try as many times as you like."
-      : "Choose an answer to see why.") +
-    '</div><div id="nextStep" hidden>' +
-    (standalone
-      ? go("arena", "Try the full grid") +
-        go("problem/grid", "See the research question")
-      : action("exampleNote:" + id, "Write a note about this", "route")) +
-    "</div></div>" +
-    (grid ? puzzle : "") +
-    "</section>"
+    '</h2><div class="choices">' +
+    e.choices.map((c, i) => action("answer:" + id + ":" + i, c)).join("") +
+    '</div><div role="status" id="feedback">Choose an answer to see why.</div><div id="nextStep" hidden>' +
+    action("exampleNote:" + id, "Write a note about this", "route") +
+    "</div></section>"
   );
 }
-function explain(act, id, k) {
-  let ok, reason;
-  if (act === "demo") {
-    const i = Number(id);
-    ok = !conflicts([0, 5, i], 4).size;
-    document.querySelectorAll(".sample button").forEach((b, j) => {
-      b.classList.toggle("picked", j === i);
-      b.setAttribute("aria-pressed", String(j === i || j === 0 || j === 5));
-      b.classList.toggle("diagonal", !ok && j % 5 === 0);
-    });
-    reason = ok
-      ? "You placed three dots without a straight line. Each pair of dots rules out a line for the next one."
-      : "That makes three on the diagonal. Try any square off the marked line.";
-  } else {
-    const e = examples[id];
+function explain(id, k) {
+  const e = examples[id],
     ok = Number(k) === e.answer;
-    document
-      .querySelectorAll(".choices button")
-      .forEach((b, j) =>
-        b.setAttribute("aria-pressed", String(j === Number(k))),
-      );
-    reason = (ok ? "Exactly. " : "Try again. ") + e.why;
-  }
-  $("#feedback").textContent = reason;
+  document
+    .querySelectorAll(".choices button")
+    .forEach((b, j) => b.setAttribute("aria-pressed", String(j === Number(k))));
+  $("#feedback").textContent = (ok ? "Exactly. " : "Try again. ") + e.why;
   $("#nextStep").hidden = !ok;
-}
-function about() {
-  return (
-    '<div class="guide">' +
-    intro(
-      "How Lemma works",
-      "Start with a small example.",
-      "Researchers often start by testing one case of a much bigger question. Try it below. You don’t need an account.",
-    ) +
-    example("grid", true) +
-    '<div class="guideSteps">' +
-    [
-      [
-        "Choose a question",
-        "Find a problem in math, computer science or AI. Each starter problem has an example you can try before you read the technical details.",
-        "explore",
-        "Browse problems",
-      ],
-      [
-        "Write down what you tried",
-        "A useful note can be a small example, a failed attempt or a correction. Choose “Write a note” on any problem. Save it in your notebook on this browser.",
-        "notebook",
-        "Open notebook",
-      ],
-      [
-        "Share when you’re ready",
-        "Choose “Share draft” to preview your note. Sign in on GitHub and submit the prefilled issue to publish. Others can discuss it or build on it with a link back to you.",
-        "collective",
-        "Visit this month’s project",
-      ],
-    ]
-      .map(
-        ([title, text, id, cta], i) =>
-          '<article class="step"><span>0' +
-          (i + 1) +
-          "</span><div><h3>" +
-          title +
-          "</h3><p>" +
-          text +
-          "</p>" +
-          go(id, cta) +
-          "</div></article>",
-      )
-      .join("") +
-    "</div></div>"
-  );
 }

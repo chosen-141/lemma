@@ -1,0 +1,517 @@
+.bar.wrap,
+main[data-page="home"],
+footer.wrap {
+  width: min(92%, 1560px);
+}
+.bar {
+  height: 80px;
+}
+#primary {
+  white-space: nowrap;
+}
+.planet {
+  display: flex;
+  align-items: center;
+  padding: 5% 6%;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  background: #081727;
+  color: white;
+  min-height: clamp(416px, 37vw, 620px);
+}
+.planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 9, 21, 0.72),
+      rgba(0, 10, 22, 0.4) 41%,
+      transparent 77%
+    ),
+    url(images/horizon.webp) center center/cover;
+  animation: arrive 1.8s cubic-bezier(0.18, 0.7, 0.31, 1);
+}
+@keyframes arrive {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.planet h1 {
+  margin: 0;
+  font: 400 clamp(46px, 5.15vw, 88px)/1.02 var(--sans);
+  letter-spacing: -0.058em;
+  text-wrap: initial;
+}
+.planet p {
+  font-size: clamp(17px, 1.28vw, 21px);
+  letter-spacing: -0.015em;
+  line-height: 1.48;
+  max-width: 26em;
+  margin: 21px 0 29px;
+  text-wrap: pretty;
+}
+.sun {
+  background: white;
+  color: #121212;
+  border: 0;
+  padding: 15px 21px;
+}
+.sun:hover {
+  background: #eee;
+  color: black;
+}
+.shelf {
+  margin-top: clamp(44px, 4.6vw, 84px);
+}
+.shelf > .split {
+  margin-bottom: 23px;
+}
+.shelf h2,
+.invitation h2 {
+  font-size: clamp(28px, 2.6vw, 44px);
+}
+.worldFields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 26px);
+}
+.landscape {
+  display: block;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f5f5f5;
+  aspect-ratio: 1.5;
+}
+.landscape:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(images/fields.webp) var(--position) / 202% 202%;
+  transition: transform 0.8s cubic-bezier(0.17, 0.67, 0.28, 1);
+}
+.field0 {
+  --position: 0% 0%;
+}
+.field1 {
+  --position: 100% 0%;
+}
+.field2 {
+  --position: 0% 100%;
+}
+.field3 {
+  --position: 100% 100%;
+}
+.worldFields a:hover .landscape:before {
+  transform: scale(1.055);
+}
+.worldFields h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 4px 5px 0;
+  font-size: clamp(19px, 1.6vw, 27px);
+  letter-spacing: -0.035em;
+}
+.worldFields p,
+.invitation p {
+  color: var(--dim);
+}
+.invitation {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  margin-top: 72px;
+  padding: 70px 22px;
+  background: var(--wash);
+  border-radius: 20px;
+}
+.invitation p {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.fieldhead,
+.projectHead,
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  margin: 12px 0 58px;
+}
+.fieldhead .intro,
+.focus .intro {
+  padding: 0;
+}
+.focus {
+  margin-top: 60px;
+}
+.projectHead {
+  margin-bottom: 30px;
+}
+.projectHead .lead {
+  font-size: clamp(17px, 1.35vw, 20px);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.projectHead .actions {
+  margin: 22px 0 12px;
+}
+.toolname {
+  font-size: 14px;
+  color: var(--dim);
+}
+nav.projectTabs {
+  display: flex;
+  position: static;
+  transform: none;
+  gap: 30px;
+  padding: 0;
+  align-items: center;
+  width: 100%;
+  font-size: 15px;
+  color: var(--dim);
+  margin: 0 0 40px;
+  border-bottom: 1px solid var(--line);
+}
+.projectTabs a {
+  padding: 16px 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.projectTabs a[aria-current] {
+  text-decoration: none;
+  border-color: var(--ink);
+}
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 8%;
+  align-items: start;
+  margin-bottom: 54px;
+}
+.overview aside,
+.output {
+  background: var(--wash);
+  border-radius: 16px;
+  padding: clamp(24px, 2.5vw, 40px);
+}
+.overview p,
+.output p {
+  font-size: 16px;
+  line-height: 1.62;
+  color: #484847;
+  margin: 16px 0 22px;
+  overflow-wrap: anywhere;
+}
+.tasks h2 {
+  margin-bottom: 24px;
+}
+.tasks .step {
+  align-items: center;
+  padding: 22px 0;
+}
+.tasks .step p {
+  margin: 0;
+  color: #333;
+}
+.tasks .step span {
+  margin: 0;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0 6%;
+  align-items: start;
+  grid-template-rows: auto 1fr;
+  margin-bottom: 44px;
+}
+.workbench .instructions {
+  padding: 0;
+}
+.workbench .output {
+  grid-area: 1/2/3/3;
+  overflow-wrap: anywhere;
+}
+.output h3 {
+  font-size: clamp(26px, 2.4vw, 38px);
+  letter-spacing: -0.045em;
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+.output .pill {
+  background: white;
+}
+.chart {
+  margin: 25px 0;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+}
+.chart figcaption {
+  color: #565656;
+  font-size: 13px;
+  margin-top: 10px;
+}
+#lab .field {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 6px;
+}
+details summary {
+  cursor: pointer;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+}
+.panel {
+  margin-top: 38px;
+}
+.thread {
+  margin-top: 38px;
+}
+nav a:hover {
+  color: #000;
+}
+.tabs {
+  justify-content: flex-start;
+  gap: 4px;
+}
+@media (min-width: 761px) and (max-width: 930px) {
+  #primary {
+    gap: 18px;
+    font-size: 13px;
+  }
+  .worldFields h3 {
+    font-size: 17px;
+  }
+  .worldFields h3 .forward {
+    display: none;
+  }
+  .worldFields p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    height: 68px;
+  }
+  .planet {
+    padding: 38px 6%;
+    min-height: 420px;
+  }
+  .planet h1 {
+    font-size: clamp(37px, 7.25vw, 52px);
+  }
+  .planet p {
+    font-size: 16px;
+    margin: 18px 0 23px;
+    max-width: 23em;
+  }
+  .planet::before {
+    background-position: 67% center;
+  }
+  .worldFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 25px;
+  }
+  .worldFields h3 {
+    margin-top: 12px;
+  }
+  .shelf {
+    margin-top: 39px;
+  }
+  .shelf > .split {
+    margin-bottom: 17px;
+  }
+  .fieldhead,
+  .focus,
+  .projectHead,
+  .overview,
+  .workbench {
+    grid-template-columns: 100%;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .fieldhead > .landscape,
+  .projectHead > .landscape,
+  .focus > .landscape {
+    grid-row: 1;
+    aspect-ratio: 2.6;
+  }
+  :is(.fieldhead, .projectHead, .focus) .landscape:before {
+    background-size: 202% 350%;
+    background-position: var(--mobilePos);
+  }
+  .field0 {
+    --mobilePos: 0% 15%;
+  }
+  .field1 {
+    --mobilePos: 100% 15%;
+  }
+  .field2 {
+    --mobilePos: 0% 85%;
+  }
+  .field3 {
+    --mobilePos: 100% 85%;
+  }
+  .focus {
+    margin-top: 24px;
+  }
+  .workbench {
+    grid-template-rows: auto;
+    gap: 0;
+  }
+  .workbench .output {
+    grid-area: auto;
+    margin-top: 24px;
+  }
+  nav.projectTabs {
+    gap: 22px;
+    font-size: 14px;
+    margin-bottom: 27px;
+  }
+  .toolname {
+    display: none;
+  }
+  .invitation {
+    margin-top: 42px;
+    padding: 44px 20px;
+  }
+  .tabs button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 530px) {
+  .planet {
+    min-height: 440px;
+    border-radius: 15px;
+    align-items: flex-start;
+    padding-top: 39px;
+  }
+  .planet::before {
+    background:
+      linear-gradient(#020812a8 0%, #06172c77 52%, transparent 88%),
+      url(images/horizon.webp) 72% bottom/auto 76% no-repeat,
+      #020811;
+  }
+  .planet h1 {
+    font-size: clamp(34px, 9vw, 45px);
+    line-height: 1.03;
+  }
+  .planet p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .planet .sun {
+    font-size: 13px;
+    padding: 13px 17px;
+  }
+  .worldFields h3 {
+    font-size: clamp(16px, 4.4vw, 21px);
+    letter-spacing: -0.035em;
+  }
+  .worldFields h3 .forward {
+    display: none;
+  }
+  .worldFields p {
+    font-size: 13px;
+  }
+  .landscape {
+    border-radius: 10px;
+  }
+  .shelf .split h2 {
+    font-size: 24px;
+  }
+  .shelf .route {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .shelf .route svg {
+    width: 14px;
+  }
+}
+@media (max-width: 365px) {
+  nav.projectTabs {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .shelf .route svg {
+    display: none;
+  }
+  .shelf .split h2 {
+    font-size: 21px;
+  }
+  .worldFields h3 {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet:before,
+  .landscape:before {
+    animation: none;
+    transition: none;
+  }
+}
+.shortName {
+  display: none;
+}
+.projectHead.compact {
+  display: block;
+  margin: 24px 0 10px;
+}
+.compact .landscape,
+.compact .actions,
+.compact .lead,
+.compact #membership {
+  display: none;
+}
+.projectHead.compact h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin: 10px 0;
+}
+.fieldhead + .split {
+  margin-bottom: 18px;
+}
+@media (max-width: 560px) {
+  .tabs .shortName {
+    display: inline;
+  }
+  .tabs .longName {
+    display: none;
+  }
+  .tools .tabs {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .tools .tabs button {
+    font-size: clamp(12px, 3.5vw, 14px);
+    padding: 6px 2.4vw;
+  }
+  .projectHead .actions {
+    gap: 9px;
+  }
+  .projectHead .actions .pill {
+    padding: 12px;
+  }
+  .projectHead .actions .textlink {
+    margin: 0;
+  }
+}
+@media (max-width: 365px) {
+  .projectHead .actions :is(.pill, .textlink) {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,431 @@
+// Stable field indexes preserve attribution in existing notebooks and public posts.
+fields.push("Astronomy");
+const disciplines = [
+  [
+    "math",
+    "Mathematics",
+    "Look for patterns in numbers and sets. Try small cases and turn observations into precise claims.",
+    "Test a claim",
+    "Dunes seen from above",
+  ],
+  [
+    "cs",
+    "Computer science",
+    "Compare algorithms on the same inputs. Count operations and look for cases where a shortcut fails.",
+    "Compare algorithms",
+    "Branches of a glacial river",
+  ],
+  [
+    "ai",
+    "AI / ML",
+    "Design controlled experiments on reasoning and generalization. Compare accuracy under the same budget.",
+    "Evaluate a model",
+    "Clouds spiralling over the ocean",
+  ],
+  [
+    "astronomy",
+    "Astronomy",
+    "Read a star’s changing brightness, estimate orbital sizes and plan your next observation.",
+    "Analyze a signal",
+    "An observatory beneath the Milky Way",
+  ],
+];
+const additions = [
+  [
+    "collatz",
+    0,
+    "The Collatz conjecture",
+    "Number theory",
+    "Does every positive integer reach 1 if you keep halving even numbers and tripling odd numbers then adding one?",
+    "A long trajectory can climb far above its starting value before falling. Checking any finite range still leaves infinitely many other starting values.",
+    "Compare neighboring starting numbers. Find a pair whose trajectories merge and explain why the remaining steps must be identical.",
+    "https://oeis.org/A006577",
+  ],
+  [
+    "transit",
+    3,
+    "Planets in starlight",
+    "Exoplanets",
+    "How small a planet could we detect in the brightness measurements of a noisy star?",
+    "A transiting planet blocks some of its star’s light. With a uniformly bright star and a non-grazing transit, the fractional dip is approximately the squared ratio of their radii. Starspots and eclipsing stars can also cause dips.",
+    "Vary the radius ratio in the simulator. Compare the depth to the amount of scatter, then check a known system in the NASA Exoplanet Archive.",
+    "https://exoplanetarchive.ipac.caltech.edu/",
+  ],
+  [
+    "timing",
+    3,
+    "The next transit",
+    "Observation planning",
+    "How does uncertainty in a planet’s orbital period affect the best time to observe it again?",
+    "A small uncertainty in the period can build up over many orbits. A useful observing window accounts for that drift, the duration of the event and conditions at the telescope.",
+    "Choose a published transit epoch and period. Compare predicted centers to later observations using one consistent time standard.",
+    "https://exoplanetarchive.ipac.caltech.edu/",
+  ],
+  [
+    "orbits",
+    3,
+    "Architecture of planetary systems",
+    "Orbital mechanics",
+    "How does uncertainty in a star’s mass affect the orbital distances we infer for its planets?",
+    "For a planet much lighter than its star, Kepler’s third law relates the orbital period to the semimajor axis. The semimajor axis describes the size of an orbit even if it is not a circle.",
+    "Pick a system with several planets. Vary the stellar mass estimate, then compare the absolute distances and ratios of neighboring orbits.",
+    "https://exoplanetarchive.ipac.caltech.edu/",
+  ],
+];
+for (const [id, f, title, topic, question, context, start, url] of additions) {
+  problems.push({ id, f, title, topic, question, context, start, url });
+}
+const featured = ["sums", "sorting", "revision", "transit"];
+const projectList = () => [
+  ...featured.map(find),
+  ...problems.filter((p) => p.id !== "grid" && !featured.includes(p.id)),
+  ...posts.filter((d) => d.kind === "Project" || d.kind === "Conjecture"),
+];
+const shortTitle = {
+  length: "Counting beyond training",
+  compute: "A budget for reasoning",
+  revision: "When does revision help?",
+  union: "The union-closed sets conjecture",
+  graph: "Recognizing identical networks",
+};
+const info = (p) => examples[p.id]?.plain || p.question;
+const projectName = (p) => shortTitle[p.id] || p.title;
+const projectRoute = (id) => "project/" + id;
+const fieldRoute = (f) => "field/" + disciplines[f][0];
+const destination = (id) => "#" + projectRoute(id);
+function picture(f) {
+  return (
+    '<span class="landscape field' +
+    f +
+    '" role="img" aria-label="' +
+    esc(disciplines[f][4]) +
+    '"></span>'
+  );
+}
+function fieldsView() {
+  return (
+    '<div class="worldFields">' +
+    disciplines
+      .map(
+        ([slug, title, desc, cta], f) =>
+          '<a href="#field/' +
+          slug +
+          '">' +
+          picture(f) +
+          "<h3>" +
+          title +
+          forward +
+          "</h3><p>" +
+          cta +
+          "</p></a>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function home() {
+  return `<section class="planet"><div><h1>Solve open problems<br>together.</h1>
+ <p>Explore questions in mathematics, computer science, AI and astronomy. Try an experiment and share what you find.</p>
+ ${go("projects", "Explore projects", "pill sun")}</div></section>
+ <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
+ <section class="shelf">${section("Featured projects", go("projects", "All projects"))}${featured.map((id) => entry(find(id))).join("")}</section>
+ <section class="invitation"><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p>${go("create", "Start a project", "pill solid")}</section>`;
+}
+function directory() {
+  return (
+    intro(
+      "Lemma",
+      "Research fields",
+      "Each field has its own projects and interactive tools. Pick a subject to get started.",
+    ) + fieldsView()
+  );
+}
+function fieldView(slug) {
+  const f = disciplines.findIndex((d) => d[0] === slug);
+  if (f < 0) return directory();
+  const [, title, description] = disciplines[f];
+  const selected = projectList().filter((p) => p.f === f);
+  return (
+    back("fields", "Research fields") +
+    '<div class="fieldhead">' +
+    intro(
+      "Research field",
+      title,
+      description,
+      '<div class="actions">' +
+        go(
+          projectRoute(featured[f]) + "/lab",
+          labs[featured[f]].title,
+          "pill solid",
+        ) +
+        jump("create/" + f, "Start a project", "textlink") +
+        "</div>",
+    ) +
+    picture(f) +
+    "</div>" +
+    section(
+      "Projects",
+      '<span class="muted">' + selected.length + " projects</span>",
+    ) +
+    selected.map(entry).join("")
+  );
+}
+function entry(p) {
+  const text = info(p);
+  return (
+    '<a class="entry" href="' +
+    destination(p.id) +
+    '"><span class="brief"><small>' +
+    esc(fields[p.f]) +
+    " · " +
+    esc(p.topic) +
+    '</small><span class="name">' +
+    esc(projectName(p)) +
+    '</span><span class="summary">' +
+    esc(text.length > 155 ? text.slice(0, 152) + "…" : text) +
+    '</span></span><span class="toolname">' +
+    esc(labs[p.id]?.title || "Community project") +
+    '</span><span class="arrow">' +
+    forward +
+    "</span></a>"
+  );
+}
+function explore() {
+  return (
+    '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
+    jump("create", "＋ Start a project", "pill solid") +
+    '</div><p class="lead">Choose a question. Try a tool, join the project or build on a researcher’s notes.</p></div>' +
+    catalog()
+  );
+}
+function byMonth() {
+  const now = new Date(),
+    sequence = [
+      "transit",
+      "sums",
+      "sorting",
+      "revision",
+      "orbits",
+      "union",
+      "graph",
+      "length",
+      "timing",
+      "collatz",
+      "matrix",
+      "compute",
+    ];
+  return find(sequence[(now.getUTCMonth() + 1) % 12]);
+}
+function collective() {
+  const p = byMonth();
+  return (
+    '<div class="focus">' +
+    intro(
+      "Monthly focus · " +
+        new Date().toLocaleString("en", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }),
+      projectName(p),
+      info(p),
+      '<div class="actions">' +
+        go(projectRoute(p.id), "Open project", "pill solid") +
+        jump(projectRoute(p.id) + "/lab", "Try the tool", "light pill") +
+        "</div>",
+    ) +
+    picture(p.f) +
+    "</div>" +
+    steps(p) +
+    discussion(p)
+  );
+}
+function tasksFor(p) {
+  const tasks = labs[p.id]?.tasks || [
+    "Try a small case and explain what you learned.",
+    "Find a related study and describe how it changes the question.",
+  ];
+  return [
+    ...tasks,
+    "Check a result independently. Explain what you reproduced or where your answer differs.",
+  ];
+}
+function steps(p) {
+  return (
+    '<section class="tasks"><h2>Ways to contribute</h2>' +
+    tasksFor(p)
+      .map(
+        (t, i) =>
+          '<div class="step"><span>0' +
+          (i + 1) +
+          "</span><div><p>" +
+          esc(t) +
+          "</p></div>" +
+          action("task:" + p.id + ":" + i, "Start note →") +
+          "</div>",
+      )
+      .join("") +
+    "</section>"
+  );
+}
+function discussion(p) {
+  const notes = posts.filter((d) => d.root === p.id);
+  return (
+    '<div class="thread">' +
+    action("write:" + p.id, "Write a note", "pill solid") +
+    community(
+      "Public notes",
+      notes,
+      "No public notes to display. A small example or a result you couldn’t reproduce can help the next person.",
+    ) +
+    "</div>"
+  );
+}
+function projectPage(p, part = "overview") {
+  if (!p)
+    return (
+      empty(
+        busy ? "Looking up this project…" : "Project unavailable. " + status,
+      ) + jump("projects", "Browse projects")
+    );
+  const joined = state.saved.includes(p.id);
+  const root = projectRoute(p.id);
+  const communityProject = !!p.kind;
+  const lab = labs[p.id];
+  const tabs = [
+    ["overview", "Overview"],
+    ["lab", lab ? "Workspace" : "Research notes"],
+    ["discussion", "Discussion"],
+  ];
+  if (!tabs.some(([id]) => id === part)) part = "overview";
+  const mine = state.drafts.filter((d) => d.root === p.id);
+  return (
+    back("projects", "Projects") +
+    '<div class="projectHead ' +
+    (part === "overview" ? "" : "compact") +
+    '"><div><div class="tag">' +
+    jump(fieldRoute(p.f), fields[p.f], "textlink") +
+    "　/　" +
+    esc(p.topic) +
+    "</div><h1>" +
+    esc(projectName(p)) +
+    '</h1><p class="lead">' +
+    esc(info(p)) +
+    '</p><div class="actions">' +
+    action(
+      "join:" + p.id,
+      joined ? "✓ Joined" : "Join project",
+      joined ? "pill" : "pill solid",
+    ) +
+    action("write:" + p.id, "Write a note") +
+    action("copy", "Copy link", "textlink") +
+    '</div><small id="membership">' +
+    (joined
+      ? "In your notebook. Choose Joined to leave."
+      : "Joining adds this project to your notebook on this device.") +
+    "</small></div>" +
+    picture(p.f) +
+    "</div>" +
+    '<nav class="projectTabs" aria-label="Project sections">' +
+    tabs
+      .map(
+        ([id, label]) =>
+          "<a " +
+          (id === part ? 'aria-current="page"' : "") +
+          ' href="#' +
+          root +
+          "/" +
+          id +
+          '">' +
+          label +
+          "</a>",
+      )
+      .join("") +
+    "</nav>" +
+    (part === "overview"
+      ? '<div class="overview"><article><h2>What we’re investigating</h2><p>' +
+        (examples[p.id] ? esc(p.question) + "</p><p>" : "") +
+        esc(p.context) +
+        "</p><p>" +
+        esc(p.start) +
+        "</p>" +
+        link(
+          p.url,
+          communityProject ? "Read original post" : "Background reading",
+        ) +
+        "</article><aside><h3>" +
+        esc(lab?.title || "Add your first note") +
+        "</h3><p>" +
+        esc(
+          lab?.subtitle ||
+            "Describe a first step, a test or an observation for other contributors.",
+        ) +
+        "</p>" +
+        go(root + "/lab", lab ? "Open workspace" : "Open research notes") +
+        "</aside></div>" +
+        steps(p)
+      : part === "discussion"
+        ? discussion(p)
+        : (lab ? workspace(p) : '<p class="lead">' + esc(info(p)) + "</p>") +
+          (examples[p.id]?.choices
+            ? "<details><summary>Try a short example</summary>" +
+              example(p.id) +
+              "</details>"
+            : "") +
+          '<section class="panel">' +
+          section("My drafts", action("write:" + p.id, "Write a note")) +
+          (mine.map(note).join("") ||
+            empty("Your saved work for this project will appear here.")) +
+          "</section>")
+  );
+}
+function about() {
+  return (
+    '<div class="reading">' +
+    intro(
+      "How Lemma works",
+      "Start with one question.",
+      "Lemma is a shared research space. You can try a tool, report a small result or ask others to test your idea.",
+    ) +
+    [
+      [
+        "Choose a project",
+        "Browse the four fields. Join adds a shortcut to your notebook on this device. You can read and experiment without an account.",
+        "projects",
+        "Browse projects",
+      ],
+      [
+        "Try the workspace",
+        "Change an input and compare the results. For example, make a simulated planet larger and watch how much more starlight it blocks.",
+        "project/transit/lab",
+        "Open the transit simulator",
+      ],
+      [
+        "Keep a research note",
+        "Select “Save as draft” to capture the inputs and results. Add what you observed and what someone else could try next. Drafts live in this browser.",
+        "notebook",
+        "My notebook",
+      ],
+      [
+        "Share or build on a result",
+        "Choose Share draft and submit the prefilled issue on GitHub. Public notes show your GitHub name. “Build on this” creates a draft with a link to the original contribution. Credit previous work and disclose AI assistance.",
+        "create",
+        "Start a project",
+      ],
+    ]
+      .map(
+        ([title, desc, id, cta], i) =>
+          '<div class="step"><span>0' +
+          (i + 1) +
+          "</span><div><h3>" +
+          title +
+          "</h3><p>" +
+          desc +
+          "</p>" +
+          go(id, cta) +
+          "</div></div>",
+      )
+      .join("") +
+    '<p class="muted">The Earth and landscape illustrations are AI-generated. They are decorative and are separate from research data.</p></div>'
+  );
+}

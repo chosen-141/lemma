@@ -7,10 +7,10 @@ function publish(d) {
     d.body +
     "\n\n---\n" +
     (root
-      ? "Problem: " +
+      ? "Project: " +
         (root.startsWith("i")
           ? "#" + root.slice(1)
-          : "https://chosen-141.github.io/lemma/#problem/" + root) +
+          : "https://chosen-141.github.io/lemma/#project/" + root) +
         "\n"
       : "") +
     (parent ? "Based on #" + parent.slice(1) + "\n" : "") +
@@ -40,11 +40,11 @@ function parsePost(issue) {
     if (
       !Number.isInteger(f) ||
       !fields[f] ||
-      !["Approach", "Conjecture", "Grid"].includes(kind)
+      !["Approach", "Project", "Conjecture", "Grid"].includes(kind)
     )
       return;
     if (
-      kind !== "Conjecture" &&
+      !["Project", "Conjecture"].includes(kind) &&
       !(
         typeof root === "string" &&
         (/^i\d+$/.test(root) || problems.some((p) => p.id === root))
@@ -67,7 +67,7 @@ function parsePost(issue) {
       kind,
       id,
       f,
-      root: kind === "Conjecture" ? undefined : root,
+      root: ["Project", "Conjecture"].includes(kind) ? undefined : root,
       parent,
       n,
       points,
@@ -122,13 +122,20 @@ async function sync() {
   $("#sync").textContent = "Refresh community";
   if ($("#results")) results();
   else if (
-    ["problem", "arena", "collective", "conjectures", "notebook"].includes(page)
+    !$("#lab") &&
+    [
+      "problem",
+      "project",
+      "field",
+      "arena",
+      "collective",
+      "conjectures",
+      "notebook",
+    ].includes(page)
   ) {
-    const interactive = $(".practice");
-    const selected = interactive?.querySelector(".picked, [aria-pressed=true]");
     const focused = document.activeElement?.dataset?.act;
     render(false);
-    if (selected && $(".practice")) $(".practice").replaceWith(interactive);
+
     if (focused)
       Array.from(main.querySelectorAll("[data-act]"))
         .find((b) => b.dataset.act === focused)
