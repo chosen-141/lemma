@@ -412,8 +412,8 @@ for (let k = 0; k < 12; k++)
     prompts.push(p);
     problems.push(p);
   });
-// One sheet per field, in the same order as the investigations.
+// One sheet per field group. Each quadrant matches one field.
 function study(p) {
   const cell = Math.floor(p.artIndex / 4);
-  return `<span aria-hidden="true" class="cover plate plate-${p.f}" style="--cell-x:${cell % 4};--cell-y:${Math.floor(cell / 4)}"></span>`;
+  return `<span aria-hidden="true" class="cover plate quadrant${p.f}" style="--sheet:url(images/field-photo-${cell}.webp)"></span>`;
 }

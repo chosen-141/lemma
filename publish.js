@@ -78,14 +78,14 @@ async function openWriter(project = "", kind = "Article") {
     );
     return;
   }
-  if (!club.me) {
-    node.innerHTML = `<h1>Write on Lemma</h1><p class="lead">Use a public profile to publish articles, project updates, code and papers. Drafts stay in this browser until you publish.</p><div class="actions">${accountLink(club.signed ? "Complete profile" : "Sign in or create account", "pill solid")}${jump("library", "Read the library")}</div>${loading()}`;
-    node.querySelector("a").onclick = () =>
-      sessionStorage.setItem("lemma:return", location.hash.slice(1));
+  if (!club.me && !offline) {
+    node.innerHTML = empty(
+      "Enable browser storage and reload to write on Lemma.",
+    );
     return;
   }
   document.title = "Write · Lemma";
-  const owner = club.me.handle;
+  const owner = club.me?.handle || "guest";
   let key = crypto.randomUUID(),
     item = {
       kind: formats.includes(kind) ? kind : "Article",
@@ -102,6 +102,34 @@ async function openWriter(project = "", kind = "Article") {
   ) {
     item.title = projectName(find(project)) + " — progress update";
     item.body = state.notes?.[project] || "";
+  }
+  if (
+    item.project &&
+    Object.hasOwn(labs, project) &&
+    kind === "Update" &&
+    fieldHint?.startsWith("run=")
+  ) {
+    const spec = labs[project];
+    try {
+      const values = decodeRun(spec, fieldHint);
+      check(
+        values.every(
+          (v, i) =>
+            typeof v === "string" ||
+            (v >= spec.inputs[i].min && v <= spec.inputs[i].max),
+        ),
+        "Invalid inputs.",
+      );
+      const [headline, detail] = spec.run(...values);
+      const report = resultNote(find(project), spec, values, headline, detail);
+      item.title = report.title;
+      item.body = report.body + "## What I noticed\n\n";
+      const runURL = experimentLink(project, values);
+      if (runURL.length <= 600) item.url = runURL;
+      else item.body += "\n" + runURL + "\n";
+    } catch {
+      toast("Couldn’t load this calculation. Please rerun the lab.");
+    }
   }
   if (project === "draft") {
     const saved = manuscripts(owner)[kind];
@@ -205,7 +233,7 @@ async function openWriter(project = "", kind = "Article") {
       : (data.body.match(/\S+/g) || []).length + " words";
   }
   update();
-  if (fieldHint === "note" && item.body) {
+  if ((fieldHint === "note" || fieldHint?.startsWith("run=")) && item.body) {
     saveManuscript();
     if (manuscripts(owner)[key])
       history.replaceState(null, "", "#write/draft/" + key);
@@ -290,6 +318,12 @@ async function openWriter(project = "", kind = "Article") {
   };
   form.onsubmit = (e) => {
     e.preventDefault();
+    if (!club.me) {
+      toast(
+        "Publishing is offline. Download your draft and retry when connected.",
+      );
+      return;
+    }
     const d = values(),
       pdf = d.kind === "Paper" ? f.pdf.files[0] : null;
     saveManuscript();
@@ -310,7 +344,7 @@ async function openWriter(project = "", kind = "Article") {
     modal(
       "Publish publicly?",
       `<div class="review"><p>${esc(d.kind)} · @${esc(owner)} · ${esc(find(d.project) ? projectName(find(d.project)) : fields[d.field])}</p>${articleBody(d)}${sourceLink(d)}<p>${pdf ? "PDF · " + esc(pdf.name) : ""}</p></div>
- <p>Anyone can read and share this work. Earlier versions remain public after edits. Only publish material you have permission to share. Credit sources and disclose AI assistance.</p>
+ <p>This will be public, including earlier versions. Credit your sources and disclose AI assistance.</p>${club.guest ? "<p><strong>Keep this browser’s site data.</strong> Clearing it removes your ability to edit or delete this work.</p>" : ""}
  <p role="alert"></p><div class="actions"><button id="release" class="pill solid">${d.id ? "Publish new version" : "Publish now"}</button>${action("close", "Keep editing", "textlink")}</div>`,
     );
     $("#release").onclick = async (ev) => {
@@ -403,7 +437,7 @@ async function readWork(id, v) {
    w.guide
      ? writeLink(w.project, "Write a response", "Article", "route")
      : `<section class="responses"><h2>Replies</h2>${comments.map((c) => `<article>${userLink(c.author)} · ${stamp(c.created)}<p>${esc(c.body)}</p>${c.author === club.me?.handle ? `<button data-remove-reply="${c.id}">Remove</button>` : ""}</article>`).join("")}
- ${club.me ? '<form id="replyForm"><textarea maxlength="3000" required aria-label="Reply" placeholder="Write a public reply…"></textarea><button class="pill solid">Reply</button></form>' : mirror ? `<a class="pill" href="${host}/#read/${w.id}">Open on Lemma to reply</a>` : accountLink("Sign in to reply")}</section>`
+ ${club.me ? '<form id="replyForm"><small>Public reply as @' + esc(club.me.handle) + (club.guest ? " · Keep this browser’s site data to remove your reply later." : "") + '</small><textarea maxlength="3000" required aria-label="Reply" placeholder="Write a public reply…"></textarea><button class="pill solid">Reply</button></form>' : mirror ? `<a class="pill" href="${host}/#read/${w.id}">Open on Lemma to reply</a>` : empty("Enable browser storage to reply.")}</section>`
  }`;
     $("#citation").onclick = () =>
       modal(

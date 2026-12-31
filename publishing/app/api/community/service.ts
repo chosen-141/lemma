@@ -18,6 +18,28 @@ export async function handle(
   db: D1Database,
   bucket: R2Bucket,
 ) {
+  // Keep existing authors. For guests, only the browser holds the edit key.
+  // A public byline is a separate digest and cannot authorize edits.
+  const digest = async (s: string) =>
+    Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+      ),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+  const key = req.headers.get("x-lemma-edit") || "";
+  let guest = "";
+  if (
+    /^[0-9a-f]{64}$/.test(key) &&
+    (!uid ||
+      !(await db
+        .prepare("SELECT 1 FROM members WHERE uid=?")
+        .bind(uid)
+        .first()))
+  ) {
+    uid = "device:" + (await digest("lemma:access:" + key));
+    guest = "guest_" + (await digest("lemma:byline:" + key)).slice(0, 12);
+  }
   const q = new URL(req.url).searchParams;
   const headers = {
     "Cache-Control": "private, no-store",
@@ -88,19 +110,24 @@ export async function handle(
             ",substr(body,1,210) as excerpt,(SELECT count(*) FROM remarks WHERE work=works.id) as replies,(SELECT count(*) FROM marks WHERE target=works.id AND kind='star') as stars FROM works ORDER BY updated DESC LIMIT 400",
         ),
         sql(
-          "SELECT handle,bio,created,(SELECT count(*) FROM marks WHERE target=members.handle AND kind='follow') as followers FROM members ORDER BY created DESC LIMIT 1000",
+          "SELECT handle,bio,created,(SELECT count(*) FROM marks WHERE target=members.handle AND kind='follow') as followers FROM members WHERE uid NOT LIKE 'device:%' OR EXISTS(SELECT 1 FROM works WHERE author=members.handle) OR EXISTS(SELECT 1 FROM remarks WHERE author=members.handle) ORDER BY created DESC LIMIT 1000",
         ),
         sql("SELECT kind,target FROM marks WHERE source=?", me?.handle || ""),
       ]);
       return json({
-        signed: !!uid,
-        me,
+        signed: !!uid && !guest,
+        guest: !!guest,
+        me: me || (guest ? { handle: guest, bio: "" } : null),
         works: works.results,
         people: people.results,
         marks: marks.results,
       });
     }
-    if (!uid) return json({ error: "Sign in to continue." }, 401);
+    if (!uid)
+      return json(
+        { error: "Open Lemma with browser storage enabled to contribute." },
+        401,
+      );
     if (
       req.headers.get("x-lemma") !== "1" ||
       req.headers.get("sec-fetch-site") === "cross-site"
@@ -114,10 +141,36 @@ export async function handle(
     const d = JSON.parse(String(form.get("data"))) as Record<string, unknown>;
     const now = Date.now();
     const id = crypto.randomUUID();
-    const user = await sql(
+    let user = await sql(
       "SELECT handle FROM members WHERE uid=?",
       uid,
     ).first<string>("handle");
+    if (guest && !user) {
+      need(
+        ["reply", "mark", "publish", "profile"].includes(String(d.op)),
+        "Unknown operation.",
+      );
+      const recent = await sql(
+        "SELECT count(*) FROM members WHERE uid LIKE 'device:%' AND created>? ",
+        now - 60000,
+      ).first<number>("count(*)");
+      need(Number(recent) < 120, "Please try again in a minute.");
+      await sql(
+        "INSERT OR IGNORE INTO members(uid,handle,bio,created) VALUES (?,?,?,?)",
+        uid,
+        guest,
+        "",
+        now,
+      ).run();
+      user = await sql(
+        "SELECT handle FROM members WHERE uid=?",
+        uid,
+      ).first<string>("handle");
+      need(
+        user === guest,
+        "Couldn’t reserve this byline. Try another browser.",
+      );
+    }
     if (d.op === "profile") {
       const handle = clean(d.handle, 26, 3).toLowerCase();
       need(
@@ -131,6 +184,10 @@ export async function handle(
             "editorial",
           ].includes(handle),
         "Choose a different handle. Use letters, digits and underscores, starting with a letter.",
+      );
+      need(
+        !handle.startsWith("guest_") || user === handle,
+        "This byline is reserved.",
       );
       need(!user || user === handle, "Your handle is permanent.");
       const bio = clean(d.bio, 300);
@@ -237,6 +294,19 @@ export async function handle(
       return json({ ok: true });
     }
     need(d.op === "publish", "Unsupported action.");
+    if (guest) {
+      const lastHour = Number(
+        await sql(
+          "SELECT count(*) FROM works WHERE author=? AND created>?",
+          user,
+          now - 3600000,
+        ).first("count(*)"),
+      );
+      need(
+        old || lastHour < 8,
+        "You can publish eight new works per hour in this browser.",
+      );
+    }
     need(
       Number(
         await sql(

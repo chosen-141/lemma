@@ -73,7 +73,7 @@ with sync_playwright() as p:
  goto('project/sums');a('join:sums')
  t.reload();t.wait_for_function('!busy')
  assert 'Saved' in L('#membership').inner_text()
- goto('project/sums/discussion');a('fork:i2')
+ goto('project/sums/discussion');click('.legacy summary');a('fork:i2')
  L('dialog textarea').fill('New line of work');click('dialog form button')
  t.wait_for_function('page==="notebook"')
  assert 'New line' in L('main').inner_text()

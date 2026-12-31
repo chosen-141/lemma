@@ -286,14 +286,14 @@ function discussion(p) {
   );
   return (
     projectWorks(p, true) +
-    '<div class="thread">' +
-    action("write:" + p.id, "Write a note", "pill solid") +
+    '<details class="legacy"><summary>GitHub notes</summary><div class="thread">' +
+    action("write:" + p.id, "Draft a GitHub note", "pill") +
     community(
       "Public notes",
       notes,
       "No public notes to display. A small example or a result you couldn’t reproduce can help the next person.",
     ) +
-    "</div>"
+    "</div></details>"
   );
 }
 function projectPage(p, part = "overview") {
@@ -310,9 +310,9 @@ function projectPage(p, part = "overview") {
   const lab = labs[p.id];
   const tabs = [
     ["overview", "Overview"],
-    ["lab", lab ? "Interactive lab" : "Notes"],
-    ["publications", "Publications"],
+    ["lab", lab ? "Lab" : "Notes"],
     ["tasks", "Tasks"],
+    ["publications", "Publications"],
     ["discussion", "Discussion"],
     ["team", "Team"],
     ["agents", "AI tools"],
@@ -341,9 +341,7 @@ function projectPage(p, part = "overview") {
     action("join:" + p.id, joined ? "Saved" : "Save project", "pill") +
     '<button class="circleLink" data-act="copy" title="Copy project link" aria-label="Copy project link"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m10 13 4-4m-5 6 6-6m-3-3 2-2a4.25 4.25 0 0 1 6 6l-3.5 3.5a4.25 4.25 0 0 1-6 0m1.5 4.5-2 2a4.25 4.25 0 0 1-6-6l3.5-3.5a4.25 4.25 0 0 1 6 0"/></svg></button>' +
     '</div><small id="membership">' +
-    (joined
-      ? "Saved on this device. Find it in Notebook."
-      : "Save privately to your notebook. Anyone can read and explore.") +
+    (joined ? "Saved on this device. Find it in Notebook." : "") +
     "</small></div>" +
     cover(p) +
     "</div>" +
@@ -426,7 +424,7 @@ function about() {
     intro(
       "How Lemma works",
       "Start with one question.",
-      "Lemma is a shared research space. You can try a tool, report a small result or ask others to test your idea.",
+      "Lemma is a place to investigate open questions together. You can contribute a single observation, ask for help or publish a full paper.",
     ) +
     [
       [
@@ -436,7 +434,7 @@ function about() {
         "Browse projects",
       ],
       [
-        "Try the workspace",
+        "Run an experiment",
         "Change an input and compare the results. For example, make a simulated planet larger and watch how much more starlight it blocks.",
         "project/transit/lab",
         "Open the transit simulator",
@@ -449,13 +447,13 @@ function about() {
       ],
       [
         "Keep a research note",
-        "Select “Save as draft” to capture the inputs and results. Add what you observed and what someone else could try next. Drafts live in this browser. Share calculation creates a link anyone can use to rerun the experiment with the same inputs.",
+        "Select “Write up result” to open your inputs and results in the editor. Add what you observed and what someone else could try next. Drafts live in this browser. Share calculation creates a link anyone can use to rerun the experiment with the same inputs.",
         "notebook",
         "My notebook",
       ],
       [
         "Share or build on a result",
-        "Choose Write, sign in with ChatGPT and pick a public handle. Select a project and publish an update, article, paper or code sample. Credit earlier work and disclose any AI help. GitHub is optional for these posts.",
+        "Choose Write. No account is needed. Your browser holds the key for future edits. Select a project and publish an update, article, paper or code sample. Credit earlier work and disclose any AI help. GitHub is optional for these posts.",
         "library",
         "Open the library",
       ],
@@ -475,6 +473,6 @@ function about() {
       .join("") +
     section("Frequently asked questions") +
     faq() +
-    '<p class="muted">The project covers and landscapes are AI-generated illustrations. The workspace examples use illustrative inputs. Cite your data sources when sharing results.</p></div>'
+    '<p class="muted">Project photos illustrate the topics. See <a class="blue" href="#credits">image credits</a> for the sources. The workspace examples use illustrative inputs. Cite your data sources when sharing results.</p></div>'
   );
 }

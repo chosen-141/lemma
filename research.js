@@ -26,7 +26,7 @@ const routes = {
   projects: "Projects",
   library: "Library",
   write: "Write",
-  account: "Account",
+  account: "My byline",
   competitions: "Competitions",
   discuss: "Discuss",
   people: "People",
@@ -47,7 +47,7 @@ function shell() {
   const dark = state.theme === "dark";
   document.body.classList.toggle("night", dark);
   $('meta[name="theme-color"]').content = dark ? "#151515" : "#ffffff";
-  identity();
+
   const selectedProject = ["project", "problem"].includes(page)
     ? find(location.hash.split("/")[1])
     : null;
@@ -80,7 +80,7 @@ function shell() {
       "people",
       "results",
       "watch",
-      "account",
+      "notebook",
     ]
       .map(
         (id) =>
@@ -97,43 +97,21 @@ function shell() {
   });
 }
 function landing() {
-  return `<section class="planet"><div><h1>Research starts<br>with a question.</h1>
- <p>Explore open questions in math, computer science, AI and astronomy. Run experiments and publish what you discover.</p>
- <div class="actions">${jump("projects", "Browse projects", "pill sun")}${action("match", "Help me choose", "matchLink")}</div></div></section>${resumeBar()}<section class="shelf selection"><div class="split"><h2>Interactive labs</h2><div class="railControls"><button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button>${featuredRail()}${guidedShelf()}
- <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
- <section class="shelf takePart">${section("Get involved", go("about", "How it works"))}
- <div class="pathList">${[
-   ["library", "Read the library", "Explore articles, code and papers."],
-   ["write", "Publish your work", "Share a first result or a full manuscript."],
-   ["competitions", "Competitions", "Enter a challenge and compare scores."],
-   [
-     "agents",
-     "Bring your own AI",
-     "Prepare a task for ChatGPT or connect a local agent.",
-   ],
-   ["discuss", "Discussion", "Ask a question or build on someone’s work."],
-   [
-     "watch",
-     "Watch Collatz",
-     "Follow a number through the conjecture, step by step.",
-   ],
- ]
-   .map(
-     ([id, h, t]) =>
-       `<a href="${id === "write" ? localHref(id) : "#" + id}"><h3>${h}</h3><p>${t}</p>${forward}</a>`,
-   )
-   .join("")}</div></section>
- <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${writeLink("", "Start a project", "Project")}</section>`;
+  return `<section class="planet"><div><h1>Open research<br>for everyone.</h1>
+ <p>Pick a question in math, computer science, AI or astronomy. Try an experiment and share what you find. No account needed.</p>
+ <div class="actions">${jump("projects", "Browse projects", "pill sun")}${action("match", "Help me choose", "matchLink")}</div></div></section>${resumeBar()}<section class="shelf selection"><div class="split"><h2>Try an experiment</h2><div class="railControls"><button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button>${featuredRail()}${guidedShelf()}
+ <section class="shelf subjects"><h2>Browse by field</h2>${fieldsView()}</section>
+ <section class="invitation"><div><h2>Have a question of your own?</h2><p>Publish a project so others can help investigate it.</p></div>${writeLink("", "Start a project", "Project")}</section>`;
 }
 function faq() {
   return [
     [
       "Where do I begin?",
-      "Choose an interactive lab to change inputs in the browser. Guided projects start with a short question and a research plan. Open Tasks to track your progress.",
+      "Try the exoplanet transit lab. Double the planet’s radius and watch how the dip in starlight changes. Choose Write up result to turn your calculation into a draft. You decide whether to publish it.",
     ],
     [
       "How do I join a team?",
-      "Ask a question in Discussion. Publishing a contribution puts your profile on the project’s Team page. You can also introduce yourself through GitHub.",
+      "Ask a question in Discussion. Publish a contribution to appear on the project’s Team page. You can also introduce yourself through GitHub.",
     ],
     [
       "Can I use my own ChatGPT?",
@@ -145,7 +123,7 @@ function faq() {
     ],
     [
       "What becomes public?",
-      "Saved projects, progress and notes stay in this browser. Publications, earlier versions and replies show your public Lemma handle. GitHub contributions use your GitHub username.",
+      "Saved projects, progress and notes stay in this browser. Published work and replies show a public byline. Keep this browser’s site data to edit guest posts. GitHub contributions use your GitHub username.",
     ],
   ]
     .map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)

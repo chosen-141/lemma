@@ -19,9 +19,7 @@ header .bar {
 #topSearch:hover {
   background: var(--wash);
 }
-#identity {
-  margin: 0;
-}
+
 #headerWrite {
   padding: 11px 19px;
   font-size: 14px;
@@ -169,30 +167,6 @@ header .book {
 }
 .gallery .openIcon {
   display: none;
-}
-.plate-0 {
-  --sheet: url(images/field-0.webp);
-}
-.plate-1 {
-  --sheet: url(images/field-1.webp);
-}
-.plate-2 {
-  --sheet: url(images/field-2.webp);
-}
-.plate-3 {
-  --sheet: url(images/field-3.webp);
-}
-.cover.plate::before {
-  background-image: var(--sheet);
-  background-size: 440% auto;
-  background-position: calc(5% + var(--cell-x) * 30%)
-    calc(10% + var(--cell-y) * 40%);
-  background-repeat: no-repeat;
-}
-.cover.plate-2::before {
-  background-size: 436% auto;
-  background-position: calc(4.5% + var(--cell-x) * 30.33%)
-    calc(4.6% + var(--cell-y) * 45.4%);
 }
 .frame > .cover {
   width: 100%;
@@ -612,5 +586,154 @@ main .shelf.guided .split {
 @media (max-width: 420px) {
   .guidePic {
     display: none;
+  }
+}
+/* A short introduction, two ways to get started, and a field index. */
+:root {
+  --radius: 9px;
+}
+.planet {
+  border-radius: 12px;
+  background: #010309;
+}
+.planet::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(1, 6, 12, 0.76),
+      rgba(1, 7, 14, 0.62) 39%,
+      transparent 75%
+    ),
+    url(images/horizon.webp?v=10) center 48% / cover;
+}
+.planet:after {
+  display: none;
+}
+.planet p {
+  max-width: 25.5em;
+  line-height: 1.46;
+}
+.planet .sun {
+  padding: 14px 20px;
+}
+main[data-page="home"] .cardMeta,
+main[data-page="home"] .worldFields :is(.landscape, p) {
+  display: none;
+}
+.shelf.subjects h2 {
+  margin-bottom: 18px;
+}
+.subjects .worldFields a {
+  border-top: 1px solid var(--line);
+  padding: 5px 0 17px;
+}
+.subjects .worldFields h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(18px, 1.48vw, 24px);
+  gap: 8px;
+}
+.subjects .worldFields a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+#membership:empty {
+  display: none;
+}
+.legacy {
+  margin-block: 40px;
+}
+.legacy summary {
+  font-size: 18px;
+}
+.legacy[open] summary {
+  margin-bottom: 20px;
+}
+.photoList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 22px;
+  margin: 35px 0;
+}
+.photoList a {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  line-height: 1.25;
+}
+.photoList a :is(.cover, .landscape) {
+  flex-shrink: 0;
+  width: 95px;
+  border-radius: 4px;
+}
+.photoList a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .planet::before {
+    background:
+      linear-gradient(
+        180deg,
+        #000 8%,
+        rgba(0, 0, 0, 0.78) 42%,
+        transparent 90%
+      ),
+      url(images/horizon.webp?v=10) 60% bottom / auto 84% no-repeat,
+      #000;
+  }
+  .planet {
+    align-items: flex-start;
+    padding: 36px 6% 110px;
+    min-height: 422px;
+  }
+  .planet p {
+    max-width: 24em;
+  }
+  .planet .actions {
+    gap: 16px;
+  }
+  .planet .sun {
+    padding: 12px 15px;
+  }
+}
+@media (max-width: 610px) {
+  main .shelf .split h2 {
+    font-size: clamp(21px, 5.6vw, 26px);
+  }
+  main .railControls a {
+    display: none;
+  }
+  .subjects .worldFields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .subjects .worldFields h3 {
+    margin: 10px 0 0;
+  }
+  .planet .actions {
+    gap: 13px;
+  }
+  .planet .sun {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .planet .sun .forward {
+    display: none;
+  }
+  .planet h1 {
+    font-size: 36px;
+  }
+  .planet .actions {
+    gap: 10px;
+  }
+  .planet .sun {
+    padding: 11px;
+  }
+  .railControls button {
+    width: 32px;
+    height: 32px;
   }
 }
