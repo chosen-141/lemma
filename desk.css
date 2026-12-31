@@ -1,38 +1,3 @@
-/* A quiet second line of controls, with photographs kept unobstructed. */
-.front .feature {
-  position: relative;
-  min-width: 0;
-}
-.front .feature figure {
-  aspect-ratio: auto;
-  border-radius: 0;
-  background: none;
-}
-.front .featureImage {
-  display: grid;
-  align-items: center;
-  overflow: hidden;
-  aspect-ratio: 1.85;
-  border-radius: var(--radius);
-  background: #0b1220;
-}
-.front .featureImage > * {
-  grid-area: 1/1;
-  min-height: 0;
-  min-width: 0;
-}
-.front .feature .landscape {
-  width: 100%;
-  align-self: center;
-  border-radius: 0;
-}
-.front .feature img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
-.front figcaption,
-.cycles,
 .pickers,
 .returnLine,
 .fieldStrip,
@@ -42,8 +7,6 @@
   display: flex;
   align-items: center;
 }
-.front figcaption,
-.cycles,
 .pickers,
 .shelfTools,
 .saveMini,
@@ -58,35 +21,6 @@
   letter-spacing: 0;
   color: var(--hint);
 }
-.front figcaption {
-  margin-top: 6px;
-  min-height: 36px;
-  padding-right: 88px;
-  font-size: 13px;
-}
-.feature .out {
-  display: inline;
-  width: 10px;
-  height: 10px;
-}
-.cycles {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  gap: 4px;
-}
-.cycles button {
-  width: 36px;
-  height: 36px;
-  font: 20px/1 var(--sans);
-  border-radius: 50%;
-  color: var(--ink);
-}
-.cycles button:hover,
-.cycles button:focus-visible {
-  background: var(--wash);
-}
-.front figcaption a:hover,
 .essays a:hover h3,
 .bookRow a:hover,
 .starter:hover span,
@@ -95,12 +29,6 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.front .welcome {
-  padding-bottom: 32px;
-}
-main .front {
-  margin-bottom: clamp(50px, 5.2vw, 76px);
 }
 .returnLine {
   gap: 22px;
@@ -283,10 +211,6 @@ main .stepEntry textarea {
 main .workItem:has(.stepEntry[open]) .actions {
   align-self: flex-start;
 }
-main .workItem:has(option:nth-child(3):checked) .taskText > small:before {
-  content: "✓ ";
-  color: var(--ink);
-}
 main .planCheck {
   margin: 35px 0 22px;
   max-width: 68ch;
@@ -412,28 +336,12 @@ main .planCheck p {
   color: var(--blue);
 }
 @media (min-width: 761px) and (max-width: 960px) {
-  .front .featureImage {
-    aspect-ratio: 1.32;
-  }
-  .front .feature .landscape {
-    width: 115%;
-    justify-self: center;
-  }
   .listView .shelfTools {
     flex-direction: column;
     gap: 0;
   }
 }
 @media (max-width: 760px) {
-  .front .welcome {
-    padding-bottom: 0;
-  }
-  .front .featureImage {
-    aspect-ratio: 2.04;
-  }
-  main .front {
-    margin-bottom: 34px;
-  }
   .essays > div + div {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -503,9 +411,6 @@ main .planCheck p {
   .myResearch .fieldStrip {
     gap: 0 16px;
   }
-  .feature figcaption {
-    font-size: 12px;
-  }
   .bookRow .nextStep {
     gap: 8px;
   }
@@ -519,7 +424,6 @@ main .planCheck p {
 }
 @media (prefers-reduced-motion: no-preference) {
   .fieldStrip button:after,
-  .cycles button,
   .morePicks span {
     transition:
       transform 0.28s ease,
@@ -540,7 +444,6 @@ main .planCheck p {
     }
   }
 }
-.cycles button,
 .morePicks {
   display: inline-flex;
   align-items: center;

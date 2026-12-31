@@ -51,7 +51,15 @@ function results() {
   renderResultBar(list);
   $("#results").innerHTML = list.length
     ? gallery(list, state.layout === "cards" ? "" : "listView")
-    : empty("No matching projects. Try another search or clear the filters.");
+    : empty(
+        scope === "saved" && !state.saved.length
+          ? "Select Save on a project to find it here and in your notebook."
+          : "No matching projects. Try a shorter search or clear the filters.",
+      ) +
+      '<div class="noResults">' +
+      action("reset", "Show all projects") +
+      action("match", "Help me choose", "textlink") +
+      "</div>";
 }
 function note(d) {
   const parent = posts.find((p) => p.id === d.parent);

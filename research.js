@@ -30,11 +30,11 @@ const routes = {
   competitions: "Competitions",
   discuss: "Discuss",
   people: "People",
-  agents: "Agents",
+  agents: "AI tools",
   results: "Results",
   fields: "Fields",
   collective: "Monthly focus",
-  watch: "Watch Collatz",
+  watch: "Collatz walkthrough",
   notebook: "Notebook",
   about: "How it works",
 };
@@ -45,6 +45,7 @@ function closeTools() {
 }
 function shell() {
   const dark = state.theme === "dark";
+  document.documentElement.classList.toggle("still", reduceMotion.matches);
   document.body.classList.toggle("night", dark);
   $('meta[name="theme-color"]').content = dark ? "#151515" : "#ffffff";
 
@@ -73,20 +74,23 @@ function shell() {
     (navigator.platform.includes("Mac") ? "⌘" : "Ctrl") +
     " K</kbd></button>" +
     [
-      "competitions",
-      "agents",
       "fields",
       "collective",
-      "people",
+      "competitions",
       "results",
+      "people",
+      "agents",
       "watch",
       "notebook",
     ]
-      .map(
-        (id) =>
-          `<a href="${["account", "write"].includes(id) ? localHref(id) : "#" + id}">${icon(id)}${routes[id]}</a>`,
-      )
+      .map((id) => `<a href="#${id}">${icon(id)}${routes[id]}</a>`)
       .join("") +
+    (systemMotion.matches
+      ? ""
+      : '<button id="motionToggle" data-act="motion">' +
+        icon("watch") +
+        (state.still ? "Enable animations" : "Reduce motion") +
+        "</button>") +
     '<button id="mode" data-act="mode">' +
     icon("theme") +
     (dark ? "Light mode" : "Dark mode") +
@@ -269,16 +273,16 @@ function taskBoard(p) {
   return `<section class="taskBoard">
  <div class="split"><h2>Research plan</h2>${action("brief:" + p.id, "Download brief", "textlink")}</div>
  ${p.url ? `<p class="planSource">Source · ${link(p.url, sourceName(p))}</p>` : ""}
- <div id="taskProgress"></div>
- <p class="muted">Your notes and progress stay in this browser. <button class="textlink" data-desk="download" data-value="${p.id}">Download plan and notes ↓</button></p>
+ <div id="taskProgress"><progress value="0" max="${tasks.length}" aria-label="Completed steps"></progress><span aria-live="polite"></span><button data-desk="nextStep" class="textlink"></button></div>
+ <p class="muted">This browser saves your work as you go. <button class="textlink" data-desk="download" data-value="${p.id}">Download plan and notes ↓</button></p>
  ${tasks
    .map(
      (
        task,
        k,
-     ) => `<article class="workItem"><div class="taskText"><small>Step ${k + 1}</small><p>${esc(task)}</p>${stepEntry(p, k)}</div>
+     ) => `<article class="workItem"><div class="taskText"><small class="taskNumber"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M6 10l3 3 5-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" pathLength="1"/></svg>Step ${k + 1}</small><p>${esc(task)}</p>${stepEntry(p, k)}</div>
  <select data-task="${taskKey(p, k)}" aria-label="Step ${k + 1} status">${["To do", "In progress", "Done"].map((v) => `<option ${state.progress[taskKey(p, k)] === v ? "selected" : ""}>${v}</option>`).join("")}</select>
- <div class="actions">${jump("project/" + p.id + "/agents/" + taskKey(p, k), "AI brief", "textlink")}</div></article>`,
+ <div class="actions">${jump("project/" + p.id + "/agents/" + taskKey(p, k), "Get AI prompt", "textlink")}</div></article>`,
    )
    .join("")}
  <div class="planCheck"><h3>Before you share</h3><p>${esc(qualityCheck(p))}</p>${writeLink(p.id, "Write a progress update", "Update", "textlink")}</div><div class="actions">${action("addTask:" + p.id, "Add a step", "textlink")}${action("plan:" + p.id, "Propose a task on GitHub", "textlink")}</div></section>`;
