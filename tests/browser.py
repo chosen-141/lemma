@@ -85,7 +85,7 @@ with sync_playwright() as p:
  body=share()
  assert '"parent":"i2"' in body and 'Based on #2' in body
  goto('field/astronomy');click('a[href="#create/3"]')
- assert L('select').input_value()=='3'
+ assert L('dialog select[name=field]').input_value()=='3'
  L('[name="title"]').fill('Transit observation');L('textarea').fill('An example project');click('dialog form button')
  t.wait_for_function('page==="notebook"')
  body=share()

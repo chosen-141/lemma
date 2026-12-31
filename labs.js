@@ -1,3 +1,31 @@
+function comparisonCounts(a) {
+  const b = a.slice();
+  let ins = 0,
+    mer = 0;
+  for (let i = 1; i < b.length; i++) {
+    let j = i;
+    while (j > 0) {
+      ins++;
+      if (b[j - 1] <= b[j]) break;
+      [b[j - 1], b[j]] = [b[j], b[j - 1]];
+      j--;
+    }
+  }
+  function sort(v) {
+    if (v.length < 2) return v;
+    let k = v.length >> 1,
+      l = sort(v.slice(0, k)),
+      r = sort(v.slice(k)),
+      o = [];
+    while (l.length && r.length) {
+      mer++;
+      o.push(l[0] <= r[0] ? l.shift() : r.shift());
+    }
+    return o.concat(l, r);
+  }
+  sort(a);
+  return [ins, mer, b];
+}
 // Small, local computations. Input bounds keep interactive work reproducible.
 const count = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 5 });
 const pct = (x) => count(x * 100) + "%";
@@ -175,32 +203,7 @@ const labs = {
       "Reverse your list and explain how the comparison counts change.",
     ],
     (s) => {
-      const a = numbers(s),
-        b = a.slice();
-      let ins = 0,
-        mer = 0;
-      for (let i = 1; i < b.length; i++) {
-        let j = i;
-        while (j > 0) {
-          ins++;
-          if (b[j - 1] <= b[j]) break;
-          [b[j - 1], b[j]] = [b[j], b[j - 1]];
-          j--;
-        }
-      }
-      function sort(v) {
-        if (v.length < 2) return v;
-        let k = v.length >> 1,
-          l = sort(v.slice(0, k)),
-          r = sort(v.slice(k)),
-          o = [];
-        while (l.length && r.length) {
-          mer++;
-          o.push(l[0] <= r[0] ? l.shift() : r.shift());
-        }
-        return o.concat(l, r);
-      }
-      sort(a);
+      const [ins, mer, b] = comparisonCounts(numbers(s));
       return [
         ins + " vs. " + mer + " comparisons",
         "Insertion sort used " +
@@ -448,6 +451,32 @@ const labs = {
     ],
   ),
 };
+function experimentLink(id, values) {
+  return (
+    "https://chosen-141.github.io/lemma/#project/" +
+    id +
+    "/lab/run=" +
+    encodeURIComponent(JSON.stringify(values))
+  );
+}
+function decodeRun(spec, preset) {
+  if (!preset?.startsWith("run=")) return;
+  try {
+    const a = JSON.parse(decodeURIComponent(preset.slice(4)));
+    if (
+      Array.isArray(a) &&
+      a.length === spec.inputs.length &&
+      a.every((v, i) =>
+        typeof spec.inputs[i].value === "string"
+          ? typeof v === "string" && v.length <= 450 && !/[\r\n]/.test(v)
+          : Number.isFinite(v),
+      )
+    )
+      return a;
+  } catch {}
+  toast("Invalid experiment link. Showing the default inputs.");
+  return spec.inputs.map((i) => i.value);
+}
 const workingInputs = new Map();
 let labReport;
 function workspace(p) {
@@ -499,7 +528,9 @@ function bindLab(p, preset) {
     form = $("#lab");
   const boxes = Array.from(form.querySelectorAll("input"));
   const chosen = experiments[p.id].choices[preset];
-  const previous = Array.isArray(chosen) ? chosen[1] : workingInputs.get(p.id);
+  const previous =
+    decodeRun(spec, preset) ??
+    (Array.isArray(chosen) ? chosen[1] : workingInputs.get(p.id));
   if (preset !== undefined)
     history.replaceState(null, "", "#" + projectRoute(p.id) + "/lab");
   if (previous) boxes.forEach((box, i) => (box.value = previous[i]));
@@ -564,7 +595,18 @@ function bindLab(p, preset) {
         "<p>" +
         esc(detail) +
         "</p>" +
-        action("capture", "Save as draft");
+        '<div class="actions">' +
+        action("capture", "Save as draft") +
+        action("permalink", "Share calculation") +
+        "</div>";
+      $('[data-act="permalink"]').onclick = () =>
+        modal(
+          "Share calculation",
+          '<p>Anyone with this link can rerun the experiment with these inputs. It excludes your private notes.</p><pre id="runLink">' +
+            esc(experimentLink(p.id, values)) +
+            "</pre>" +
+            action("clip:runLink", "Copy link", "pill solid"),
+        );
     } catch (e) {
       $(".output").innerHTML = "<p>" + esc(e.message) + "</p>";
     }

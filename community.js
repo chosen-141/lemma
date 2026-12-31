@@ -1,8 +1,8 @@
 function publish(d) {
-  const { kind, f, root, parent, n, points } = d;
+  const { kind, f, root, parent, n, points, answer } = d;
   const body =
     "<!-- lemma-v1 " +
-    JSON.stringify({ kind, f, root, parent, n, points }) +
+    JSON.stringify({ kind, f, root, parent, n, points, answer }) +
     " -->\n" +
     d.body +
     "\n\n---\n" +
@@ -36,15 +36,25 @@ function parsePost(issue) {
   const match = (issue.body || "").match(/^<!-- lemma-v1 (.+?) -->\r?\n/);
   if (!match) return;
   try {
-    const { kind, f, root, parent, n, points } = JSON.parse(match[1]);
+    const { kind, f, root, parent, n, points, answer } = JSON.parse(match[1]);
     if (
       !Number.isInteger(f) ||
       !fields[f] ||
-      !["Approach", "Project", "Conjecture", "Grid"].includes(kind)
+      ![
+        "Approach",
+        "Project",
+        "Conjecture",
+        "Grid",
+        "Thread",
+        "Entry",
+        "Task",
+        "Member",
+        "Result",
+      ].includes(kind)
     )
       return;
     if (
-      !["Project", "Conjecture"].includes(kind) &&
+      !["Project", "Conjecture", "Thread"].includes(kind) &&
       !(
         typeof root === "string" &&
         (/^i\d+$/.test(root) || problems.some((p) => p.id === root))
@@ -57,6 +67,7 @@ function parsePost(issue) {
     )
       return;
     if (kind === "Grid" && (!valid(n, points) || root !== "grid")) return;
+    if (kind === "Entry") score(root, answer);
     const body = issue.body
       .slice(match[0].length)
       .split(/\r?\n\r?\n---\r?\n/)[0]
@@ -67,10 +78,16 @@ function parsePost(issue) {
       kind,
       id,
       f,
-      root: ["Project", "Conjecture"].includes(kind) ? undefined : root,
+      root: ["Project", "Conjecture", "Thread"].includes(kind)
+        ? undefined
+        : root,
       parent,
       n,
       points,
+      answer,
+      comments: issue.comments || 0,
+      closed: issue.state === "closed",
+      updated: issue.updated_at || issue.created_at,
       title: issue.title.slice(8),
       user: issue.user.login,
       date: issue.created_at.slice(0, 10),
@@ -120,10 +137,38 @@ async function sync() {
   }
   busy = false;
   $("#sync").textContent = "Refresh community";
+  if ($("#briefproject")) {
+    const picker = $("#briefproject"),
+      project = picker.value,
+      key = $("#briefTask").value;
+    if (!picker.disabled)
+      picker.innerHTML = projectList()
+        .map(
+          (q) =>
+            '<option value="' +
+            q.id +
+            '" ' +
+            (q.id === project ? "selected" : "") +
+            ">" +
+            esc(projectName(q)) +
+            "</option>",
+        )
+        .join("");
+    if (find(picker.value)) bindBrief(key);
+    else render(false);
+  }
+  if ($("#recent")) $("#recent").innerHTML = postList(writing().slice(0, 3));
+  if ($("#ranking"))
+    $("#ranking").innerHTML = ranks(location.hash.split("/")[1]);
   if ($("#results")) results();
   else if (
     !$("#lab") &&
+    !$("#briefproject") &&
     [
+      "discuss",
+      "people",
+      "results",
+      "thread",
       "problem",
       "project",
       "field",

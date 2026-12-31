@@ -180,6 +180,12 @@ function gallery(items, extra = "") {
           esc(projectName(p)) +
           '</span><span class="summary">' +
           esc(text.length > 150 ? text.slice(0, 147) + "…" : text) +
+          '</span><span class="cardMeta">' +
+          esc(typeOf(p)) +
+          " · " +
+          tasksFor(p, false).length +
+          " tasks" +
+          (team(p).length ? " · " + team(p).length + " contributors" : "") +
           "</span></span></a>"
         );
       })
@@ -304,6 +310,7 @@ function featuredRail() {
     forward +
     "</button></div></div>" +
     gallery(collectionOrder.map(find), "rail") +
+    action("surprise", "Surprise me ↗", "textlink shuffle") +
     "</section>"
   );
 }

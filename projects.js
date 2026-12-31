@@ -78,7 +78,9 @@ for (const [id, f, title, topic, question, context, start, url] of additions) {
 const featured = ["sums", "sorting", "revision", "transit"];
 const projectList = () => [
   ...collectionOrder.map(find),
-  ...posts.filter((d) => d.kind === "Project" || d.kind === "Conjecture"),
+  ...posts.filter(
+    (d) => !d.closed && (d.kind === "Project" || d.kind === "Conjecture"),
+  ),
 ];
 const info = (p) => examples[p.id]?.plain || p.question;
 const projectName = (p) => experiments[p.id]?.title || p.title;
@@ -114,14 +116,6 @@ function fieldsView() {
       .join("") +
     "</div>"
   );
-}
-function home() {
-  return `<section class="planet"><div><h1>Solve open problems<br>together.</h1>
- <p>Pick a question in mathematics, computer science, AI or astronomy. Try an experiment and share what you find.</p>
- <div class="actions">${go("projects", "Explore projects", "pill sun")}<button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button></div></div></section>
- ${featuredRail()}
- <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
- <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
 }
 function directory() {
   return (
@@ -187,6 +181,7 @@ function explore() {
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
     jump("create", "＋ Start a project", "pill solid") +
     '</div><p class="lead">Pick a question and try an experiment. No account needed.</p></div>' +
+    filters() +
     catalog()
   );
 }
@@ -232,7 +227,19 @@ function collective() {
     discussion(p)
   );
 }
-function tasksFor(p) {
+const sharedTasks = (p) =>
+  publicPosts()
+    .filter((d) => d.kind === "Task" && d.root === p.id)
+    .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+function taskKey(p, i) {
+  const offset = i - ((labs[p.id]?.tasks.length ?? 2) + 1);
+  if (offset < 0) return p.id + "-" + i;
+  const shared = sharedTasks(p);
+  return (
+    p.id + "-" + (shared[offset]?.id ?? "personal" + (offset - shared.length))
+  );
+}
+function tasksFor(p, personal = true) {
   const tasks = labs[p.id]?.tasks || [
     "Try a small case and explain what you learned.",
     "Find a related study and describe how it changes the question.",
@@ -240,6 +247,8 @@ function tasksFor(p) {
   return [
     ...tasks,
     "Check a result independently. Explain what you reproduced or where your answer differs.",
+    ...sharedTasks(p).map((d) => d.title),
+    ...(personal ? state.personal[p.id] || [] : []),
   ];
 }
 function steps(p) {
@@ -261,7 +270,9 @@ function steps(p) {
   );
 }
 function discussion(p) {
-  const notes = posts.filter((d) => d.root === p.id);
+  const notes = publicPosts().filter(
+    (d) => d.root === p.id && !["Entry", "Member"].includes(d.kind),
+  );
   return (
     '<div class="thread">' +
     action("write:" + p.id, "Write a note", "pill solid") +
@@ -287,12 +298,17 @@ function projectPage(p, part = "overview") {
   const tabs = [
     ["overview", "Overview"],
     ["lab", lab ? "Workspace" : "Research notes"],
+    ["tasks", "Tasks"],
     ["discussion", "Discussion"],
+    ["team", "Team"],
+    ["agents", "Agents"],
+    ["results", "Results"],
   ];
   if (!tabs.some(([id]) => id === part)) part = "overview";
   const mine = state.drafts.filter((d) => d.root === p.id);
   return (
     back("projects", "Projects") +
+    star(p) +
     '<div class="projectHead ' +
     (part === "overview" ? "" : "compact") +
     '"><div><div class="tag">' +
@@ -350,21 +366,37 @@ function projectPage(p, part = "overview") {
             go(root + "/lab", "Open research notes") +
             "</aside>") +
         "</div>" +
+        go(root + "/tasks", "Track tasks", "pill") +
         steps(p) +
         related(p)
-      : part === "discussion"
-        ? discussion(p)
-        : (lab ? workspace(p) : '<p class="lead">' + esc(info(p)) + "</p>") +
-          (examples[p.id]?.choices
-            ? "<details><summary>Try a short example</summary>" +
-              example(p.id) +
-              "</details>"
-            : "") +
-          '<section class="panel">' +
-          section("My drafts", action("write:" + p.id, "Write a note")) +
-          (mine.map(note).join("") ||
-            empty("Your saved work for this project will appear here.")) +
-          "</section>")
+      : part === "tasks"
+        ? taskBoard(p)
+        : part === "team"
+          ? teamPage(p)
+          : part === "agents"
+            ? agents(p)
+            : part === "results"
+              ? resultsPage(p)
+              : part === "discussion"
+                ? discussion(p)
+                : (lab
+                    ? workspace(p)
+                    : '<p class="lead">' + esc(info(p)) + "</p>") +
+                  (examples[p.id]?.choices
+                    ? "<details><summary>Try a short example</summary>" +
+                      example(p.id) +
+                      "</details>"
+                    : "") +
+                  '<section class="panel">' +
+                  section(
+                    "My drafts",
+                    action("write:" + p.id, "Write a note"),
+                  ) +
+                  (mine.map(note).join("") ||
+                    empty(
+                      "Your saved work for this project will appear here.",
+                    )) +
+                  "</section>")
   );
 }
 function about() {
@@ -389,8 +421,14 @@ function about() {
         "Open the transit simulator",
       ],
       [
+        "Work through a task",
+        "Open Tasks and choose a question. Mark your progress privately or use the AI button to prepare a brief. You can paste it into ChatGPT or connect a local client.",
+        "project/sums/tasks",
+        "Find a task",
+      ],
+      [
         "Keep a research note",
-        "Select “Save as draft” to capture the inputs and results. Add what you observed and what someone else could try next. Drafts live in this browser.",
+        "Select “Save as draft” to capture the inputs and results. Add what you observed and what someone else could try next. Drafts live in this browser. Share calculation creates a link anyone can use to rerun the experiment with the same inputs.",
         "notebook",
         "My notebook",
       ],
@@ -414,6 +452,8 @@ function about() {
           "</div></div>",
       )
       .join("") +
+    section("Frequently asked questions") +
+    faq() +
     '<p class="muted">The project covers and landscapes are AI-generated illustrations. The workspace examples use illustrative inputs. Cite your data sources when sharing results.</p></div>'
   );
 }

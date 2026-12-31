@@ -34,3 +34,15 @@ experiments.js defines the gallery, teaser questions, cover positions and paired
 ## Tests
 
 Install Python Playwright and Chromium, then run `python3 tests/browser.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve previews and workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.
+
+## Collaboration and competitions
+
+Use Tasks to track work on one device. Each task opens a tailored brief through **Use AI**. A team suggestion, introduction, discussion thread or result becomes public after you submit the corresponding GitHub issue. The People and Team directories reflect contributors with open Lemma issues. Closing all your entries removes you from those directories after a refresh. Existing GitHub history remains public. Use **Share calculation** in any starter workspace to copy a reproducible link. This exposes the inputs to anyone with the link.
+
+[Competitions](https://chosen-141.github.io/lemma/#competitions) are ongoing and free. There are no cash awards. The browser scores each submission again, excludes invalid entries and retains the best score per GitHub username. Ties share rank. Moderators can close an entry on GitHub or apply the reviewed label to record review of a research note. This is an honor system with no identity verification beyond GitHub. The research results page links to an external Lean editor for formal checks.
+
+## Local agent tools
+
+See [Agents](https://chosen-141.github.io/lemma/#agents) for setup instructions. Copy a brief into your own chat, or download lemma-mcp.cjs and run it with Node.js 20 or later as a local MCP server over stdio. No dependencies or credentials are needed. The connector provides list_projects, project_brief, run_experiment, score_entry and draft_note for the starter projects. It has no publishing, network or notebook access. Never include secrets in a brief. Inspect community content and agent output before acting on it.
+
+After editing calculators, projects or the connector source, rebuild the downloadable copy with `node build-connector.cjs`. Run `python3 tests/research.py` alongside the browser suite. It checks the MCP protocol, scoring, public reading and private drafts, direct experiment links and responsive navigation. The public data fixtures stay local.
