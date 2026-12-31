@@ -1,0 +1,667 @@
+/* A quiet second line of controls, with photographs kept unobstructed. */
+.front .feature {
+  position: relative;
+  min-width: 0;
+}
+.front .feature figure {
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+.front .featureImage {
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  aspect-ratio: 1.85;
+  border-radius: var(--radius);
+  background: #0b1220;
+}
+.front .featureImage > * {
+  grid-area: 1/1;
+  min-height: 0;
+  min-width: 0;
+}
+.front .feature .landscape {
+  width: 100%;
+  align-self: center;
+  border-radius: 0;
+}
+.front .feature img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.front figcaption,
+.cycles,
+.pickers,
+.returnLine,
+.fieldStrip,
+.shelfTools,
+.saveMini,
+.nextStep {
+  display: flex;
+  align-items: center;
+}
+.front figcaption,
+.cycles,
+.pickers,
+.shelfTools,
+.saveMini,
+.guideSave,
+.starter span,
+.nextStep,
+.essays small,
+.myResearch small,
+.starter small,
+.writerDrafts small {
+  font: 400 14px/1.45 var(--sans);
+  letter-spacing: 0;
+  color: var(--hint);
+}
+.front figcaption {
+  margin-top: 6px;
+  min-height: 36px;
+  padding-right: 88px;
+  font-size: 13px;
+}
+.feature .out {
+  display: inline;
+  width: 10px;
+  height: 10px;
+}
+.cycles {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  gap: 4px;
+}
+.cycles button {
+  width: 36px;
+  height: 36px;
+  font: 20px/1 var(--sans);
+  border-radius: 50%;
+  color: var(--ink);
+}
+.cycles button:hover,
+.cycles button:focus-visible {
+  background: var(--wash);
+}
+.front figcaption a:hover,
+.essays a:hover h3,
+.bookRow a:hover,
+.starter:hover span,
+.guideSave:hover,
+.shelfTools button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.front .welcome {
+  padding-bottom: 32px;
+}
+main .front {
+  margin-bottom: clamp(50px, 5.2vw, 76px);
+}
+.returnLine {
+  gap: 22px;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--rule);
+  padding: 16px 0;
+  margin: -12px 0 52px;
+  justify-content: space-between;
+}
+main .curated > .split {
+  margin-bottom: 12px;
+}
+.pickers,
+.fieldStrip {
+  gap: clamp(12px, 2.1vw, 34px);
+  flex-wrap: wrap;
+}
+.pickers {
+  justify-content: space-between;
+  margin-bottom: 23px;
+}
+.fieldStrip button,
+.morePicks {
+  font: 400 15px/1.4 var(--sans);
+  letter-spacing: 0;
+  color: var(--hint);
+  padding: 10px 0;
+  position: relative;
+}
+.fieldStrip button:after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 0;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: currentColor;
+}
+.fieldStrip button:is([aria-pressed="true"], :hover),
+.morePicks:hover,
+.saveMini[aria-pressed="true"],
+.guideSave[aria-pressed="true"] {
+  color: var(--ink);
+}
+.fieldStrip button[aria-pressed="true"]:after {
+  transform: scaleX(1);
+}
+.fieldStrip button span + span {
+  display: none;
+}
+.morePicks span {
+  display: inline-block;
+  padding-left: 4px;
+  font-size: 18px;
+}
+.shelved {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shelved .caption {
+  overflow-wrap: anywhere;
+}
+.shelfTools {
+  gap: 20px;
+  margin: 6px 0 0;
+}
+.shelfTools button,
+.saveMini,
+.guideSave {
+  min-height: 38px;
+}
+.saveMini {
+  gap: 5px;
+}
+.shelfTools .saveMini svg {
+  width: 14px;
+}
+.gallery.listView .shelved {
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+}
+main .gallery.listView .shelved .card {
+  border: 0;
+  min-width: 0;
+}
+.listView .shelfTools {
+  margin: 0;
+}
+.essays {
+  margin-top: clamp(52px, 6vw, 88px);
+}
+.essays h2 {
+  margin: 0;
+}
+.essays .split {
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.essays > div + div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  border-top: 1px solid var(--rule);
+  margin-top: 22px;
+  padding-top: 26px;
+}
+.essays h3 {
+  font-size: clamp(23px, 2.2vw, 30px);
+  margin: 12px 0;
+}
+.essays p,
+.bookRow p,
+.starters > p {
+  font: 18px/1.5 var(--reading);
+  margin: 0;
+  color: var(--hint);
+}
+.essays a,
+.starter {
+  display: block;
+}
+.peek {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.peek p,
+.planCheck p,
+#writingRef p {
+  font: 18px/1.5 var(--reading);
+  margin: 5px 0 20px;
+}
+.peek h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.peek .actions {
+  flex-wrap: wrap;
+}
+#dlgTitle {
+  overflow-wrap: anywhere;
+}
+main .stepEntry,
+main .bookRow details,
+main #writingRef {
+  border: 0;
+  margin: 8px 0 0;
+  padding: 0;
+}
+main .stepEntry summary,
+main .bookRow summary,
+main #writingRef summary {
+  font: 14px/1.4 var(--sans);
+  color: var(--hint);
+  padding: 5px 0;
+  cursor: pointer;
+}
+main .stepEntry textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  margin: 10px 0;
+  padding: 12px;
+  color: var(--ink);
+  font: 17px/1.5 var(--reading);
+}
+.workItem:has(.stepEntry[open]) {
+  align-items: flex-start;
+}
+main .workItem:has(.stepEntry[open]) .actions {
+  align-self: flex-start;
+}
+main .workItem:has(option:nth-child(3):checked) .taskText > small:before {
+  content: "✓ ";
+  color: var(--ink);
+}
+main .planCheck {
+  margin: 35px 0 22px;
+  max-width: 68ch;
+}
+.planCheck h3 {
+  margin: 0 0 10px;
+}
+main .planCheck p {
+  margin-bottom: 10px;
+}
+#taskProgress progress,
+.nextStep progress {
+  accent-color: var(--ink);
+}
+.myResearch {
+  margin: 48px auto 70px;
+}
+.myResearch > .split {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.myResearch h2 {
+  margin: 0;
+}
+#bookQuery {
+  font: 15px var(--sans);
+  width: min(100%, 280px);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  padding: 10px 0;
+  border-radius: 0;
+}
+.myResearch .fieldStrip {
+  margin: 14px 0;
+}
+.bookRow {
+  padding: 22px 0 28px;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.bookRow h3 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+.nextStep {
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 32px;
+  color: var(--ink);
+}
+.nextStep progress {
+  height: 6px;
+  width: 106px;
+}
+.bookRow p {
+  margin: 10px 0 0;
+  max-width: 74ch;
+}
+.bookRow .record,
+.bookRow details small,
+.writerDrafts small {
+  display: block;
+  margin: 8px 0 0;
+}
+.bookRow details p {
+  white-space: pre-wrap;
+  margin: 4px 0 15px;
+  color: var(--ink);
+}
+.writerDrafts .split > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.writerDrafts small {
+  margin-top: 2px;
+}
+.guideSave {
+  margin-left: 16px;
+  color: var(--blue);
+}
+#writingRef[open] {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+#writingRef button {
+  margin-left: 14px;
+}
+#writingRef div {
+  overflow-wrap: anywhere;
+}
+.writeTools {
+  flex-wrap: wrap;
+}
+#paperPreview li,
+.manuscript li {
+  font: 18px/1.6 var(--reading);
+}
+#forumFeed {
+  margin-top: 18px;
+}
+.starters {
+  margin: 46px auto;
+}
+.starters h2 {
+  margin: 0 0 12px;
+}
+.starters > p {
+  margin-bottom: 28px;
+  max-width: 58ch;
+}
+.starter {
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+.starter p {
+  font: clamp(21px, 2vw, 27px)/1.34 var(--reading);
+  max-width: 52ch;
+  margin: 10px 0 14px;
+}
+.starter:hover p {
+  color: var(--blue);
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .front .featureImage {
+    aspect-ratio: 1.32;
+  }
+  .front .feature .landscape {
+    width: 115%;
+    justify-self: center;
+  }
+  .listView .shelfTools {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  .front .welcome {
+    padding-bottom: 0;
+  }
+  .front .featureImage {
+    aspect-ratio: 2.04;
+  }
+  main .front {
+    margin-bottom: 34px;
+  }
+  .essays > div + div {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .essays h3 {
+    margin: 6px 0;
+  }
+  .fieldStrip button span:first-child {
+    display: none;
+  }
+  .fieldStrip button span + span {
+    display: inline;
+  }
+  main .gallery.listView .shelved {
+    display: block;
+  }
+  main .gallery.listView .shelved .card {
+    padding-bottom: 4px;
+  }
+  .listView .shelfTools {
+    margin: 0 0 12px 129px;
+  }
+  .fieldStrip {
+    gap: 7px 18px;
+  }
+  .pickers {
+    gap: 8px;
+  }
+  .pickers .morePicks {
+    font-size: 0;
+  }
+  .morePicks span {
+    font-size: 20px;
+    line-height: 1;
+    padding: 0;
+  }
+  .morePicks {
+    width: 32px;
+    min-height: 38px;
+  }
+  .fieldStrip button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 570px) {
+  main .gallery.picks .shelved .card {
+    border: 0;
+    padding-bottom: 4px;
+  }
+  main .gallery.picks .shelved {
+    border-bottom: 1px solid var(--rule);
+  }
+  .picks .shelfTools,
+  .listView .shelfTools {
+    margin: 0 0 10px calc(24% + 15px);
+  }
+  .shelfTools button,
+  .saveMini {
+    min-height: 40px;
+  }
+  .pickers {
+    margin: 6px 0 0;
+  }
+  .pickers .fieldStrip {
+    gap: clamp(10px, 3.4vw, 18px);
+  }
+  .myResearch .fieldStrip {
+    gap: 0 16px;
+  }
+  .feature figcaption {
+    font-size: 12px;
+  }
+  .bookRow .nextStep {
+    gap: 8px;
+  }
+  .bookRow progress {
+    width: 65px;
+  }
+  #writingRef button {
+    display: block;
+    margin: 12px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fieldStrip button:after,
+  .cycles button,
+  .morePicks span {
+    transition:
+      transform 0.28s ease,
+      background-color 0.2s ease;
+  }
+  .morePicks:hover span {
+    transform: rotate(40deg);
+  }
+  .stepEntry[open] textarea,
+  .bookRow details[open] p,
+  #writingRef[open] div {
+    animation: paperOpen 0.22s ease-out;
+  }
+  @keyframes paperOpen {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+}
+.cycles button,
+.morePicks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.morePicks {
+  gap: 3px;
+}
+.morePicks span {
+  line-height: 0;
+}
+.writer #compose .paperTitle {
+  font: 400 clamp(32px, 3.8vw, 49px)/1.13 var(--reading);
+  letter-spacing: -0.03em;
+  resize: none;
+  overflow: hidden;
+  min-height: 0;
+  display: block;
+  color: var(--ink);
+}
+.writer #compose .paperTitle[hidden] {
+  display: none;
+}
+main .compareBody .duo,
+.comparison .duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5%;
+  align-items: start;
+}
+.comparison .duo {
+  padding: 12px 0;
+}
+.comparison select {
+  font: 16px var(--reading);
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  padding: 12px 0;
+  background: var(--paper);
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  text-overflow: ellipsis;
+}
+.comparison .duo p {
+  font: 17px/1.46 var(--reading);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.comparison .duo label {
+  font: 14px var(--sans);
+}
+.myResearch .comparison,
+.fieldResources {
+  margin: 18px 0;
+  border-block: 1px solid var(--rule);
+  padding: 0;
+}
+.myResearch .comparison {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+.comparison[open] {
+  padding-bottom: 18px;
+}
+.comparison summary,
+.fieldResources summary,
+#matchPick summary {
+  cursor: pointer;
+  font: 15px/1.4 var(--sans);
+  padding: 16px 0;
+}
+#matchPick summary {
+  padding: 7px 0;
+}
+#matchPick .actions {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+#matchPick .actions small {
+  margin-left: auto;
+}
+#matchPick details {
+  overflow-wrap: anywhere;
+  border: 0;
+}
+main .fieldResources {
+  margin: 0 0 52px;
+}
+.fieldResources p {
+  font: 19px/1.5 var(--reading);
+  max-width: 65ch;
+  margin: 6px 0 14px;
+}
+.fieldResources > div {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 24px;
+}
+.fieldResources a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 460px) {
+  main .projectTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+  main .projectTabs a {
+    padding: 10px 0;
+  }
+  .comparison .duo p {
+    font-size: 16px;
+  }
+  .pickers {
+    position: relative;
+  }
+  .pickers .morePicks {
+    width: 26px;
+  }
+  #matchPick .actions {
+    gap: 12px;
+  }
+}

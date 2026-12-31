@@ -30,22 +30,22 @@ function results() {
     projectList().filter(
       (p) =>
         (!active || p.f === active - 1) &&
-        [
-          p.title,
-          projectName(p),
-          experiments[p.id]?.hook,
-          experiments[p.id]?.prompt,
-          p.source,
-          typeOf(p),
-          p.question,
-          p.topic,
-          fields[p.f],
-          examples[p.id]?.plain,
-          p.f === 2 ? "artificial intelligence machine learning" : "",
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+        matchWords(
+          [
+            p.title,
+            projectName(p),
+            experiments[p.id]?.hook,
+            experiments[p.id]?.prompt,
+            p.source,
+            typeOf(p),
+            p.question,
+            p.topic,
+            fields[p.f],
+            examples[p.id]?.plain,
+            p.f === 2 ? "artificial intelligence machine learning" : "",
+          ].join(" "),
+          query,
+        ),
     ),
   );
   renderResultBar(list);
@@ -115,63 +115,26 @@ function community(h, list, placeholder) {
   );
 }
 function notebook() {
-  function collection(ids, placeholder) {
-    const items = ids.map(find).filter(Boolean);
-    return (
-      items.map(entry).join("") +
-      (items.length !== ids.length
-        ? empty("Some projects are unavailable. Try refreshing the community.")
-        : !ids.length
-          ? empty(placeholder)
-          : "")
-    );
-  }
   return (
     intro(
       "On this device",
       "Notebook",
-      "Private notes, saved projects and progress live in this browser. Export a copy before clearing your data.",
+      "Keep track of projects and search your private notes. Export a copy before clearing this browser’s data.",
       '<div class="actions">' +
         jump("projects", "Find a project", "pill solid") +
         action("export", "Export notebook") +
         accountLink("My byline", "textlink") +
         "</div>",
     ) +
-    resumeBar(true) +
-    (state.starred.length
-      ? section("Starred projects") +
-        collection(state.starred, "No starred projects.")
-      : "") +
-    (state.saved.some((id) =>
-      Object.keys(state.progress).some((k) => k.startsWith(id + "-")),
-    )
-      ? section("My tasks") +
-        state.saved
-          .map(find)
-          .filter(Boolean)
-          .map((p) =>
-            tasksFor(p)
-              .map((t, k) =>
-                state.progress[taskKey(p, k)]
-                  ? go(
-                      projectRoute(p.id) + "/tasks",
-                      state.progress[taskKey(p, k)] + " · " + t,
-                    )
-                  : "",
-              )
-              .join(""),
-          )
-          .join("")
-      : "") +
-    writeLink("", "New publication") +
+    '<div id="localWriting">' +
     writerDrafts() +
-    section("Drafts") +
+    "</div>" +
+    myResearch() +
+    section("Writing", writeLink("", "New publication")) +
     (state.drafts.map(note).join("") ||
-      empty("Open a project to write a note or save a workspace result.")) +
-    '<section class="panel">' +
-    section("Saved projects", go("projects", "Browse projects")) +
-    collection(state.saved, "Choose Save project on any project page.") +
-    "</section>" +
+      empty(
+        "Start a publication or save a GitHub note from a project. Your drafts stay private until you share them.",
+      )) +
     (Object.keys(state.boards).length
       ? '<section class="panel">' +
         section("Archived boards") +

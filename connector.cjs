@@ -76,6 +76,7 @@ function run(name, args) {
       question: p.question,
       context: p.context || insights[id][0],
       source: p.source,
+      check: p.tip,
       output: p.output,
       reference:
         p.url ||

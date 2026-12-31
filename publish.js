@@ -12,6 +12,15 @@ function prose(s) {
         : part
             .split(/\n\s*\n/)
             .map((t) => {
+              const lines = t.trim().split("\n");
+              if (lines.every((l) => l.startsWith("- ")))
+                return (
+                  "<ul>" +
+                  lines
+                    .map((l) => "<li>" + inline(l.slice(2)) + "</li>")
+                    .join("") +
+                  "</ul>"
+                );
               const m = t.trim().match(/^#{1,3} (.+)$/);
               if (m) return "<h2>" + inline(m[1]) + "</h2>";
               if (t.startsWith("> "))
@@ -53,13 +62,15 @@ function manuscripts(owner = club.me?.handle) {
   }
 }
 function writerDrafts() {
-  const list = Object.entries(manuscripts());
+  const list = Object.entries(manuscripts()).sort(
+    ([, a], [, b]) => (b.savedAt || 0) - (a.savedAt || 0),
+  );
   return list.length
-    ? '<section class="writerDrafts"><h2>On this device</h2>' +
+    ? '<section class="writerDrafts"><h2>Continue writing</h2>' +
         list
           .map(
             ([id, d]) =>
-              `<div class="split">${go("write/draft/" + id, d.title || "Untitled " + d.kind)}<button data-discard="${esc(id)}">Discard</button></div>`,
+              `<div class="split"><div>${go("write/draft/" + id, d.title || "Untitled " + d.kind)}<small>${esc(d.kind)}${d.savedAt ? " · " + stamp(d.savedAt) : ""}</small></div><button data-discard="${esc(id)}">Discard</button></div>`,
           )
           .join("") +
         "</section>"
@@ -93,6 +104,12 @@ async function openWriter(project = "", kind = "Article") {
       field: find(project)?.f || 0,
     };
   const fieldHint = location.hash.split("/")[3];
+  if (fieldHint === "question" && item.project && kind === "Discussion") {
+    const p = find(item.project);
+    item.title = ("A question about " + projectName(p)).slice(0, 140);
+    item.body =
+      "> " + p.question + "\n\n## What I tried\n\n\n\n## Where I need help\n\n";
+  }
   if (kind === "Project" && /^[0-3]$/.test(fieldHint))
     item.field = Number(fieldHint);
   if (
@@ -161,9 +178,10 @@ async function openWriter(project = "", kind = "Article") {
    )
    .join("")}</select></label>
  <label>Field<select name="field">${fields.map((f, i) => `<option value="${i}" ${+item.field === i ? "selected" : ""}>${f}</option>`).join("")}</select></label></div>
- <input class="paperTitle" aria-label="Title" required minlength="3" maxlength="140" name="title" placeholder="Title" value="${esc(item.title)}">
+ <details id="writingRef" hidden><summary>Project question and source</summary><div></div></details>
+ <textarea rows="1" class="paperTitle" aria-label="Title" required minlength="3" maxlength="140" name="title" placeholder="Title">${esc(item.title)}</textarea>
  <textarea name="summary" rows="2" maxlength="600" aria-label="Summary" placeholder="A short summary">${esc(item.summary)}</textarea>
- <div class="writeTools"><button type="button" id="articlePlan">Insert outline</button><button type="button" data-insert="heading">Heading</button><button type="button" data-insert="bold">Bold</button><button type="button" data-insert="code">Code block</button><button type="button" id="preview">Preview</button></div>
+ <div class="writeTools"><button type="button" id="articlePlan">Insert outline</button><button type="button" data-insert="heading">Heading</button><button type="button" data-insert="bold">Bold</button><button type="button" data-insert="list">List</button><button type="button" data-insert="quote">Quote</button><button type="button" data-insert="code">Code block</button><button type="button" id="preview">Preview</button></div>
  <textarea name="body" rows="14" maxlength="60000" aria-label="Manuscript">${esc(item.body)}</textarea><div id="paperPreview" hidden></div>
  <div class="split"><small id="words"></small><button type="button" id="downloadDraft">Download draft ↓</button></div>
  <label class="field">Source or repository URL<input type="url" name="url" placeholder="https://" maxlength="600" value="${esc(item.url)}"></label>
@@ -196,19 +214,58 @@ async function openWriter(project = "", kind = "Article") {
   }
   function saveManuscript() {
     const drafts = manuscripts(owner);
-    drafts[key] = values();
+    drafts[key] = { ...values(), savedAt: Date.now() };
     try {
       localStorage.setItem(draftKey(owner), JSON.stringify(drafts));
+      if (location.hash !== "#write/draft/" + key)
+        history.replaceState(null, "", "#write/draft/" + key);
       $("#draftState").textContent = "Saved on this device";
     } catch {
       $("#draftState").textContent = "Storage full · download a copy";
     }
   }
+  function fitTitle() {
+    if (!f.title.isConnected) return;
+    f.title.style.height = "auto";
+    f.title.style.height = f.title.scrollHeight + "px";
+  }
+  const titleSize = new ResizeObserver((entries) => {
+    if (!form.isConnected) {
+      titleSize.disconnect();
+      return;
+    }
+    if (form.dataset.fit !== String(form.clientWidth)) {
+      form.dataset.fit = String(form.clientWidth);
+      fitTitle();
+    }
+  });
+  titleSize.observe(form);
+  document.fonts.ready.then(fitTitle);
   function update() {
+    if (/[\n\r]/.test(f.title.value))
+      f.title.value = f.title.value.replace(/[\n\r]+/g, " ");
     const data = values(),
       p = find(data.project),
       isPaper = data.kind === "Paper",
       code = data.kind === "Code";
+    const ref = $("#writingRef");
+    ref.hidden = !p;
+    if (p && ref.dataset.project !== p.id) {
+      ref.dataset.project = p.id;
+      ref.querySelector("div").innerHTML =
+        `<p>${esc(p.question)}</p>${p.url ? link(p.url, sourceName(p)) + '<button type="button" class="textlink">Insert reference</button>' : ""}`;
+      if (p.url)
+        ref.querySelector("button").onclick = () => {
+          const text = "\n\n" + sourceName(p) + "\n" + p.url + "\n\n";
+          if (f.body.value.length + text.length > 60000)
+            return toast("Manuscript too long for another reference.");
+          const end = f.body.selectionEnd || f.body.value.length;
+          f.body.setRangeText(text, end, end, "end");
+          if (!preview.hidden) $("#preview").click();
+          f.body.focus();
+          form.oninput();
+        };
+    }
     f.project.parentNode.hidden = data.kind === "Project";
     f.field.disabled = !!p;
     if (p) f.field.value = p.f;
@@ -226,9 +283,12 @@ async function openWriter(project = "", kind = "Article") {
       Update: "What have you learned so far?",
     }[data.kind];
     $("#articlePlan").hidden = code;
+    if ($("#writingRef button")) $("#writingRef button").hidden = code;
     f.body.classList.toggle("codeInput", code);
     node.querySelectorAll("[data-insert]").forEach((b) => (b.hidden = code));
+    f.title.hidden = f.summary.hidden = !preview.hidden;
     if (!preview.hidden) preview.innerHTML = articleBody(data);
+    else fitTitle();
     $("#words").textContent = code
       ? data.body.split("\n").length + " lines"
       : (data.body.match(/\S+/g) || []).length + " words";
@@ -243,6 +303,17 @@ async function openWriter(project = "", kind = "Article") {
     update();
     saveManuscript();
   };
+  f.body.onkeydown = (e) => {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.shiftKey &&
+      e.key.toLowerCase() === "b" &&
+      f.kind.value !== "Code"
+    ) {
+      e.preventDefault();
+      document.querySelector('[data-insert="bold"]').click();
+    }
+  };
   $("#preview").onclick = (e) => {
     preview.hidden = !preview.hidden;
     f.body.hidden = !preview.hidden;
@@ -252,15 +323,38 @@ async function openWriter(project = "", kind = "Article") {
   node.querySelectorAll("[data-insert]").forEach(
     (b) =>
       (b.onclick = () => {
-        const input = f.body,
+        let input = f.body,
           s = input.selectionStart,
           t = input.selectionEnd;
         const [open, close, placeholder] = {
           heading: ["\n\n## ", "\n\n", "Section"],
           bold: ["**", "**", "Text"],
+          quote: ["\n\n> ", "\n\n", "Quotation"],
+          list: ["\n\n- ", "\n\n", "Item"],
           code: ["\n\n```\n", "\n```\n\n", "Code"],
         }[b.dataset.insert];
-        const val = input.value.slice(s, t) || placeholder;
+        // When a block is added to an entire bold selection, keep its inline formatting inside the block.
+        if (
+          b.dataset.insert !== "bold" &&
+          s >= 2 &&
+          s < t &&
+          input.value.slice(s - 2, s) === "**" &&
+          input.value.slice(t, t + 2) === "**"
+        ) {
+          s -= 2;
+          t += 2;
+        }
+        let val = input.value.slice(s, t) || placeholder;
+        if (b.dataset.insert === "list") val = val.replace(/\n/g, "\n- ");
+        if (
+          input.value.length -
+            (t - s) +
+            open.length +
+            val.length +
+            close.length >
+          input.maxLength
+        )
+          return toast("This would exceed the manuscript length limit.");
         input.setRangeText(open + val + close, s, t);
         preview.hidden = true;
         input.hidden = false;
@@ -426,7 +520,7 @@ async function readWork(id, v) {
       w.id +
       "/" +
       w.version;
-    node.innerHTML = `<div class="split">${back("library", "Library")}<div class="actions">${w.guide ? "" : markButton("star", w.id, "Star", "Starred") + markButton("save", w.id, "Save", "Saved")}<button id="citation">Cite</button></div></div>
+    node.innerHTML = `<div class="split">${back("library", "Library")}<div class="actions">${w.guide ? saveGuide(w) : markButton("star", w.id, "Star", "Starred") + markButton("save", w.id, "Save", "Saved")}<button id="citation">Cite</button></div></div>
  <div class="pubMeta">${w.guide ? "Lemma guide" : userLink(w.author) + " · " + esc(w.kind) + " · " + stamp(w.updated)}${p ? " · " + jump(projectRoute(p.id), projectName(p), "handle") : ""}${w.guide ? "" : " · v" + w.version}${w.kind === "Paper" ? " · Author submission, unreviewed" : ""}</div>
  ${articleBody(w)}
  <div class="actions">${sourceLink(w)}${w.attachment ? `<a class="pill" href="${api}?read=${w.id}&v=${w.version}&pdf=1">Download PDF ↓</a>` : ""}
@@ -440,15 +534,40 @@ async function readWork(id, v) {
      : `<section class="responses"><h2>Replies</h2>${comments.map((c) => `<article>${userLink(c.author)} · ${stamp(c.created)}<p>${esc(c.body)}</p>${c.author === club.me?.handle ? `<button data-remove-reply="${c.id}">Remove</button>` : ""}</article>`).join("")}
  ${club.me ? '<form id="replyForm"><small>Public reply as @' + esc(club.me.handle) + (club.guest ? " · Keep this browser’s site data to remove your reply later." : "") + '</small><textarea maxlength="3000" required aria-label="Reply" placeholder="Write a public reply…"></textarea><button class="pill solid">Reply</button></form>' : mirror ? `<a class="pill" href="${host}/#read/${w.id}">Open on Lemma to reply</a>` : empty("Enable browser storage to reply.")}</section>`
  }`;
-    $("#citation").onclick = () =>
+    $("#citation").onclick = () => {
       modal(
         "Cite this work",
         '<p id="citationText">' +
           esc(citation) +
           '</p><div class="actions">' +
           action("clip:citationText", "Copy citation") +
-          "</div>",
+          '<button id="bib" class="pill">Download BibTeX</button></div>',
       );
+      $("#bib").onclick = () => {
+        const tex = (t) =>
+          String(t).replace(
+            /[\\{}%$&#_^~]/g,
+            (c) =>
+              ({
+                "\\": "\\textbackslash{}",
+                "^": "\\textasciicircum{}",
+                "~": "\\textasciitilde{}",
+              })[c] || "\\" + c,
+          );
+        const bib = [
+          "@misc{lemma-" + w.id + "-v" + w.version + ",",
+          "  author = {{" + tex(w.guide ? "Lemma" : w.author) + "}},",
+          "  title = {{" + tex(w.title) + "}},",
+          ...(w.updated
+            ? ["  year = {" + new Date(w.updated).getUTCFullYear() + "},"]
+            : []),
+          "  note = {Lemma, version " + w.version + "},",
+          "  url = {" + host + "/#read/" + w.id + "/" + w.version + "}",
+          "}",
+        ].join("\n");
+        exportText(bib, "lemma-" + id + ".bib");
+      };
+    };
     if ($("#exportWork"))
       $("#exportWork").onclick = () =>
         exportText(

@@ -30,7 +30,7 @@ with sync_playwright() as p:
  t.wait_for_function('loaded')
  assert not errors,errors
  L('a[href="#write/packing/Code"]').click()
- L('#compose input[name=title]').fill('A small check')
+ L('#compose [name=title]').fill('A small check')
  L('textarea[name=body]').fill('print("hello")')
  L('#preview').click()
  assert 'hello' in L('#paperPreview').inner_text()
@@ -66,4 +66,3 @@ with sync_playwright() as p:
  assert L('.photoList a').count()==64
  assert not errors,errors
  print('Passed writing, preview, publication, search, citation and responsive layout checks')
-

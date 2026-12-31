@@ -161,7 +161,13 @@ async function sync() {
   // An issue refresh must not replace a quiz, simulator or focused notebook input.
   if ($(".projectHead:not(.compact)") && find(location.hash.split("/")[1]))
     return;
-  if ($("#quickNote") && document.activeElement === $("#quickNote")) return;
+  if (
+    document.activeElement?.matches(
+      "#quickNote, [data-step-note], #bookQuery",
+    ) ||
+    $(".stepEntry[open]")
+  )
+    return;
   if ($("#ranking"))
     $("#ranking").innerHTML = ranks(location.hash.split("/")[1]);
   if ($("#results")) results();
