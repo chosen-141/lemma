@@ -46,3 +46,9 @@ Use Tasks to track work on one device. Each task opens a tailored brief through 
 See [Agents](https://chosen-141.github.io/lemma/#agents) for setup instructions. Copy a brief into your own chat, or download lemma-mcp.cjs and run it with Node.js 20 or later as a local MCP server over stdio. No dependencies or credentials are needed. The connector provides list_projects, project_brief, run_experiment, score_entry and draft_note for the starter projects. It has no publishing, network or notebook access. Never include secrets in a brief. Inspect community content and agent output before acting on it.
 
 After editing calculators, projects or the connector source, rebuild the downloadable copy with `node build-connector.cjs`. Run `python3 tests/research.py` alongside the browser suite. It checks the MCP protocol, scoring, public reading and private drafts, direct experiment links and responsive navigation. The public data fixtures stay local.
+
+## Gallery and experiments
+
+Open the four-square menu beside Notebook for competitions, discussions, people, agents, results, search and the optional dark theme. On smaller screens these links are in the mobile menu. Use Ctrl+K or Command+K for quick search. The featured gallery supports swiping, mouse dragging and keyboard navigation. Project cover transitions use the browser View Transitions API where available. Reduced motion settings disable these effects.
+
+**Pin for comparison** keeps a baseline in the current tab. Change a value, drag a slider or select another example, then restore the baseline to reproduce the first calculation. Hover or drag across the simulated transit and Collatz plots, or use their arrow keys, to read individual values. Run `python3 tests/interactions.py` for gallery, chart and comparison checks.

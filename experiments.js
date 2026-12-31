@@ -232,6 +232,7 @@ function selectSample(id, k) {
     .querySelectorAll(".switches button")
     .forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
   $("#sampleResult").innerHTML = previewResult(id, k);
+  reveal($("#sampleResult"));
   for (const a of document.querySelectorAll(".editSample,.projectHead .solid"))
     a.href = "#" + projectRoute(id) + "/lab/" + k;
 }
@@ -310,7 +311,6 @@ function featuredRail() {
     forward +
     "</button></div></div>" +
     gallery(collectionOrder.map(find), "rail") +
-    action("surprise", "Surprise me ↗", "textlink shuffle") +
     "</section>"
   );
 }

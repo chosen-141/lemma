@@ -3,48 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#181d30" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Join a research project in mathematics, computer science, AI or astronomy. Try an experiment and share your findings."
     />
     <title>Lemma · Open research</title>
-    <link rel="icon" href="mark.svg?v=lab2" />
-    <link rel="stylesheet" href="style.css?v=lab2" />
-    <link rel="stylesheet" href="guide.css?v=lab2" />
-    <link rel="stylesheet" href="projects.css?v=lab2" />
-    <link rel="stylesheet" href="gallery.css?v=lab2" />
-    <link rel="stylesheet" href="lab.css?v=lab2" />
-    <link rel="preload" as="image" href="images/orbit.webp" />
-    <script defer src="data.js?v=lab2"></script>
-    <script defer src="guide.js?v=lab2"></script>
-    <script defer src="pages.js?v=lab2"></script>
-    <script defer src="arena.js?v=lab2"></script>
-    <script defer src="community.js?v=lab2"></script>
-    <script defer src="labs.js?v=lab2"></script>
-    <script defer src="projects.js?v=lab2"></script>
-    <script defer src="experiments.js?v=lab2"></script>
-    <script defer src="challenges.js?v=lab2"></script>
-    <script defer src="research.js?v=lab2"></script>
-    <script defer src="commons.js?v=lab2"></script>
-    <script defer src="agents.js?v=lab2"></script>
-    <script defer src="app.js?v=lab2"></script>
+    <link rel="icon" href="mark.svg?v=earth7" />
+    <link rel="stylesheet" href="style.css?v=earth7" />
+    <link rel="stylesheet" href="guide.css?v=earth7" />
+    <link rel="stylesheet" href="projects.css?v=earth7" />
+    <link rel="stylesheet" href="gallery.css?v=earth7" />
+    <link rel="stylesheet" href="lab.css?v=earth7" />
+    <link rel="preload" as="image" href="images/horizon.webp" />
+    <script defer src="data.js?v=earth7"></script>
+    <script defer src="guide.js?v=earth7"></script>
+    <script defer src="pages.js?v=earth7"></script>
+    <script defer src="arena.js?v=earth7"></script>
+    <script defer src="community.js?v=earth7"></script>
+    <script defer src="labs.js?v=earth7"></script>
+    <script defer src="projects.js?v=earth7"></script>
+    <script defer src="experiments.js?v=earth7"></script>
+    <script defer src="challenges.js?v=earth7"></script>
+    <script defer src="research.js?v=earth7"></script>
+    <script defer src="commons.js?v=earth7"></script>
+    <script defer src="agents.js?v=earth7"></script>
+    <script defer src="motion.js?v=earth7"></script>
+    <script defer src="app.js?v=earth7"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div id="flash"></div>
+
     <header>
       <div class="wrap bar">
         <a class="brand" href="#home"
-          ><img alt="" src="mark.svg?v=lab2" />Lemma</a
+          ><img alt="" src="mark.svg?v=earth7" />Lemma</a
         >
-        <nav id="primary" aria-label="Primary"></nav>
-        <button
-          id="lookup"
-          data-act="lookup"
-          aria-label="Search Lemma"
-        ></button>
-        <button id="mode" data-act="mode" title="Change theme"></button>
+        <nav id="primary" aria-label="Primary">
+          <div class="links">
+            <a href="#projects">Projects</a><a href="#fields">Fields</a
+            ><a href="#collective">Monthly focus</a
+            ><a href="#about">How it works</a>
+          </div>
+          <button
+            id="toolToggle"
+            aria-label="Research tools"
+            title="Research tools"
+            aria-expanded="false"
+            aria-controls="toolList"
+          >
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              aria-hidden="true"
+            >
+              <rect x="2" y="2" width="6" height="6" rx="1.5" />
+              <rect x="12" y="2" width="6" height="6" rx="1.5" />
+              <rect x="2" y="12" width="6" height="6" rx="1.5" />
+              <rect x="12" y="12" width="6" height="6" rx="1.5" />
+            </svg>
+          </button>
+          <div id="toolList"></div>
+        </nav>
         <a class="book" href="#notebook"
           ><svg
             aria-hidden="true"
@@ -78,13 +102,14 @@
         </button>
       </div>
     </header>
-    <aside id="side" aria-label="Workspace"></aside>
+
     <main class="wrap" id="main" tabindex="-1"></main>
     <noscript
       >Enable JavaScript to use the interactive research notebook.</noscript
     >
     <footer class="wrap">
-      <a href="#home" class="brand"><img src="mark.svg?v=lab2" alt="" />Lemma</a
+      <a href="#home" class="brand"
+        ><img src="mark.svg?v=earth7" alt="" />Lemma</a
       ><a href="#about">How it works</a><a href="#fields">Fields</a
       ><a href="#collective">Monthly focus</a
       ><a href="#conjectures">Propose an idea</a

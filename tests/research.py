@@ -79,10 +79,12 @@ with sync_playwright() as playwright:
         return url.parse_qs(url.urlsplit(link).query)["body"][0]
 
     t.wait_for_function("!busy")
+    L("#toolToggle").click()
     act("mode")
     t.reload()
     t.wait_for_function("!busy")
-    assert L("body.day").count()
+    assert L("body.night").count()
+    L("#toolToggle").click()
     act("mode")
     t.keyboard.press("Control+k")
     L("#finder").fill("planet in the noise")
