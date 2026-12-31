@@ -26,11 +26,14 @@ def call(name, **args):
 assert request("initialize", protocolVersion="2025-06-18")["protocolVersion"] == "2025-06-18"
 assert len(request("tools/list")["tools"]) == 5
 projects = call("list_projects")
-assert len(projects) == 12
+assert len(projects) == 60 and sum(p["interactive"] for p in projects)==12
 for project in projects:
     slug = project["id"]
     assert len(call("project_brief", project=slug)["tasks"]) == 3
-    assert call("run_experiment", project=slug)["result"]
+    if project["interactive"]:
+        assert call("run_experiment", project=slug)["result"]
+    else:
+        assert request("tools/call", name="run_experiment", arguments=dict(project=slug))["isError"]
 assert call("score_entry", project="sums", answer="1,2,4,8,16,32")["score"] == 32
 assert request("tools/call", name="score_entry", arguments=dict(project="sums", answer="1,1"))["isError"]
 assert call("draft_note", project="sums", title="Check", body="Verify")["body"].startswith("Verify")
@@ -87,7 +90,7 @@ with sync_playwright() as playwright:
     L("#toolToggle").click()
     act("mode")
     t.keyboard.press("Control+k")
-    L("#finder").fill("planet in the noise")
+    L("#finder").fill("exoplanet detection")
     L("#finder").press("Enter")
     L('[data-act="star:transit"]').wait_for()
     act("star:transit")

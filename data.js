@@ -14,7 +14,7 @@ const problems = [
   [
     "sorting",
     1,
-    "Sorting with fewer comparisons",
+    "Optimal comparison sorting",
     "Algorithms",
     "What is the fewest number of comparisons needed to sort n distinct items in the worst case?",
     "A binary decision tree must have at least n! leaves. Its height is at least ⌈log₂(n!)⌉. Some comparison trees need more. How can we narrow the gap between achievable and necessary heights?",
@@ -24,7 +24,7 @@ const problems = [
   [
     "length",
     2,
-    "Can a model learn to count beyond its training range?",
+    "Length generalization in transformers",
     "Length generalization",
     "Which changes to positional encoding help a small transformer count symbols in sequences much longer than those it saw in training?",
     "Train on strings of length 8–32 over a binary alphabet. Predict the number of ones as digits. Test on lengths 33–64 and 65–128. Keep the parameter and training budgets fixed.",
@@ -34,7 +34,7 @@ const problems = [
   [
     "sums",
     0,
-    "Distinct subset sums",
+    "Erdős’s distinct subset sums problem",
     "Additive combinatorics",
     "How small can the largest of n distinct positive integers be if every subset must have a different sum?",
     "Powers of two give a construction with largest element 2ⁿ⁻¹. Can we prove that every construction needs a largest element at least c · 2ⁿ for some fixed c > 0?",
@@ -44,7 +44,7 @@ const problems = [
   [
     "matrix",
     1,
-    "The cost of matrix multiplication",
+    "Matrix multiplication complexity",
     "Complexity theory",
     "Can two n × n matrices be multiplied in O(n²⁺ᵋ) arithmetic operations for every ε > 0?",
     "The familiar algorithm uses roughly n³ multiplications. Exploring algorithms for small blocks can reveal ways to reuse intermediate products.",
@@ -54,7 +54,7 @@ const problems = [
   [
     "revision",
     2,
-    "When does a second attempt help?",
+    "Self-correction in language models",
     "Reasoning",
     "Can a model predict when revising an answer will improve it without seeing the answer key?",
     "Compare a policy that always revises with a policy that revises only on low confidence. Use held-out arithmetic questions and match total inference cost.",
@@ -64,7 +64,7 @@ const problems = [
   [
     "union",
     0,
-    "The union-closed sets conjecture",
+    "Union-closed sets conjecture",
     "Combinatorics",
     "Must some element belong to at least half the sets of every finite union-closed family containing a nonempty set?",
     "A family is union-closed when the union of any two members also belongs to the family. A counterexample would have every element occur in strictly fewer than half of its members.",
@@ -74,7 +74,7 @@ const problems = [
   [
     "graph",
     1,
-    "Graph isomorphism in polynomial time",
+    "Graph isomorphism problem",
     "Graph algorithms",
     "Can one decide in polynomial time whether two graphs differ only in how their vertices are named?",
     "A matching list of vertex degrees is necessary but insufficient. A stronger test repeatedly colors each vertex according to the colors of its neighbors.",
@@ -84,7 +84,7 @@ const problems = [
   [
     "compute",
     2,
-    "Where should a model spend extra compute?",
+    "Adaptive inference in language models",
     "Adaptive inference",
     "Under a fixed budget, can a model decide which questions deserve an additional reasoning pass?",
     "Allocate the same total number of generated tokens to a uniform policy and an adaptive policy. Keep the final test set separate from policy design.",

@@ -11,6 +11,8 @@ fs.writeFileSync(
     "'use strict';\n// Local only. Charts are omitted from text responses.\nconst bars=()=>'',networkPair=()=>'',esc=String;",
     part("data.js"),
     part("projects.js", "const featured"),
+    part("catalog.js", "// One sheet per field"),
+    part("insights.js"),
     part("labs.js", "const workingInputs"),
     part("experiments.js", "const collectionOrder"),
     part("challenges.js"),

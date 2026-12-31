@@ -204,6 +204,12 @@ function render(reset = true) {
   cleanPage = null;
   const [route, id, part, preset] = location.hash.slice(1).split("/");
   page = route || "home";
+  if (page === "projects" && ["labs", "guided"].includes(id)) {
+    scope = id === "labs" ? "lab" : "Investigation";
+    query = "";
+    active = 0;
+    history.replaceState(null, "", "#projects");
+  }
   if (page === "create") {
     history.replaceState(null, "", "#projects");
     page = "projects";
@@ -250,6 +256,7 @@ function render(reset = true) {
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
   startPublic();
+  connectDiscovery(id, part);
   alignProjectTabs();
   if ($("#watchForm")) cleanPage = runWatch();
   if ($("#briefproject")) bindBrief(part === "agents" ? preset : undefined);
@@ -414,12 +421,12 @@ document.addEventListener("click", async (e) => {
       state.saved = joined
         ? [id, ...state.saved]
         : state.saved.filter((x) => x !== id);
-      save(joined ? "Joined in your notebook" : "Left project");
-      b.textContent = joined ? "✓ Joined" : "Join project";
+      save(joined ? "Saved to your notebook" : "Removed from notebook");
+      b.textContent = joined ? "Saved" : "Save project";
 
       $("#membership").textContent = joined
-        ? "In your notebook. Choose Joined to leave."
-        : "Joining adds this project to your notebook on this device.";
+        ? "Saved on this device. Find it in Notebook."
+        : "Save privately to your notebook. Anyone can read and explore.";
       break;
     }
 
@@ -433,6 +440,9 @@ document.addEventListener("click", async (e) => {
         f: find(id).f,
         title: examples[id].note,
       });
+      break;
+    case "match":
+      matchProjects();
       break;
     case "reset":
       query = "";
@@ -590,7 +600,8 @@ document.addEventListener("change", (e) => {
   const key = e.target.dataset.task;
   if (!key) return;
   state.progress[key] = e.target.value;
-  const id = key.split("-")[0];
+  const id = location.hash.split("/")[1];
+  updateProgress(find(id));
   if (!state.saved.includes(id)) state.saved.push(id);
   save("Progress saved in your notebook");
 });
