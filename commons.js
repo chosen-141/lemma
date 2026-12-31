@@ -115,12 +115,10 @@ function discuss(category = "all") {
         "</div>",
     ) +
     (category === "all"
-      ? loading() +
-        cards(
-          club.works.filter((w) => ["Discussion", "Update"].includes(w.kind)),
-          "No discussions yet. What would you like to investigate?",
-        ) +
-        ""
+      ? fieldStrip("forum", discussionField) +
+        '<div id="forumFeed">' +
+        forumFeed() +
+        "</div>"
       : "") +
     `<details class="legacy" ${category === "all" ? "" : "open"}><summary>GitHub discussions</summary><div class="actions">${action("newThread", "Start a GitHub thread")}</div>` +
     '<div class="topicNav">' +

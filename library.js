@@ -121,7 +121,7 @@ const guides = [
     "transit",
     "Measuring a transit’s depth",
     "Try measuring a planet by the light it blocks.",
-    "A star dims for a moment. What could you actually infer from that single observation?\n\n## Start with area\nFor a central crossing of a uniformly bright star, the blocked fraction is the ratio of the two disk areas. A planet one tenth of the star’s radius hides one hundredth of its light. Shrink the planet by a factor of five and the depth falls by a factor of twenty-five.\n\n## Keep the noise fixed\nPin the large-planet result. Switch to the smaller planet, then inspect the samples near the centre of the dip. Record the expected depth and the range of variation outside the transit.\n\nA simulated dip tells you how a particular model behaves. In real data, ask whether it repeats and whether an eclipsing binary could explain it.",
+    "A star dims for a moment. What could you actually infer from that single observation?\n\n## Start with area\nFor a central crossing of a uniformly bright star, the blocked fraction is the ratio of the two disk areas. A planet one tenth of the star’s radius hides one hundredth of its light. Shrink the planet by a factor of five and the depth falls by a factor of twenty-five.\n\n## Keep the noise fixed\nCompare both depths against the same noise level. Would you spot the smaller planet in a single transit? Record the expected depth and the range of variation outside the transit.\n\nA simulated dip tells you how a particular model behaves. In real data, ask whether it repeats and whether an eclipsing binary could explain it.",
   ],
   [
     "sums",
@@ -139,7 +139,7 @@ const guides = [
     "revision",
     "Measuring the gains and losses from self-correction",
     "How to see the mistakes hidden by a single accuracy score.",
-    "Suppose a model initially gets 70 questions right out of 100. On a second pass it repairs 16 errors and spoils 9 correct answers. Its final score is 77.\n\n## Keep the pair together\nSaving only the first and final totals loses the distinction between fixing 7 answers with no regressions and changing 25 answers with a net gain of 7.\n\n## Try it\nPin a result, then change the number of spoiled answers. Keep the number of fixes steady. At what point would you prefer the first answer? Record your decision rule before trying another batch.",
+    "Suppose a model initially gets 70 questions right out of 100. On a second pass it repairs 16 errors and spoils 9 correct answers. Its final score is 77.\n\n## Keep the pair together\nSaving only the first and final totals loses the distinction between fixing 7 answers with no regressions and changing 25 answers with a net gain of 7.\n\n## Try it\nStart with the figures above and vary the number of spoiled answers. Keep the number of fixes steady. At what point would you prefer the first answer? Record your decision rule before trying another batch.",
   ],
   [
     "collatz",
@@ -157,13 +157,13 @@ const guides = [
     "matrix",
     "Counting multiplications in Strassen’s algorithm",
     "Trace how one saved multiplication changes a recursive calculation.",
-    "Computing each entry of a two-by-two matrix product directly requires two multiplications. Four entries therefore need eight. Strassen’s formulas use seven products along with extra additions.\n\n## Split into blocks\nAt two levels, direct recursion gives 8 × 8 = 64 scalar products. Strassen’s approach gives 7 × 7 = 49.\n\n## Interpret the result\nCompare powers of two in the lab. These counts exclude memory traffic, additions and overhead. To measure actual performance, benchmark an implementation.",
+    "Computing each entry of a two-by-two matrix product directly requires two multiplications. Four entries therefore need eight. Strassen’s formulas use seven products along with extra additions.\n\n## Split into blocks\nAt two levels, direct recursion gives 8 × 8 = 64 scalar products. Strassen’s approach gives 7 × 7 = 49.\n\n## Interpret the result\nRepeat the calculation for an eight-by-eight matrix. These counts exclude memory traffic, additions and overhead. To measure actual performance, benchmark an implementation.",
   ],
   [
     "graph",
     "Graph isomorphism beyond degree counts",
     "Find an invariant that distinguishes a cycle from two triangles.",
-    "Picture six vertices on a single ring. Now split them into two groups of three and connect each group as a triangle. Every vertex still has two neighbors.\n\n## Try a walk\nFrom a single vertex in the ring, you can walk to all five others. In the pair of triangles, you can reach only two. No renaming can change that fact.\n\n## Test an invariant\nCompare the connected components and vertex degrees recorded by the lab. Matching one statistic alone does not establish isomorphism.",
+    "Picture six vertices on a single ring. Now split them into two groups of three and connect each group as a triangle. Every vertex still has two neighbors.\n\n## Try a walk\nFrom a single vertex in the ring, you can walk to all five others. In the pair of triangles, you can reach only two. No renaming can change that fact.\n\n## Test an invariant\nCompare the connected components and vertex degrees of both graphs. Matching one statistic alone does not establish isomorphism.",
   ],
   [
     "length",
@@ -187,7 +187,7 @@ const guides = [
     "orbits",
     "Estimating orbital size from a period",
     "Use Kepler’s third law to compare two planetary systems.",
-    "For a planet much lighter than its host, the cube of its orbital semimajor axis is proportional to stellar mass times the square of its period.\n\n## Hold the period fixed\nIncrease stellar mass by a factor of eight. Taking the cube root gives an orbit twice as large.\n\n## Compare planets around one star\nFor two planets orbiting the same star, the stellar mass cancels in the ratio. Try a period ratio of eight and predict the ratio of orbital sizes before running the lab.",
+    "For a planet much lighter than its host, the cube of its orbital semimajor axis is proportional to stellar mass times the square of its period.\n\n## Hold the period fixed\nIncrease stellar mass by a factor of eight. Taking the cube root gives an orbit twice as large.\n\n## Compare planets around one star\nFor two planets orbiting the same star, the stellar mass cancels in the ratio. Try a period ratio of eight and predict the ratio of orbital sizes using the relation above.",
   ],
 ].map(([project, title, summary, body]) => ({
   id: "guide-" + project,
@@ -210,7 +210,7 @@ function cards(list, message = "No publications here yet.") {
           w,
         ) => `<article class="publication">${w.guide ? `<a class="guidePic" tabindex="-1" aria-hidden="true" href="#read/${w.id}">${cover(find(w.project))}</a>` : ""}<div class="pubMeta">${w.guide ? "Lemma guide" : userLink(w.author) + " · " + stamp(w.updated)}${w.project ? " · " + jump("project/" + w.project, projectName(find(w.project) || { title: "Project" }), "") : ""}</div>
  <a class="pubHeadline" href="#read/${esc(w.id)}"><h2>${esc(w.title)}</h2><p>${esc(w.summary || w.excerpt || "")}</p></a>
- <div class="pubMeta">${esc(fields[w.field])} · ${esc(w.kind)}${w.guide ? "" : " · v" + w.version + " · " + w.stars + " stars · " + w.replies + " replies"}${w.attachment ? " · PDF" : ""}</div></article>`,
+ <div class="pubMeta">${esc(fields[w.field])} · ${esc(w.kind)}${w.guide ? " · " + readTime(w) + saveGuide(w) : " · v" + w.version + " · " + w.stars + " stars · " + w.replies + " replies"}${w.attachment ? " · PDF" : ""}</div></article>`,
       )
       .join("") || (!loaded ? "" : empty(message))
   );
@@ -255,35 +255,41 @@ function filterLibrary(mode = "all") {
       (field === "" || w.field === Number(field)) &&
       (mode === "all" ||
         mode === w.kind ||
-        (mode === "saved" && marked("save", w.id)) ||
+        (mode === "saved" &&
+          (w.guide ? state.bookmarks?.includes(w.id) : marked("save", w.id))) ||
         (mode === "following" && marked("follow", w.author))) &&
-      [
-        w.title,
-        w.summary,
-        w.author,
-        w.kind,
-        w.excerpt,
-        find(w.project)?.title,
-        experiments[w.project]?.title,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(term),
+      matchWords(
+        [
+          w.title,
+          w.summary,
+          w.author,
+          w.kind,
+          w.excerpt,
+          find(w.project)?.title,
+          experiments[w.project]?.title,
+        ].join(" "),
+        term,
+      ),
   );
   $("#libraryList").innerHTML =
     loading() +
-    (["following", "saved"].includes(mode) && !club.me
-      ? mirror
-        ? `<a class="pill" href="${host}/#library/${mode}">Open your feed on Lemma</a>`
-        : empty("Enable browser storage to use this feed.")
-      : cards(
-          list,
-          mode === "following"
-            ? "Follow a researcher from their profile to see their work here."
-            : mode === "saved"
-              ? "Save a publication to revisit it here."
-              : "No matching publications.",
-        ));
+    (mode === "saved" && !club.me
+      ? cards(list, "Save a guide to find it here.") +
+        (mirror
+          ? `<a class="pill" href="${host}/#library/saved">View publications saved on Lemma</a>`
+          : "")
+      : mode === "following" && !club.me
+        ? mirror
+          ? `<a class="pill" href="${host}/#library/${mode}">Open your feed on Lemma</a>`
+          : empty("Enable browser storage to use this feed.")
+        : cards(
+            list,
+            mode === "following"
+              ? "Follow a researcher from their profile to see their work here."
+              : mode === "saved"
+                ? "Save a publication to revisit it here."
+                : "No matching publications.",
+          ));
 }
 function projectWorks(p, discussionOnly = false) {
   const list = publications().filter(
@@ -391,6 +397,12 @@ document.addEventListener("click", async (e) => {
 });
 function libraryBoot() {
   loadLibrary().then(() => {
+    if ($("#localWriting")) {
+      $("#localWriting").innerHTML = writerDrafts();
+      $("#books").innerHTML = notebookRows();
+      $("#compareHost").innerHTML = compareOptions();
+      bindComparison();
+    }
     if ($("#libQuery")) filterLibrary(location.hash.split("/")[1]);
     else if ($("#results")) results();
     else if (

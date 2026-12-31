@@ -13,14 +13,14 @@ const disciplines = [
     "Computer science",
     "Compare algorithms on the same inputs. Count operations and look for cases where a shortcut fails.",
     "Compare algorithms",
-    "Branches of a glacial river",
+    "Aerial view of a highway interchange",
   ],
   [
     "ai",
     "AI / ML",
     "Study what models learn, where they fail and whether published results hold on new data.",
     "Evaluate a model",
-    "Clouds spiralling over the ocean",
+    "Breaking waves seen from above",
   ],
   [
     "astronomy",
@@ -149,6 +149,7 @@ function fieldView(slug) {
     ) +
     picture(f) +
     "</div>" +
+    fieldResources(f) +
     section(
       "Projects",
       '<span class="muted">' + selected.length + " projects</span>",
@@ -320,6 +321,8 @@ function markdownBrief(p) {
       : "https://scholar.google.com/scholar?q=" + encodeURIComponent(p.title),
     "## Research plan",
     ...tasksFor(p, false).map((t, i) => i + 1 + ". " + t),
+    "## What to check",
+    qualityCheck(p),
     "## Findings\n\n",
     "## Limitations\n\n",
     "## References\n\n",
@@ -331,11 +334,18 @@ function overviewText(p) {
  <h2>Background</h2><p>${esc(summaryOf(p))}</p>
  <h2>Where to start</h2><p>${esc(p.start)}</p>
  ${p.output ? `<h2>What to share</h2><p>${esc(p.output)}</p>` : ""}
+ <h2>What to check</h2><p>${esc(qualityCheck(p))}</p>
  ${p.prompt ? `<details class="optionalCheck"><summary>Check your understanding</summary>${conceptCheck(p)}</details>` : ""}
  </article><aside>
  <h3>${p.url ? "Source" : "Literature"}</h3>
  ${p.url ? link(p.url, sourceName(p)) : ""}
  ${readingLinks(p)}
+ ${guides
+   .filter((w) => w.project === p.id)
+   .map(
+     (w) => "<h3>Short read</h3>" + jump("read/" + w.id, w.title, "textlink"),
+   )
+   .join("")}
  <h3>Project tools</h3>
  ${action("brief:" + p.id, "Download brief", "textlink")}
  ${jump(projectRoute(p.id) + "/agents", "Prepare an AI brief", "textlink")}
@@ -393,7 +403,7 @@ function projectPage(p, part = "overview") {
  ${
    selected
      ? `<p class="lead">${esc(p.question)}</p>
- <div class="actions">${jump(root + "/tasks", "Start research", "pill solid")}<button class="pill" data-act="join:${p.id}" aria-pressed="${joined}">${joined ? "Saved" : "Save project"}</button>
+ <div class="actions">${jump(root + "/tasks", engaged(p) ? "Continue research" : "Start research", "pill solid")}<button class="pill" data-act="join:${p.id}" aria-pressed="${joined}">${joined ? "Saved" : "Save project"}</button>
  ${writeLink(p.id, "Write", "Article", "textlink")}</div>
  <small id="membership" role="status">${joined ? "Saved in your notebook." : ""}</small>`
      : ""

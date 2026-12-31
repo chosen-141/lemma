@@ -35,7 +35,7 @@ function matchProjects() {
   modal(
     "Find a project",
     `<div class="matcher"><p>Choose a subject and the kind of work you want to do.</p>
- <label>Field<select id="matchField"><option value="">Any field</option>${fields.map((name, f) => `<option value="${f}" ${active === f + 1 ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+ <label>Field<select id="matchField"><option value="">Any field</option>${fields.map((name, f) => `<option value="${f}" ${(page === "home" ? focusField === f : active === f + 1) ? "selected" : ""}>${name}</option>`).join("")}</select></label>
  <label>I want to<select id="matchMode"><option value="">Any approach</option><option value="Open problem">Explore an open problem</option><option value="Data study">Analyze public data</option><option value="Replication">Reproduce a result</option><option value="Guided project">Follow a guided project</option></select></label>
  <div id="matchPick" aria-live="polite"></div>
  <button id="shuffle" class="textlink">Show another project</button></div>`,
@@ -53,7 +53,7 @@ function matchProjects() {
     $("#shuffle").hidden = items.length < 2;
     const p = items[step % items.length];
     $("#matchPick").innerHTML = p
-      ? `<a href="${destination(p.id)}">${cover(p)}<div><small>${esc(fields[p.f])} · ${formatName(p)}</small><h3>${esc(projectName(p))}</h3></div></a><p>${esc(p.question)}</p>${jump(projectRoute(p.id), "Open project", "pill solid")}`
+      ? `<a href="${destination(p.id)}">${cover(p)}<div><small>${esc(fields[p.f])} · ${formatName(p)}</small><h3>${esc(projectName(p))}</h3></div></a><p>${esc(p.question)}</p><details><summary>How to start</summary><p>${esc(p.start)}</p>${p.url ? link(p.url, sourceName(p)) : ""}</details><div class="actions">${jump(projectRoute(p.id), "Open project", "pill solid")}${savedButton(p)}<small>${1 + (step % items.length)} of ${items.length}</small></div>`
       : `<p>No matching projects in that field yet. Try a guided project.</p><button id="instead" class="pill">See research plans</button>`;
     if ($("#instead"))
       $("#instead").onclick = () => {

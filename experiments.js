@@ -160,7 +160,7 @@ function gallery(items, extra = "") {
       .map((p) => {
         const text = p.question || info(p);
         return (
-          '<a class="entry card" href="' +
+          '<div class="shelved"><a class="entry card" href="' +
           destination(p.id) +
           '"><span class="frame">' +
           cover(p) +
@@ -179,7 +179,9 @@ function gallery(items, extra = "") {
           (contributorCount(p)
             ? " · " + contributorCount(p) + " contributors"
             : "") +
-          "</span></span></a>"
+          "</span></span></a>" +
+          shelfTools(p) +
+          "</div>"
         );
       })
       .join("") +

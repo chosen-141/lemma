@@ -258,6 +258,7 @@ function render(reset = true) {
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
   startPublic();
   connectDiscovery(id, part);
+  bindDesk();
   alignProjectTabs();
   if ($("#watchForm")) cleanPage = runWatch();
   if ($("#briefproject")) bindBrief(part === "agents" ? preset : undefined);
@@ -604,7 +605,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const key = e.target.dataset.task;
   if (!key) return;
-  state.progress[key] = e.target.value;
+  if (e.target.value === "To do") delete state.progress[key];
+  else state.progress[key] = e.target.value;
   const id = location.hash.split("/")[1];
   updateProgress(find(id));
   if (!state.saved.includes(id)) state.saved.push(id);

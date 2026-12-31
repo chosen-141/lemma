@@ -97,16 +97,7 @@ function shell() {
   });
 }
 function landing() {
-  return `<section class="front">
-  <div class="welcome"><h1>Research in public.</h1>
-  <p>Lemma is a place to work together on open questions in mathematics, computer science, AI and astronomy.</p>
-  <div class="actions">${jump("projects", "Browse projects", "pill solid")}${action("match", "Help me choose", "textlink")}</div></div>
-  <figure><img src="images/horizon.webp?v=10" alt="City lights along the Gulf Coast seen from the International Space Station" fetchpriority="high"></figure>
- </section>
- <section class="curated">${section("Selected projects", jump("projects", "View all projects", "textlink"))}
- ${gallery(briefs.slice(0, 4), "picks")}</section>
- <section class="fieldIndex">${section("Browse by field")}<div class="worldFields">${disciplines.map(([slug, title], f) => `<a href="#field/${slug}">${title}<small>${projectList().filter((p) => p.f === f).length} projects</small></a>`).join("")}</div></section>
- <section class="invitation"><div><h2>What are you working on?</h2><p>Share a question and describe how someone else could help.</p></div>${writeLink("", "Propose a project", "Project", "pill")}</section>`;
+  return researchHome();
 }
 function faq() {
   return [
@@ -161,7 +152,7 @@ function palette() {
     ];
     $("#matches").innerHTML =
       things
-        .filter((v) => v.join(" ").toLowerCase().includes(term))
+        .filter((v) => matchWords(v.join(" "), term))
         .slice(0, 10)
         .map(([id, name]) => go(id, name))
         .join("") || empty("No matching pages.");
@@ -279,18 +270,18 @@ function taskBoard(p) {
  <div class="split"><h2>Research plan</h2>${action("brief:" + p.id, "Download brief", "textlink")}</div>
  ${p.url ? `<p class="planSource">Source · ${link(p.url, sourceName(p))}</p>` : ""}
  <div id="taskProgress"></div>
- <p class="muted">Your notes and progress stay in this browser.</p>
+ <p class="muted">Your notes and progress stay in this browser. <button class="textlink" data-desk="download" data-value="${p.id}">Download plan and notes ↓</button></p>
  ${tasks
    .map(
      (
        task,
        k,
-     ) => `<article class="workItem"><div class="taskText"><small>Step ${k + 1}</small><p>${esc(task)}</p></div>
+     ) => `<article class="workItem"><div class="taskText"><small>Step ${k + 1}</small><p>${esc(task)}</p>${stepEntry(p, k)}</div>
  <select data-task="${taskKey(p, k)}" aria-label="Step ${k + 1} status">${["To do", "In progress", "Done"].map((v) => `<option ${state.progress[taskKey(p, k)] === v ? "selected" : ""}>${v}</option>`).join("")}</select>
  <div class="actions">${jump("project/" + p.id + "/agents/" + taskKey(p, k), "AI brief", "textlink")}</div></article>`,
    )
    .join("")}
- <div class="actions">${action("addTask:" + p.id, "Add a step", "textlink")}${action("plan:" + p.id, "Propose a task on GitHub", "textlink")}</div></section>`;
+ <div class="planCheck"><h3>Before you share</h3><p>${esc(qualityCheck(p))}</p>${writeLink(p.id, "Write a progress update", "Update", "textlink")}</div><div class="actions">${action("addTask:" + p.id, "Add a step", "textlink")}${action("plan:" + p.id, "Propose a task on GitHub", "textlink")}</div></section>`;
 }
 function personalTask(p) {
   modal(
