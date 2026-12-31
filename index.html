@@ -9,25 +9,47 @@
       content="Explore open questions in mathematics, computer science and machine learning. Test constructions, fork research notes and investigate a shared problem each month."
     />
     <title>Lemma · Open research</title>
-    <link rel="icon" href="mark.svg?v=83f0726" />
-    <link rel="stylesheet" href="style.css?v=83f0726" />
-    <script defer src="art.js?v=83f0726"></script>
-    <script defer src="data.js?v=83f0726"></script>
-    <script defer src="app.js?v=83f0726"></script>
+    <link rel="icon" href="mark.svg?v=guide1" />
+    <link rel="stylesheet" href="style.css?v=guide1" />
+    <link rel="stylesheet" href="guide.css?v=guide1" />
+    <script defer src="art.js?v=guide1"></script>
+    <script defer src="data.js?v=guide1"></script>
+    <script defer src="guide.js?v=guide1"></script>
+    <script defer src="pages.js?v=guide1"></script>
+    <script defer src="arena.js?v=guide1"></script>
+    <script defer src="community.js?v=guide1"></script>
+    <script defer src="app.js?v=guide1"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#home"><img alt="" src="mark.svg?v=83f0726" />Lemma</a>
-        <nav aria-label="Primary">
-          <a href="#explore">Explore</a><a href="#arena">Arena</a
-          ><a href="#conjectures">Conjectures</a
-          ><a href="#collective">Collective</a>
+        <a class="brand" href="#home"
+          ><img alt="" src="mark.svg?v=guide1" />Lemma</a
+        >
+        <nav id="primary" aria-label="Primary">
+          <a href="#explore">Problems</a>
+          <a href="#arena">Grid challenge</a>
+          <a href="#collective">Monthly project</a>
+          <a href="#about">How it works</a>
         </nav>
-        <a class="book" href="#notebook">Notebook</a>
+        <a class="book" href="#notebook"
+          ><svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.45"
+          >
+            <rect x="3" y="2" width="14" height="16" rx="2" />
+            <path d="M7 2v16" /></svg
+          >Notebook</a
+        >
         <button
           class="mobile"
+          aria-controls="primary"
           aria-label="Toggle navigation"
           aria-expanded="false"
         >
@@ -49,8 +71,9 @@
       >Enable JavaScript to use the interactive research notebook.</noscript
     >
     <footer class="wrap">
-      <a href="#home" class="brand"><img src="mark.svg?v=83f0726" alt="" />Lemma</a
-      ><a href="#about">How it works</a
+      <a href="#home" class="brand"
+        ><img src="mark.svg?v=guide1" alt="" />Lemma</a
+      ><a href="#conjectures">Propose an idea</a
       ><a
         href="https://github.com/chosen-141/lemma"
         target="_blank"

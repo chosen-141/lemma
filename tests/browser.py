@@ -11,6 +11,7 @@ with sync_playwright() as p:
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.set_default_timeout(6000)
+ t.emulate_media(reduced_motion="reduce")
  t.route('https://api.github.com/**',lambda r:r.fulfill(json=data))
  base=(Path(__file__).resolve().parents[1]/'index.html').resolve().as_uri()
  t.goto(base)
@@ -46,11 +47,35 @@ with sync_playwright() as p:
  goto('arena')
  assert L('[data-act^="load:"]').count()==1
  a('point:0');a('point:9');a('point:18')
- assert L('.bad').count()==3
+ assert L('.bad').count()==3 and L('.hit line').count()==1
+ a('hint');assert L('.suggest').count()==1
  assert L('[data-act="submit"]').is_disabled()
  a('undo');a('submit');assert 'Coordinates' in L('dialog').inner_text()
  a('close');a('size:12');assert L('.board button').count()==144
  a('size:8');assert L('.board [aria-pressed=true]').count()==2
+ goto('about')
+ a('demo:10');assert 'diagonal' in L('#feedback').inner_text()
+ a('demo:3');assert L('#nextStep').is_visible()
+ goto('problem/grid')
+ a('demo:1');t.evaluate('sync()')
+ assert L('#nextStep').is_visible()
+ for id_,key in dict(sorting=1,length=1,sums=1,matrix=1,revision=0,union=1,graph=1,compute=0).items():
+  goto('problem/'+id_)
+  a(f'answer:{id_}:{1-key}')
+  assert L('#nextStep').is_hidden()
+  a(f'answer:{id_}:{key}')
+  assert L('#nextStep').is_visible()
+  a('exampleNote:'+id_);assert L('[name="title"]').input_value()
+  a('close')
+ goto('explore')
+ a("filter:1");goto("problem/grid");goto("explore")
+ assert L('[data-act="filter:1"]').get_attribute("aria-pressed")=="true"
+ L('.search input').fill('no results please')
+ a('reset');assert L('.entry').count()==10
+ goto('collective')
+ click('[data-act^="task:"]')
+ assert L('[name="title"]').input_value()=='Small case'
+ a('close')
  for width in [320,390,768,1280]:
   t.set_viewport_size({'width':width,'height':900})
   for page in ['home','explore','problem/i1','collective','arena/16','notebook','about','conjectures','problem/grid']:
