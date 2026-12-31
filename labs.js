@@ -66,9 +66,13 @@ function plot(values, label) {
   return (
     '<figure class="chart"><svg viewBox="0 0 600 150" role="img" aria-label="' +
     esc(label) +
-    '"><path d="M10 20H590 M10 77H590 M10 134H590" stroke="#d3d6da"/><polyline fill="none" stroke="#1a425f" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
+    '"><path d="M10 20H590 M10 77H590 M10 134H590" stroke="#d3d6da"/><polyline pathLength="1" fill="none" stroke="#1a425f" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
     coords +
-    '"/></svg><figcaption>' +
+    '"/></svg>' +
+    (typeof chartViewer === "function" && !label.startsWith("Step vs.")
+      ? chartViewer(values, label)
+      : "") +
+    "<figcaption>" +
     esc(label) +
     " · range " +
     count(lo) +
@@ -534,6 +538,7 @@ function bindLab(p, preset) {
   if (preset !== undefined)
     history.replaceState(null, "", "#" + projectRoute(p.id) + "/lab");
   if (previous) boxes.forEach((box, i) => (box.value = previous[i]));
+  const syncSliders = sliders(p.id, spec, boxes);
   const presets = document.querySelectorAll("[data-example]");
   presets.forEach(
     (button, i) =>
@@ -544,6 +549,7 @@ function bindLab(p, preset) {
       }),
   );
   function calculate() {
+    syncSliders();
     presets.forEach((button, i) =>
       button.setAttribute(
         "aria-pressed",
@@ -599,6 +605,7 @@ function bindLab(p, preset) {
         action("capture", "Save as draft") +
         action("permalink", "Share calculation") +
         "</div>";
+      pinComparison(p.id, spec, values, headline, boxes, calculate);
       $('[data-act="permalink"]').onclick = () =>
         modal(
           "Share calculation",

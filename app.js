@@ -212,8 +212,7 @@ function render(reset = true) {
     page = "conjectures";
   }
 
-  $("nav").classList.remove("open");
-  $(".mobile").setAttribute("aria-expanded", "false");
+  closeTools();
   shell();
   main.dataset.page = page;
   const pages = {
@@ -244,11 +243,12 @@ function render(reset = true) {
   document.title =
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
+  alignProjectTabs();
   if ($("#watchForm")) cleanPage = runWatch();
   if ($("#briefproject")) bindBrief(part === "agents" ? preset : undefined);
   if ($("#replies")) replies(id);
   if ($("#attempt")) bindContest(id);
-  if ($("#recent")) $("#recent").innerHTML = postList(writing().slice(0, 3));
+
   if ($("#sort")) {
     $("#sort").onchange = (e) => {
       sortMode = e.target.value;
@@ -259,7 +259,7 @@ function render(reset = true) {
       results();
     };
   }
-  if ($(".rail")) cleanPage = bindRail();
+  if ($(".rail")) cleanPage = interactiveGallery(bindRail());
   if ($("#lab")) bindLab(find(id), preset);
   if ($("#results")) {
     results();
@@ -281,7 +281,7 @@ function render(reset = true) {
     (card || main).focus({ preventScroll: true });
     main.classList.remove("in");
     void main.offsetWidth;
-    main.classList.add("in");
+    if (!moving) main.classList.add("in");
   }
   if (route === "new") editor();
   if (route === "create")
@@ -290,23 +290,32 @@ function render(reset = true) {
       f: Number.isInteger(+id) && fields[+id] ? +id : 0,
     });
 }
-$(".mobile").onclick = (e) =>
-  e.currentTarget.setAttribute(
-    "aria-expanded",
-    $("nav").classList.toggle("open"),
-  );
-$("nav").onclick = () => {
-  $("nav").classList.remove("open");
-  $(".mobile").setAttribute("aria-expanded", "false");
-};
+const nav = $("#primary"),
+  toolsButton = $("#toolToggle"),
+  mobileButton = $(".mobile");
+function toggleTools(button, name) {
+  const active = nav.classList.contains(name);
+  closeTools();
+  if (active) return;
+  nav.classList.add(name);
+  button.setAttribute("aria-expanded", "true");
+  if (name === "open") $("#primary .links a").focus({ preventScroll: true });
+}
+mobileButton.onclick = () => toggleTools(mobileButton, "open");
+toolsButton.onclick = () => toggleTools(toolsButton, "expanded");
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && $("nav").classList.contains("open")) {
-    $("nav").onclick();
-    $(".mobile").focus();
+  if (e.key !== "Escape" || dlg.open) return;
+  const mobile = nav.classList.contains("open");
+  if (mobile || nav.classList.contains("expanded")) {
+    closeTools();
+    (mobile ? mobileButton : toolsButton).focus();
   }
 });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("header")) $("nav").onclick();
+  if (!e.target.closest("#toolToggle,.mobile")) closeTools();
+});
+document.addEventListener("focusin", (e) => {
+  if (!e.target.closest("#primary,.mobile")) closeTools();
 });
 $("#sync").onclick = async () => {
   await sync();
@@ -330,9 +339,13 @@ document.addEventListener("click", async (e) => {
         dlg.close();
       break;
     case "mode":
-      state.day = !state.day;
+      state.theme = state.theme === "dark" ? "light" : "dark";
       save();
       shell();
+      (matchMedia("(max-width:800px)").matches
+        ? mobileButton
+        : toolsButton
+      ).focus();
       break;
     case "lookup":
       palette();
@@ -575,7 +588,7 @@ document.addEventListener("change", (e) => {
 });
 window.onhashchange = () => {
   dlg.close();
-  render();
+  navigateWithCover();
 };
 render();
 sync();

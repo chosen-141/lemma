@@ -181,7 +181,6 @@ function explore() {
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
     jump("create", "＋ Start a project", "pill solid") +
     '</div><p class="lead">Pick a question and try an experiment. No account needed.</p></div>' +
-    filters() +
     catalog()
   );
 }
@@ -253,7 +252,11 @@ function tasksFor(p, personal = true) {
 }
 function steps(p) {
   return (
-    '<section class="tasks"><h2>Ways to contribute</h2>' +
+    '<section class="tasks">' +
+    section(
+      "Ways to contribute",
+      go(projectRoute(p.id) + "/tasks", "Track tasks"),
+    ) +
     tasksFor(p)
       .map(
         (t, i) =>
@@ -366,7 +369,6 @@ function projectPage(p, part = "overview") {
             go(root + "/lab", "Open research notes") +
             "</aside>") +
         "</div>" +
-        go(root + "/tasks", "Track tasks", "pill") +
         steps(p) +
         related(p)
       : part === "tasks"

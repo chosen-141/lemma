@@ -157,7 +157,6 @@ async function sync() {
     if (find(picker.value)) bindBrief(key);
     else render(false);
   }
-  if ($("#recent")) $("#recent").innerHTML = postList(writing().slice(0, 3));
   if ($("#ranking"))
     $("#ranking").innerHTML = ranks(location.hash.split("/")[1]);
   if ($("#results")) results();

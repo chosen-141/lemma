@@ -16,9 +16,11 @@ function catalog() {
           "</span></button>",
       )
       .join("") +
-    '</div><label class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input aria-label="Search projects" type="search" placeholder="Search projects" value="' +
+    '</div><div class="searchOptions"><label class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input aria-label="Search projects" type="search" placeholder="Search projects" value="' +
     esc(query) +
-    '"></label></div><div id="results" aria-live="polite"></div>'
+    '"></label>' +
+    filters() +
+    '</div></div><div id="results" aria-live="polite"></div>'
   );
 }
 function results() {

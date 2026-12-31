@@ -33,10 +33,15 @@ const routes = {
   notebook: "Notebook",
   about: "How it works",
 };
+function closeTools() {
+  $("#primary").classList.remove("open", "expanded");
+  $("#toolToggle").setAttribute("aria-expanded", "false");
+  $(".mobile").setAttribute("aria-expanded", "false");
+}
 function shell() {
-  const home = page === "home";
-  document.body.classList.toggle("inside", !home);
-  document.body.classList.toggle("day", !!state.day);
+  const dark = state.theme === "dark";
+  document.body.classList.toggle("night", dark);
+  $('meta[name="theme-color"]').content = dark ? "#151515" : "#ffffff";
   const current =
     {
       problem: "projects",
@@ -46,77 +51,50 @@ function shell() {
       thread: "discuss",
       contest: "competitions",
     }[page] || page;
-  const items = Object.keys(routes)
-    .map(
-      (id) =>
-        `<a href="#${id}" ${id === current ? 'aria-current="page"' : ""}>${icon(id)}${routes[id]}</a>`,
-    )
-    .join("");
-  $("#side").innerHTML = items;
-  $("#primary").innerHTML = items;
-  $("#mode").innerHTML = icon("theme");
-  $("#mode").setAttribute(
-    "aria-label",
-    state.day ? "Use dark theme" : "Use light theme",
-  );
-  $("#lookup").innerHTML = icon("search") + " Search <kbd>⌘ K</kbd>";
-  $("#flash").innerHTML = jump(
-    "collective",
-    "Monthly focus  ·  " + projectName(byMonth()) + "   →",
-    "",
-  );
+  $("#toolList").innerHTML =
+    '<button id="lookup" data-act="lookup">' +
+    icon("search") +
+    "Search Lemma <kbd>" +
+    (navigator.platform.includes("Mac") ? "⌘" : "Ctrl") +
+    " K</kbd></button>" +
+    ["competitions", "agents", "discuss", "people", "results", "watch"]
+      .map((id) => `<a href="#${id}">${icon(id)}${routes[id]}</a>`)
+      .join("") +
+    '<button id="mode" data-act="mode">' +
+    icon("theme") +
+    (dark ? "Light mode" : "Dark mode") +
+    "</button>";
+  document.querySelectorAll("#primary a,.book").forEach((a) => {
+    if (a.hash === "#" + current) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
 }
 function landing() {
-  const cards = [
-    [
-      "For researchers",
-      "Take on an open problem",
-      "Pick a question, try a small case and share your approach with the team.",
-      "projects",
-      "Find a project",
-    ],
-    [
-      "For people using AI",
-      "Bring your own agent",
-      "Send a task to ChatGPT or run experiments through Codex or Claude Code.",
-      "agents",
-      "Set up an agent",
-    ],
-    [
-      "For competitors",
-      "Test your best idea",
-      "Enter a computational challenge. See your score and compare public entries.",
-      "competitions",
-      "View competitions",
-    ],
-  ];
-  return `<section class="opening"><div><div class="ribbon">${["Mathematics", "Computer science", "AI / ML", "Astronomy"].map((v, i) => jump(fieldRoute(i), v, "")).join("")}</div>
- <h1>Researchers and<br> AI agents, together<br><em>on open problems.</em></h1><p>Work on an unsolved question, check a result or start a research project of your own.</p>
- <div class="actions">${go("projects", "Browse projects", "pill solid")}<a class="pill" href="#watch">${icon("watch")} Watch Collatz</a></div></div>
- <img fetchpriority="high" src="images/orbit.webp" width="1536" height="1024" alt="Researchers and small robots assembling a model of planetary orbits"></section>
- <div class="ways">${cards.map(([tag, h, p, url, cta]) => `<a href="#${url}"><small>${tag}</small><h3>${h}</h3><p>${p}</p><span class="pill">${cta} ${forward}</span></a>`).join("")}</div>
- <dl class="numbers">${[
-   [collectionOrder.length, "Starter projects", "projects"],
+  return `<section class="planet"><div><h1>Solve open problems<br>together.</h1>
+ <p>Pick a question in mathematics, computer science, AI or astronomy. Try an experiment and share what you find.</p>
+ <div class="actions">${go("projects", "Explore projects", "pill sun")}<button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button></div></div></section>
+ ${featuredRail()}
+ <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
+ <section class="shelf takePart">${section("Get involved", go("about", "How it works"))}
+ <div class="pathList">${[
+   ["competitions", "Competitions", "Enter a challenge and compare scores."],
    [
-     collectionOrder.reduce((n, id) => n + tasksFor(find(id), false).length, 0),
-     "Research tasks",
-     "projects",
+     "agents",
+     "Bring your own AI",
+     "Prepare a task for ChatGPT or connect a local agent.",
    ],
-   [disciplines.length, "Research fields", "fields"],
-   [Object.keys(contests).length, "Open competitions", "competitions"],
+   ["discuss", "Discussion", "Ask a question or build on someone’s work."],
+   [
+     "watch",
+     "Watch Collatz",
+     "Follow a number through the conjecture, step by step.",
+   ],
  ]
    .map(
-     ([n, label, id]) =>
-       `<div><dt>${jump(id, label, "")}</dt><dd>${n}</dd></div>`,
+     ([id, h, t]) => `<a href="#${id}"><h3>${h}</h3><p>${t}</p>${forward}</a>`,
    )
-   .join("")}</dl>
- ${featuredRail()}
- <section class="shelf setupHome"><div><h2>Connect your agent</h2><p>Give your agent the same experiments you can run here. You decide what to publish.</p>${go("agents", "Setup guide")}</div>${connections()}</section>
- <section class="shelf">${section("Research fields", go("fields", "View all"))}${fieldsView()}</section>
- <section class="shelf">${section("Open competitions", go("competitions", "View all"))}${contestLinks()}</section>
- <section class="shelf">${section("Join the conversation", go("discuss", "Discuss"))}<div id="recent"></div></section>
- <section class="shelf"><h2>Frequently asked questions</h2>${faq()}</section>
- <section class="invitation"><div><h2>Have your own question?</h2><p>Describe the problem and invite others to investigate.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
+   .join("")}</div></section>
+ <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
 }
 function faq() {
   return [
@@ -169,7 +147,26 @@ function palette() {
         .join("") || empty("No matching pages.");
   };
   box.onkeydown = (e) => {
-    if (e.key === "Enter") $("#matches a")?.click();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dlg.close();
+      return;
+    }
+    const links = Array.from(document.querySelectorAll("#matches a"));
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const old = links.findIndex((a) => a.hasAttribute("data-picked"));
+      const n =
+        old === -1
+          ? e.key === "ArrowDown"
+            ? 0
+            : links.length - 1
+          : (old + (e.key === "ArrowDown" ? 1 : -1) + links.length) %
+            links.length;
+      links.forEach((a, i) => a.toggleAttribute("data-picked", n === i));
+      links[n]?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter")
+      ($("#matches [data-picked]") || links[0])?.click();
   };
   box.oninput();
   box.focus();
@@ -177,6 +174,7 @@ function palette() {
 document.addEventListener("keydown", (e) => {
   if (!dlg.open && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
+    closeTools();
     palette();
   }
 });
