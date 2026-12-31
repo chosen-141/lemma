@@ -36,7 +36,7 @@ const additions = [
     0,
     "The Collatz conjecture",
     "Number theory",
-    "Does every positive integer reach 1 if you keep halving even numbers and tripling odd numbers then adding one?",
+    "Does every positive integer reach 1 if you keep halving even numbers and replacing each odd number with three times its value plus one?",
     "A long trajectory can climb far above its starting value before falling. Checking any finite range still leaves infinitely many other starting values.",
     "Compare neighboring starting numbers. Find a pair whose trajectories merge and explain why the remaining steps must be identical.",
     "https://oeis.org/A006577",
@@ -77,19 +77,11 @@ for (const [id, f, title, topic, question, context, start, url] of additions) {
 }
 const featured = ["sums", "sorting", "revision", "transit"];
 const projectList = () => [
-  ...featured.map(find),
-  ...problems.filter((p) => p.id !== "grid" && !featured.includes(p.id)),
+  ...collectionOrder.map(find),
   ...posts.filter((d) => d.kind === "Project" || d.kind === "Conjecture"),
 ];
-const shortTitle = {
-  length: "Counting beyond training",
-  compute: "A budget for reasoning",
-  revision: "When does revision help?",
-  union: "The union-closed sets conjecture",
-  graph: "Recognizing identical networks",
-};
 const info = (p) => examples[p.id]?.plain || p.question;
-const projectName = (p) => shortTitle[p.id] || p.title;
+const projectName = (p) => experiments[p.id]?.title || p.title;
 const projectRoute = (id) => "project/" + id;
 const fieldRoute = (f) => "field/" + disciplines[f][0];
 const destination = (id) => "#" + projectRoute(id);
@@ -125,11 +117,11 @@ function fieldsView() {
 }
 function home() {
   return `<section class="planet"><div><h1>Solve open problems<br>together.</h1>
- <p>Explore questions in mathematics, computer science, AI and astronomy. Try an experiment and share what you find.</p>
- ${go("projects", "Explore projects", "pill sun")}</div></section>
+ <p>Pick a question in mathematics, computer science, AI or astronomy. Try an experiment and share what you find.</p>
+ <div class="actions">${go("projects", "Explore projects", "pill sun")}<button class="surprise" data-act="surprise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>Surprise me</button></div></div></section>
+ ${featuredRail()}
  <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
- <section class="shelf">${section("Featured projects", go("projects", "All projects"))}${featured.map((id) => entry(find(id))).join("")}</section>
- <section class="invitation"><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p>${go("create", "Start a project", "pill solid")}</section>`;
+ <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
 }
 function directory() {
   return (
@@ -167,7 +159,7 @@ function fieldView(slug) {
       "Projects",
       '<span class="muted">' + selected.length + " projects</span>",
     ) +
-    selected.map(entry).join("")
+    gallery(selected)
   );
 }
 function entry(p) {
@@ -194,7 +186,7 @@ function explore() {
   return (
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
     jump("create", "＋ Start a project", "pill solid") +
-    '</div><p class="lead">Choose a question. Try a tool, join the project or build on a researcher’s notes.</p></div>' +
+    '</div><p class="lead">Pick a question and try an experiment. No account needed.</p></div>' +
     catalog()
   );
 }
@@ -228,13 +220,13 @@ function collective() {
           timeZone: "UTC",
         }),
       projectName(p),
-      info(p),
+      experiments[p.id].hook,
       '<div class="actions">' +
         go(projectRoute(p.id), "Open project", "pill solid") +
         jump(projectRoute(p.id) + "/lab", "Try the tool", "light pill") +
         "</div>",
     ) +
-    picture(p.f) +
+    cover(p) +
     "</div>" +
     steps(p) +
     discussion(p)
@@ -310,21 +302,19 @@ function projectPage(p, part = "overview") {
     "</div><h1>" +
     esc(projectName(p)) +
     '</h1><p class="lead">' +
-    esc(info(p)) +
+    esc(experiments[p.id]?.hook || info(p)) +
     '</p><div class="actions">' +
-    action(
-      "join:" + p.id,
-      joined ? "✓ Joined" : "Join project",
-      joined ? "pill" : "pill solid",
-    ) +
-    action("write:" + p.id, "Write a note") +
-    action("copy", "Copy link", "textlink") +
+    (lab
+      ? go(root + "/lab", "Try experiment", "pill solid")
+      : action("write:" + p.id, "Write a note", "pill solid")) +
+    action("join:" + p.id, joined ? "✓ Joined" : "Join project", "pill") +
+    '<button class="circleLink" data-act="copy" title="Copy project link" aria-label="Copy project link"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m10 13 4-4m-5 6 6-6m-3-3 2-2a4.25 4.25 0 0 1 6 6l-3.5 3.5a4.25 4.25 0 0 1-6 0m1.5 4.5-2 2a4.25 4.25 0 0 1-6-6l3.5-3.5a4.25 4.25 0 0 1 6 0"/></svg></button>' +
     '</div><small id="membership">' +
     (joined
       ? "In your notebook. Choose Joined to leave."
       : "Joining adds this project to your notebook on this device.") +
     "</small></div>" +
-    picture(p.f) +
+    cover(p) +
     "</div>" +
     '<nav class="projectTabs" aria-label="Project sections">' +
     tabs
@@ -344,7 +334,7 @@ function projectPage(p, part = "overview") {
     "</nav>" +
     (part === "overview"
       ? '<div class="overview"><article><h2>What we’re investigating</h2><p>' +
-        (examples[p.id] ? esc(p.question) + "</p><p>" : "") +
+        (lab ? esc(p.question) + "</p><p>" : "") +
         esc(p.context) +
         "</p><p>" +
         esc(p.start) +
@@ -353,17 +343,15 @@ function projectPage(p, part = "overview") {
           p.url,
           communityProject ? "Read original post" : "Background reading",
         ) +
-        "</article><aside><h3>" +
-        esc(lab?.title || "Add your first note") +
-        "</h3><p>" +
-        esc(
-          lab?.subtitle ||
-            "Describe a first step, a test or an observation for other contributors.",
-        ) +
-        "</p>" +
-        go(root + "/lab", lab ? "Open workspace" : "Open research notes") +
-        "</aside></div>" +
-        steps(p)
+        "</article>" +
+        (lab
+          ? sampler(p)
+          : "<aside><h3>Share a first step</h3><p>Describe a test or an observation for other contributors.</p>" +
+            go(root + "/lab", "Open research notes") +
+            "</aside>") +
+        "</div>" +
+        steps(p) +
+        related(p)
       : part === "discussion"
         ? discussion(p)
         : (lab ? workspace(p) : '<p class="lead">' + esc(info(p)) + "</p>") +
@@ -426,6 +414,6 @@ function about() {
           "</div></div>",
       )
       .join("") +
-    '<p class="muted">The Earth and landscape illustrations are AI-generated. They are decorative and are separate from research data.</p></div>'
+    '<p class="muted">The project covers and landscapes are AI-generated illustrations. The workspace examples use illustrative inputs. Cite your data sources when sharing results.</p></div>'
   );
 }

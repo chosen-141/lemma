@@ -134,7 +134,12 @@ async function sync() {
     ].includes(page)
   ) {
     const focused = document.activeElement?.dataset?.act;
+    const selected = document
+      .querySelector(".sampler [aria-pressed=true]")
+      ?.dataset.act.split(":");
     render(false);
+    if (selected && document.querySelector(".sampler"))
+      selectSample(selected[1], Number(selected[2]));
 
     if (focused)
       Array.from(main.querySelectorAll("[data-act]"))

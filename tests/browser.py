@@ -25,6 +25,39 @@ with sync_playwright() as p:
  assert 'Grid challenge' not in L('body').inner_text()
  assert L('.worldFields a').count()==4
  assert t.evaluate("projectList().filter(p=>!p.kind).length")==12
+ assert L('.rail .card').count()==12
+ a('slide:next')
+ t.wait_for_function("document.querySelector('.rail').scrollLeft>10")
+ click('.rail a[href="#project/collatz"]')
+ L('.sampler').wait_for()
+ t.go_back()
+ t.wait_for_function("document.querySelector('.rail')?.scrollLeft>10")
+ a('slide:prev')
+ t.wait_for_function("document.querySelector('.rail').scrollLeft<2")
+ a('surprise')
+ t.wait_for_function("page==='project'")
+ assert L('.sampler').count()==1
+ for slug in t.evaluate('collectionOrder'):
+  goto('project/'+slug)
+  assert L('.projectHead .cover').is_visible()
+  assert L('.related .card').count()==2
+  assert L('.switches button').count()==2
+  first_result=L('#sampleResult h3').inner_text()
+  a(f'sample:{slug}:1')
+  second_result=L('#sampleResult h3').inner_text()
+  assert first_result!=second_result,(slug,first_result,second_result)
+  t.evaluate('sync()')
+  assert L('#sampleResult h3').inner_text()==second_result
+  assert L('.projectHead .solid').get_attribute('href')==f'#project/{slug}/lab/1'
+  click('.editSample')
+  L('#lab').wait_for()
+  assert L('.output h3').inner_text()==second_result
+  assert L('[data-example="1"]').get_attribute("aria-pressed")=='true'
+  click('[data-example="0"]')
+  assert L('.output h3').inner_text()==first_result
+  assert L('.output :is(.bars,.networks,.chart)').count()==1
+ t.reload()
+ t.wait_for_function('!busy')
  for f in ['math','cs','ai','astronomy']:
   goto('field/'+f)
   assert L('.entry').count()==(5 if f=='math' else 3)
@@ -99,7 +132,7 @@ with sync_playwright() as p:
  a('undo');a('submit');assert 'Coordinates' in L('dialog').inner_text();a('close')
  for width in [320,390,768,1280]:
   t.set_viewport_size({'width':width,'height':900})
-  for page in ['home','projects','field/astronomy','field/cs','fields','problem/i1','collective','arena/16','notebook','about','conjectures','project/transit','project/transit/lab','project/sums/discussion','project/graph/lab','project/revision/lab','project/i6/lab']:
+  for page in ['home','projects','field/astronomy','field/cs','fields','problem/i1','collective','arena/16','notebook','about','conjectures','project/transit','project/sums','project/graph','project/compute','project/union','project/transit/lab','project/sums/discussion','project/graph/lab','project/revision/lab','project/i6/lab']:
    goto(page)
    assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,page)
    if width==390 and page=='home':
