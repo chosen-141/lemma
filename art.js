@@ -104,15 +104,22 @@ function sculpture() {
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  let visible = true;
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    cancelAnimationFrame(frame);
+    if (visible && running) frame = requestAnimationFrame(tick);
+  });
+  visibility.observe(canvas);
   function tick(now) {
     if (now - last > 40) {
-      if (running && !drag && canvas.getBoundingClientRect().bottom > 0) {
+      if (running && !drag && visible) {
         time += Math.min(80, now - last) / 1000;
         draw();
       }
       last = now;
     }
-    if (running) frame = requestAnimationFrame(tick);
+    if (running && visible) frame = requestAnimationFrame(tick);
   }
   function controls() {
     document.querySelector("#fig").textContent = names[index];
@@ -121,13 +128,16 @@ function sculpture() {
       names[index] + ". Drag to turn, or use the figure controls.",
     );
     const pause = document.querySelector("#pause");
-    pause.textContent = running ? "Ⅱ" : "▶";
+    pause.innerHTML =
+      '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' +
+      (running ? "M4 2h2v12H4zM10 2h2v12h-2z" : "M3 2v12l11-6z") +
+      '"/></svg>';
     pause.setAttribute(
       "aria-label",
       running ? "Pause animation" : "Play animation",
     );
     cancelAnimationFrame(frame);
-    if (running) frame = requestAnimationFrame(tick);
+    if (running && visible) frame = requestAnimationFrame(tick);
   }
   document.querySelector("#pause").onclick = () => {
     running = !running;
@@ -157,6 +167,7 @@ function sculpture() {
   controls();
   return () => {
     observer.disconnect();
+    visibility.disconnect();
     cancelAnimationFrame(frame);
   };
 }
