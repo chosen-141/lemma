@@ -70,7 +70,13 @@ const labs = {
         for (const [v, g] of [...sums]) {
           const next = g === "∅" ? String(x) : g + " + " + x;
           if (sums.has(x + v))
-            collision ??= sums.get(x + v) + " = " + next + " = " + (x + v);
+            collision ??=
+              sums.get(x + v) +
+              " and " +
+              (next.includes("+") ? next : "the single weight " + next) +
+              " both give " +
+              (x + v) +
+              ".";
           else sums.set(x + v, next);
         }
       return [
@@ -82,6 +88,10 @@ const labs = {
             " groups have different sums. Largest member is " +
             Math.max(...a) +
             ".",
+        bars([
+          ["Distinct sums", sums.size],
+          ["Possible groups", 2 ** a.length],
+        ]),
       ];
     },
   ),
@@ -149,6 +159,10 @@ const labs = {
         family.size + " sets after closure",
         pairs.map(([x, v]) => x + " in " + v + "/" + family.size).join(" · ") +
           ". Each group of letters represents a set.",
+        bars(
+          pairs.map(([x, v]) => [x, v, pct(v / family.size)]),
+          family.size,
+        ),
       ];
     },
   ),
@@ -195,6 +209,10 @@ const labs = {
           mer +
           ". Sorted list: " +
           b.join(", "),
+        bars([
+          ["Insertion sort", ins],
+          ["Merge sort", mer],
+        ]),
       ];
     },
   ),
@@ -251,6 +269,10 @@ const labs = {
           ". B degrees: " +
           y +
           ". Matching counts alone cannot establish isomorphism.",
+        new Set(a.replace(/[ ,]/g, "").toLowerCase()).size <= 12 &&
+        new Set(b.replace(/[ ,]/g, "").toLowerCase()).size <= 12
+          ? networkPair(a, b)
+          : "",
       ];
     },
   ),
@@ -406,7 +428,7 @@ const labs = {
       "JD " + (epoch + period * k).toFixed(6),
       "Timing uncertainty from the period alone is ±" +
         count((err * k) / 60) +
-        " minutes. This is a midpoint, not the full observing window.",
+        " minutes. This gives the center of the event. The full observing window also depends on its duration.",
     ],
   ),
   orbits: lab(
@@ -435,7 +457,18 @@ function workspace(p) {
     spec.title +
     "</h2><p>" +
     spec.subtitle +
-    '</p></div><form id="lab">' +
+    '</p><div class="switches">' +
+    experiments[p.id].choices
+      .map(
+        ([name], i) =>
+          '<button type="button" data-example="' +
+          i +
+          '">' +
+          esc(name) +
+          "</button>",
+      )
+      .join("") +
+    '</div></div><form id="lab">' +
     spec.inputs
       .map(
         ({ label, value, min, max, step }, i) =>
@@ -461,13 +494,36 @@ function workspace(p) {
     '<div class="actions"><button class="pill solid">Calculate</button><button type="reset" class="textlink">Reset</button></div></form><div class="output" aria-live="polite"></div></section>'
   );
 }
-function bindLab(p) {
+function bindLab(p, preset) {
   const spec = labs[p.id],
     form = $("#lab");
   const boxes = Array.from(form.querySelectorAll("input"));
-  const previous = workingInputs.get(p.id);
+  const chosen = experiments[p.id].choices[preset];
+  const previous = Array.isArray(chosen) ? chosen[1] : workingInputs.get(p.id);
+  if (preset !== undefined)
+    history.replaceState(null, "", "#" + projectRoute(p.id) + "/lab");
   if (previous) boxes.forEach((box, i) => (box.value = previous[i]));
+  const presets = document.querySelectorAll("[data-example]");
+  presets.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        const [, values] = experiments[p.id].choices[i];
+        boxes.forEach((box, j) => (box.value = values[j]));
+        calculate();
+      }),
+  );
   function calculate() {
+    presets.forEach((button, i) =>
+      button.setAttribute(
+        "aria-pressed",
+        String(
+          experiments[p.id].choices[i][1].every(
+            (value, j) => String(value) === boxes[j].value,
+          ),
+        ),
+      ),
+    );
+
     workingInputs.set(
       p.id,
       boxes.map((box) => box.value),
@@ -504,7 +560,7 @@ function bindLab(p) {
         '<div class="tag">Result</div><h3>' +
         esc(headline) +
         "</h3>" +
-        chart +
+        (chart || comparison(p.id, values)) +
         "<p>" +
         esc(detail) +
         "</p>" +
@@ -517,6 +573,8 @@ function bindLab(p) {
   form.onsubmit = (e) => {
     e.preventDefault();
     calculate();
+    if (form.checkValidity() && matchMedia("(max-width:760px)").matches)
+      $(".output").scrollIntoView({ block: "nearest" });
   };
   form.onreset = () =>
     requestAnimationFrame(() => {

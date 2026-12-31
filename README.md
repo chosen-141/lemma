@@ -2,6 +2,8 @@
 
 [Open Lemma](https://chosen-141.github.io/lemma/) to explore research projects in mathematics, computer science, AI/ML and astronomy. Each starter project has a question, background reading, a workspace, contribution tasks and a public notes section. Check the literature before claiming novelty. Credit earlier work and describe any AI assistance.
 
+The [project gallery](https://chosen-141.github.io/lemma/#projects) puts a short experiment on every starter project. Switch between two examples, then use **Edit these inputs** to continue in the workspace. The cover images are AI-generated illustrations and the charts use the inputs shown.
+
 ## Run locally
 
 Open index.html or run `python3 -m http.server 8080` from this directory. This is a static app with relative URLs and hash navigation. There is no build step. Keep main and the GitHub Pages branch gh-pages in sync. Change the asset version in index.html on each release.
@@ -27,8 +29,8 @@ These are starting points for investigations. The tools run locally. AI workspac
 
 ## Implementation
 
-The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation.
+experiments.js defines the gallery, teaser questions, cover positions and paired examples. Each example calls the corresponding workspace function. The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation.
 
 ## Tests
 
-Install Python Playwright and Chromium, then run `python3 tests/browser.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.
+Install Python Playwright and Chromium, then run `python3 tests/browser.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve previews and workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.

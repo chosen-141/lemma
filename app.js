@@ -176,8 +176,11 @@ function editor(seed = {}) {
     else location.hash = "notebook";
   };
 }
+let cleanPage;
 function render(reset = true) {
-  const [route, id, part] = location.hash.slice(1).split("/");
+  cleanPage?.();
+  cleanPage = null;
+  const [route, id, part, preset] = location.hash.slice(1).split("/");
   page = route || "home";
   if (page === "create") {
     history.replaceState(null, "", "#projects");
@@ -224,7 +227,8 @@ function render(reset = true) {
   document.title =
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
-  if ($("#lab")) bindLab(find(id));
+  if ($(".rail")) cleanPage = bindRail();
+  if ($("#lab")) bindLab(find(id), preset);
   if ($("#results")) {
     results();
     $(".search input").oninput = (e) => {
@@ -234,8 +238,15 @@ function render(reset = true) {
   }
   if (page === "arena") paint();
   if (reset) {
-    window.scrollTo(0, 0);
-    main.focus({ preventScroll: true });
+    const spot = history.state?.gallery;
+    const card =
+      spot &&
+      Array.from(main.querySelectorAll(".card")).find(
+        (a) => a.hash === spot.hash,
+      );
+    if (card && $(".rail")) $(".rail").scrollLeft = spot.left;
+    window.scrollTo(0, card ? spot.top : 0);
+    (card || main).focus({ preventScroll: true });
     main.classList.remove("in");
     void main.offsetWidth;
     main.classList.add("in");
@@ -285,6 +296,14 @@ document.addEventListener("click", async (e) => {
       if (dlg.dispatchEvent(new Event("cancel", { cancelable: true })))
         dlg.close();
       break;
+    case "surprise":
+      location.hash = projectRoute(
+        collectionOrder[Math.floor(Math.random() * collectionOrder.length)],
+      );
+      break;
+    case "sample":
+      selectSample(id, +k);
+      break;
     case "capture":
       if (labReport) editor(labReport);
       break;
@@ -295,7 +314,7 @@ document.addEventListener("click", async (e) => {
         : state.saved.filter((x) => x !== id);
       save(joined ? "Joined in your notebook" : "Left project");
       b.textContent = joined ? "✓ Joined" : "Join project";
-      b.classList.toggle("solid", !joined);
+
       $("#membership").textContent = joined
         ? "In your notebook. Choose Joined to leave."
         : "Joining adds this project to your notebook on this device.";
@@ -444,6 +463,24 @@ document.addEventListener("click", async (e) => {
         });
       break;
   }
+});
+// Back should return a reader to the same card in the gallery.
+history.scrollRestoration = "manual";
+document.addEventListener("click", (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+    return;
+  const card = e.target.closest(".card");
+  if (!card) return;
+  history.replaceState(
+    {
+      gallery: {
+        hash: card.hash,
+        top: window.scrollY,
+        left: $(".rail")?.scrollLeft || 0,
+      },
+    },
+    "",
+  );
 });
 window.onhashchange = () => {
   dlg.close();

@@ -28,6 +28,8 @@ function results() {
       [
         p.title,
         projectName(p),
+        experiments[p.id]?.hook,
+        experiments[p.id]?.prompt,
         labs[p.id]?.title,
         p.question,
         p.topic,
@@ -39,9 +41,9 @@ function results() {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  $("#results").innerHTML =
-    list.map(entry).join("") ||
-    empty("No results for this search and subject.") +
+  $("#results").innerHTML = list.length
+    ? gallery(list)
+    : empty("No results for this search and subject.") +
       action("reset", "Clear filters");
 }
 function note(d) {
