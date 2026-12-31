@@ -1,0 +1,403 @@
+/* A publication is a reading column. Its tools follow the same baseline as the catalogue. */
+#identity {
+  margin-right: 18px;
+  font-size: 14px;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+img.study {
+  width: 100%;
+  object-fit: cover;
+  transition: scale 0.7s;
+}
+.card:hover img.study {
+  scale: 1.05;
+}
+.stream {
+  max-width: 840px;
+  margin: 48px auto 0;
+  font-size: 16px;
+}
+.stream.narrow {
+  max-width: 620px;
+}
+.stream h1 {
+  letter-spacing: -0.055em;
+}
+.stream > .split,
+.projectWorks > .split {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.stream .actions,
+.projectWorks .actions {
+  margin: 0;
+  gap: 17px;
+  flex-wrap: wrap;
+}
+.stream > .lead + .actions,
+.stream form > .actions,
+.stream > .route,
+.stream form + .route,
+.stream .lead + .pubMeta {
+  margin-top: 24px;
+}
+.stream :is(input, select, textarea) {
+  color: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+.stream select {
+  background: var(--paper);
+  padding: 10px 5px;
+}
+.subNav,
+.libSearch,
+.pubMeta,
+.profileRow,
+.writeTools,
+.picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.subNav {
+  font-size: 15px;
+  gap: 20px;
+  padding-top: 36px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+.subNav a {
+  padding: 12px 0;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+}
+.subNav a[aria-current],
+.subNav a:hover {
+  color: var(--ink);
+  border-color: currentColor;
+}
+.libSearch {
+  margin: 14px 0 0;
+  font-size: 15px;
+  justify-content: space-between;
+}
+.libSearch input {
+  background: var(--wash);
+  padding: 13px 17px;
+  border-radius: 30px;
+  flex: 1;
+}
+.publication {
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.pubMeta {
+  font-size: 14px;
+  color: var(--dim);
+  gap: 5px;
+  line-height: 1.5;
+}
+.handle {
+  color: var(--ink);
+}
+.handle:hover,
+.profileRow a:hover,
+.pubMeta a:hover,
+.warning a,
+.warning button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pubHeadline {
+  display: block;
+  padding: 12px 0 15px;
+}
+.pubHeadline h2 {
+  font: 400 clamp(25px, 2.4vw, 35px)/1.16 var(--sans);
+  letter-spacing: -0.04em;
+  transition: transform 0.3s;
+}
+.pubHeadline:hover h2 {
+  transform: translateX(3px);
+}
+.pubHeadline p,
+.profileRow p {
+  font-size: 16px;
+  color: var(--dim);
+  margin-top: 9px;
+  line-height: 1.55;
+}
+.profileRow {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+}
+.profileRow > div {
+  flex: 1;
+  min-width: 155px;
+  overflow-wrap: anywhere;
+}
+.profileRow a {
+  font-size: 18px;
+}
+.profiles {
+  margin: 20px 0;
+}
+.stream > .split:first-child .back {
+  margin: 0;
+}
+.reader > .pubMeta {
+  margin: 54px 0 0;
+}
+.manuscript {
+  font:
+    400 clamp(18px, 1.6vw, 21px)/1.68 Georgia,
+    serif;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  margin: 23px 0 46px;
+}
+.manuscript h1,
+.paperTitle {
+  font: 400 clamp(35px, 4.3vw, 60px)/1.07 var(--sans);
+  letter-spacing: -0.055em;
+}
+.manuscript h2 {
+  margin: 1.5em 0 0.6em;
+  font-weight: 500;
+}
+.manuscript p,
+.responses article p {
+  white-space: pre-wrap;
+  margin: 1em 0;
+}
+.manuscript .abstract {
+  font: 400 1.16em/1.46 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--dim);
+  margin-bottom: 34px;
+}
+.manuscript pre {
+  font: 15px/1.65 var(--mono);
+  background: var(--wash);
+  overflow: auto;
+  white-space: pre;
+  padding: 20px;
+}
+.manuscript blockquote {
+  margin: 1.5em 0;
+  border-left: 2px solid var(--ink);
+  padding-left: 18px;
+}
+.mark[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.responses,
+.writerDrafts {
+  padding: 28px 0;
+  margin: 42px 0 22px;
+  border-top: 1px solid var(--line);
+}
+.responses article {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.responses article p {
+  font-size: 17px;
+}
+.responses textarea {
+  margin: 18px 0;
+  min-height: 96px;
+}
+.responses > .pill {
+  margin-top: 14px;
+}
+.picker {
+  margin: 28px 0;
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1.2fr;
+  gap: 16px;
+}
+.picker label {
+  font-size: 14px;
+  color: var(--dim);
+  min-width: 0;
+}
+.picker select {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 16px;
+  width: 100%;
+  padding: 12px 0;
+}
+.picker select:disabled {
+  opacity: 0.75;
+}
+.writer #compose :is(.paperTitle, textarea) {
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  resize: vertical;
+  outline-offset: 4px;
+}
+.writer textarea[name="summary"] {
+  font: 400 21px/1.4 var(--sans);
+  letter-spacing: -0.02em;
+  min-height: 72px;
+}
+.writer textarea[name="body"] {
+  font:
+    19px/1.65 Georgia,
+    serif;
+  min-height: 335px;
+}
+.writer textarea.codeInput {
+  font: 15px/1.6 var(--mono);
+}
+.writeTools {
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  padding: 12px 0;
+  gap: 18px;
+  margin: 15px 0;
+}
+#preview {
+  margin-left: auto;
+}
+.writerDrafts .split {
+  margin: 18px 0;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#compose .split,
+#draftState,
+.writeTools,
+.writerDrafts button,
+.stream small {
+  color: var(--dim);
+  font-size: 14px;
+}
+.writerDrafts .route {
+  font-size: 16px;
+}
+#compose [hidden] {
+  display: none;
+}
+.warning,
+[role="alert"] {
+  color: #ac4429;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.night .warning,
+.night [role="alert"] {
+  color: #fbab8b;
+}
+.review {
+  padding: 15px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  max-height: 42vh;
+  overflow: auto;
+}
+.review h1 {
+  font-size: 29px;
+}
+.review .manuscript {
+  font-size: 17px;
+}
+.projectWorks {
+  max-width: 850px;
+  margin: 0 auto 50px;
+}
+.projectWorks .empty {
+  margin: 30px 0;
+}
+.profiles:not(:empty) + .empty {
+  display: none;
+}
+main[data-page="discuss"] > h2 {
+  margin-top: 48px;
+}
+@media (max-width: 1090px) {
+  #primary .links {
+    gap: 18px;
+  }
+  #identity {
+    max-width: 65px;
+    margin-right: 10px;
+  }
+  #primary {
+    margin-right: 7px;
+  }
+}
+@media (min-width: 801px) and (max-width: 942px) {
+  #identity {
+    display: none;
+  }
+  #primary .links {
+    gap: 13px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 800px) {
+  #identity {
+    display: none;
+  }
+  .stream {
+    margin-top: 23px;
+  }
+  .stream .split {
+    gap: 10px;
+  }
+  .stream .actions,
+  .projectWorks .actions {
+    gap: 12px;
+  }
+  .subNav {
+    padding-top: 20px;
+  }
+  .picker {
+    grid-template-columns: 1fr 1fr;
+  }
+  .picker label:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .writeTools {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .libSearch input {
+    flex-basis: 100%;
+  }
+  .libSearch {
+    gap: 4px;
+  }
+  .reader > .pubMeta {
+    margin-top: 28px;
+  }
+  .projectWorks .actions {
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  img.study {
+    transition: none;
+  }
+}

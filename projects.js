@@ -78,6 +78,8 @@ for (const [id, f, title, topic, question, context, start, url] of additions) {
 const featured = ["sums", "sorting", "revision", "transit"];
 const projectList = () => [
   ...collectionOrder.map(find),
+  ...prompts,
+  ...libraryProjects(),
   ...posts.filter(
     (d) => !d.closed && (d.kind === "Project" || d.kind === "Conjecture"),
   ),
@@ -179,8 +181,8 @@ function entry(p) {
 function explore() {
   return (
     '<div class="intro index-intro"><div class="split"><h1>Projects</h1>' +
-    jump("create", "＋ Start a project", "pill solid") +
-    '</div><p class="lead">Pick a question and try an experiment. No account needed.</p></div>' +
+    writeLink("", "Start a project", "Project") +
+    '</div><p class="lead">60 starting points across four fields. Explore an investigation or try one of 12 interactive labs.</p></div>' +
     catalog()
   );
 }
@@ -239,10 +241,12 @@ function taskKey(p, i) {
   );
 }
 function tasksFor(p, personal = true) {
-  const tasks = labs[p.id]?.tasks || [
-    "Try a small case and explain what you learned.",
-    "Find a related study and describe how it changes the question.",
-  ];
+  const tasks = p.prompt
+    ? [p.start, p.next]
+    : labs[p.id]?.tasks || [
+        "Try a small case and explain what you learned.",
+        "Find a related study and describe how it changes the question.",
+      ];
   return [
     ...tasks,
     "Check a result independently. Explain what you reproduced or where your answer differs.",
@@ -277,6 +281,7 @@ function discussion(p) {
     (d) => d.root === p.id && !["Entry", "Member"].includes(d.kind),
   );
   return (
+    projectWorks(p, true) +
     '<div class="thread">' +
     action("write:" + p.id, "Write a note", "pill solid") +
     community(
@@ -301,6 +306,7 @@ function projectPage(p, part = "overview") {
   const tabs = [
     ["overview", "Overview"],
     ["lab", lab ? "Workspace" : "Research notes"],
+    ["publications", "Publications"],
     ["tasks", "Tasks"],
     ["discussion", "Discussion"],
     ["team", "Team"],
@@ -325,7 +331,8 @@ function projectPage(p, part = "overview") {
     '</p><div class="actions">' +
     (lab
       ? go(root + "/lab", "Try experiment", "pill solid")
-      : action("write:" + p.id, "Write a note", "pill solid")) +
+      : writeLink(p.id, "Write")) +
+    (lab ? writeLink(p.id, "Write", "Article", "pill") : "") +
     action("join:" + p.id, joined ? "✓ Joined" : "Join project", "pill") +
     '<button class="circleLink" data-act="copy" title="Copy project link" aria-label="Copy project link"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m10 13 4-4m-5 6 6-6m-3-3 2-2a4.25 4.25 0 0 1 6 6l-3.5 3.5a4.25 4.25 0 0 1-6 0m1.5 4.5-2 2a4.25 4.25 0 0 1-6-6l3.5-3.5a4.25 4.25 0 0 1 6 0"/></svg></button>' +
     '</div><small id="membership">' +
@@ -354,14 +361,16 @@ function projectPage(p, part = "overview") {
     (part === "overview"
       ? '<div class="overview"><article><h2>What we’re investigating</h2><p>' +
         (lab ? esc(p.question) + "</p><p>" : "") +
-        esc(p.context) +
+        esc(p.prompt ? p.next : p.context) +
         "</p><p>" +
         esc(p.start) +
         "</p>" +
-        link(
-          p.url,
-          communityProject ? "Read original post" : "Background reading",
-        ) +
+        (p.prompt
+          ? go(root + "/tasks", "See the tasks")
+          : link(
+              p.url,
+              communityProject ? "Read original post" : "Background reading",
+            )) +
         "</article>" +
         (lab
           ? sampler(p)
@@ -371,34 +380,36 @@ function projectPage(p, part = "overview") {
         "</div>" +
         steps(p) +
         related(p)
-      : part === "tasks"
-        ? taskBoard(p)
-        : part === "team"
-          ? teamPage(p)
-          : part === "agents"
-            ? agents(p)
-            : part === "results"
-              ? resultsPage(p)
-              : part === "discussion"
-                ? discussion(p)
-                : (lab
-                    ? workspace(p)
-                    : '<p class="lead">' + esc(info(p)) + "</p>") +
-                  (examples[p.id]?.choices
-                    ? "<details><summary>Try a short example</summary>" +
-                      example(p.id) +
-                      "</details>"
-                    : "") +
-                  '<section class="panel">' +
-                  section(
-                    "My drafts",
-                    action("write:" + p.id, "Write a note"),
-                  ) +
-                  (mine.map(note).join("") ||
-                    empty(
-                      "Your saved work for this project will appear here.",
-                    )) +
-                  "</section>")
+      : part === "publications"
+        ? projectWorks(p)
+        : part === "tasks"
+          ? taskBoard(p)
+          : part === "team"
+            ? teamPage(p)
+            : part === "agents"
+              ? agents(p)
+              : part === "results"
+                ? resultsPage(p)
+                : part === "discussion"
+                  ? discussion(p)
+                  : (lab
+                      ? workspace(p)
+                      : '<p class="lead">' + esc(info(p)) + "</p>") +
+                    (examples[p.id]?.choices
+                      ? "<details><summary>Try a short example</summary>" +
+                        example(p.id) +
+                        "</details>"
+                      : "") +
+                    '<section class="panel">' +
+                    section(
+                      "My drafts",
+                      action("write:" + p.id, "Write a note"),
+                    ) +
+                    (mine.map(note).join("") ||
+                      empty(
+                        "Your saved work for this project will appear here.",
+                      )) +
+                    "</section>")
   );
 }
 function about() {

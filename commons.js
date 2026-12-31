@@ -50,12 +50,13 @@ function people(id) {
     intro(
       "Community",
       "People",
-      "Meet the researchers who have introduced themselves, shared results or entered a competition.",
+      "Explore Lemma profiles and GitHub contributors.",
       go("projects", "Join a project"),
     ) +
     '<p class="muted">' +
     esc(status) +
     "</p>" +
+    contributors() +
     roster(all)
   );
 }
@@ -82,7 +83,8 @@ function teamPage(p) {
       "Project team",
       action("introduce:" + p.id, "Introduce yourself", "pill solid"),
     ) +
-    '<p class="muted">Contributors appear here after publishing on GitHub. To leave the roster, close your introduction. Other open contributions still count.</p>' +
+    '<p class="muted">Contributors appear here after publishing on Lemma or GitHub. To leave the roster, close your introduction. Other open contributions still count.</p>' +
+    contributors(p) +
     roster(team(p)) +
     postList(
       publicPosts().filter((d) => d.root === p.id && d.kind === "Member"),
@@ -106,12 +108,21 @@ function discuss(category = "all") {
     intro(
       "Community",
       "Discuss",
-      "Ask for help, propose an approach or share a result. Public threads and replies use GitHub.",
+      "Ask for help, propose an approach or share a result. Publish on Lemma or join a GitHub thread.",
       '<div class="actions">' +
-        action("newThread", "Start a thread", "pill solid") +
+        writeLink("", "Start discussion", "Discussion") +
+        action("newThread", "GitHub thread") +
         jump("conjectures", "Conjectures") +
         "</div>",
     ) +
+    (category === "all"
+      ? loading() +
+        cards(
+          club.works.filter((w) => ["Discussion", "Update"].includes(w.kind)),
+          "No Lemma threads yet.",
+        ) +
+        "<h2>GitHub community</h2>"
+      : "") +
     '<div class="topicNav">' +
     Object.entries(groups)
       .map(([id, name]) =>
