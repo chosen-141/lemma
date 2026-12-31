@@ -2,15 +2,15 @@
 
 [Open Lemma](https://chosen-141.github.io/lemma/) to explore research projects in mathematics, computer science, AI/ML and astronomy. Each starter project has a question, background reading, a workspace, contribution tasks and a public notes section. Check the literature before claiming novelty. Credit earlier work and describe any AI assistance.
 
-The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 60 starter projects, 15 per field. There are 48 guided investigations with procedural artwork and 12 interactive labs with illustrated covers. Projects are prompts for research, with no guarantee of novelty or open status.
+The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 60 starter projects, 15 per field. There are 48 guided investigations and 12 interactive labs. Projects are prompts for research, with no guarantee of novelty or open status.
 
 ## Write and publish
 
-[Open the public library](https://lemma-open-research.nayakartik2008.chatgpt.site/#library) to browse without an account. Sign in with ChatGPT and choose a permanent public handle to publish a project, article, paper, code sample, discussion or update. Save works, follow authors and reply to posts. Unpublished manuscripts stay in the current browser on the publishing site. Download a copy before clearing site data.
+[Open the public library](https://lemma-open-research.nayakartik2008.chatgpt.site/#library) to browse without an account. Use Write to publish a project, article, paper, code sample, discussion or update. Save works, follow authors and reply to posts. Unpublished manuscripts stay in the current browser on the publishing site. Guests receive a public byline linked to a random key in local storage. Clearing site data or changing browsers loses editing access to published guest posts. Anyone with access to that browser profile can edit those posts. Download a copy of your drafts before clearing site data.
 
 Papers support PDF attachments up to 5 MiB. Paste source code or link to a repository. Editing creates a citable version and keeps earlier versions public. Avoid sensitive information in files and metadata. Published work is self-posted and may be unreviewed.
 
-GitHub Pages serves the gallery and public reader. The editor and account links open the hosted application with managed identity, database storage and file storage. The publishing directory contains the API, schema, migration and isolated service tests. Run `cd publishing && node scripts/publication-check.mjs` with Node 24. The route depends on the host’s trusted identity helper and Cloudflare bindings. Never trust raw identity headers on an unprotected origin. The older GitHub issue workflows below remain available separately.
+GitHub Pages serves the gallery and public reader. The editor and byline links open the hosted application with managed identity, database storage and file storage. The publishing directory contains the API, schema, migration and isolated service tests. Run `cd publishing && node scripts/publication-check.mjs` with Node 24. The route depends on the host’s trusted identity helper and Cloudflare bindings. Never trust raw identity headers on an unprotected origin. The older GitHub issue workflows below remain available separately.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ These are starting points for investigations. The tools run locally. AI workspac
 
 ## Implementation
 
-experiments.js defines the gallery, teaser questions, cover positions and paired examples. Each example calls the corresponding workspace function. The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation for issues. Lemma uses ChatGPT sign-in for its own publications.
+experiments.js defines the gallery, teaser questions, cover positions and paired examples. Each example calls the corresponding workspace function. The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation for issues. Lemma accepts guest publications and preserves existing author identities.
 
 ## Tests
 
@@ -65,4 +65,4 @@ Open More beside How it works for fields, competitions, people, agents, results,
 
 Use **Help me choose** for suggestions by field and activity, or switch the catalog between grid and list views. A guided project has a short concept check and a research plan. A lab has a browser calculator and a worked reading guide. Click **Tasks** to save a private note, download Markdown or use the hosted editor to prepare an update. A private note stays local until you deliberately publish. The GitHub Pages and hosted origins have separate local notebooks.
 
-Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 60 briefs. Only the 12 labs accept calculator inputs. Add guided projects to catalog.js and a matching primer, question and answer in insights.js. The four field sheets use AI-generated illustrations for the guided projects. Rebuild the local connector and run the five browser suites, including tests/discovery.py, before release.
+Stable IDs connect the project metadata, exercises, public posts, notebook records and downloadable connector. The connector includes all 60 briefs. Only the 12 labs accept calculator inputs. Add guided projects to catalog.js and a matching primer, question and answer in insights.js. The [image credits](https://chosen-141.github.io/lemma/#credits) list NASA and all Pexels sources. The 12 guided cover sheets group the fields in catalog order. Rebuild the local connector and run the five browser suites, including tests/discovery.py, before release.

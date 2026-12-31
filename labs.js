@@ -483,6 +483,24 @@ function decodeRun(spec, preset) {
 }
 const workingInputs = new Map();
 let labReport;
+function resultNote(p, spec, values, headline, detail) {
+  return {
+    kind: "Approach",
+    root: p.id,
+    f: p.f,
+    title: spec.title + " results",
+    body:
+      (p.f === 3 ? "Model estimate · " : "") +
+      spec.title +
+      "\n" +
+      spec.inputs.map(({ label }, i) => label + ": " + values[i]).join("\n") +
+      "\n\n" +
+      headline +
+      ". " +
+      detail +
+      "\n\n",
+  };
+}
 function workspace(p) {
   const spec = labs[p.id];
   return (
@@ -575,24 +593,7 @@ function bindLab(p, preset) {
         "Enter a valid value for each input. Check the allowed range.",
       );
       const [headline, detail, chart = ""] = spec.run(...values);
-      labReport = {
-        kind: "Approach",
-        root: p.id,
-        f: p.f,
-        title: spec.title + " results",
-        body:
-          (p.f === 3 ? "Model estimate · " : "") +
-          spec.title +
-          "\n" +
-          spec.inputs
-            .map(({ label }, i) => label + ": " + values[i])
-            .join("\n") +
-          "\n\n" +
-          headline +
-          ". " +
-          detail +
-          "\n\n",
-      };
+      labReport = resultNote(p, spec, values, headline, detail);
       $(".output").innerHTML =
         '<div class="tag">Result</div><h3>' +
         esc(headline) +
@@ -602,7 +603,8 @@ function bindLab(p, preset) {
         esc(detail) +
         "</p>" +
         '<div class="actions">' +
-        action("capture", "Save as draft") +
+        `<a class="pill solid" id="writeResult" href="${localHref("write/" + p.id + "/Update/run=" + encodeURIComponent(JSON.stringify(values)))}">Write up result</a>` +
+        action("capture", "Save to notebook") +
         action("permalink", "Share calculation") +
         "</div>";
       pinComparison(p.id, spec, values, headline, boxes, calculate);

@@ -9,13 +9,14 @@ with sync_playwright() as p:
  t.set_default_timeout(4000)
  errors=[]
  t.on("pageerror",lambda e: errors.append(str(e)))
- club=dict(signed=True,me=dict(handle='author',bio='My bio'),people=[dict(handle='author',bio='My bio',followers=0)],works=[],marks=[])
+ club=dict(signed=False,guest=True,me=dict(handle='author',bio='My bio'),people=[dict(handle='author',bio='My bio',followers=0)],works=[],marks=[])
  work=dict(kind='Code',title='A small check',body='print("hello")',summary='Test',author='author',created=1,updated=1,version=1,id='abc',project='packing',field=0,url='',language='Python',replies=0,stars=0)
  def mock(r):
   u=url.urlsplit(r.request.url)
   if u.netloc!='lemma.test':
    return r.fulfill(json=[])
   if u.path=='/api/community':
+   assert len(r.request.headers['x-lemma-edit'])==64
    if r.request.method=='POST':
     assert b'A small check' in r.request.post_data_buffer
     club['works']=[work]
@@ -36,6 +37,7 @@ with sync_playwright() as p:
  assert L('select[name=project]').input_value()=='packing'
  t.screenshot(path='/tmp/publisher.jpg',quality=80)
  L('#compose button.pill.solid').click()
+ assert 'Clearing' in L('dialog').inner_text()
  L('#release').click()
  L('#citation').click()
  assert 'A small check' in L('#citationText').inner_text()
@@ -51,6 +53,17 @@ with sync_playwright() as p:
    t.evaluate('s=>location.hash=s',route)
    t.wait_for_timeout(90)
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(route,w)
+ t.evaluate("location.hash='project/transit/lab'")
+ L('#lab input[name=item0]').fill("20")
+ L('#writeResult').click()
+ assert '4% dip' in L('textarea[name=body]').input_value()
+ assert L('select[name=project]').input_value()=='transit'
+ t.reload()
+ L('#compose').wait_for()
+ assert '4% dip' in L('textarea[name=body]').input_value()
+ t.evaluate("location.hash='credits'")
+ L('.photoList').wait_for()
+ assert L('.photoList a').count()==64
  assert not errors,errors
  print('Passed writing, preview, publication, search, citation and responsive layout checks')
 

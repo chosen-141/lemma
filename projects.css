@@ -33,7 +33,7 @@ footer.wrap {
       rgba(0, 10, 22, 0.4) 41%,
       transparent 77%
     ),
-    url(images/horizon.webp) center center/cover;
+    url(images/horizon.webp?v=10) center center/cover;
   animation: arrive 1.8s cubic-bezier(0.18, 0.7, 0.31, 1);
 }
 @keyframes arrive {
@@ -95,7 +95,7 @@ footer.wrap {
   content: "";
   position: absolute;
   inset: 0;
-  background: url(images/fields.webp) var(--position) / 202% 202%;
+  background: url(images/fields.webp?v=10) var(--position) / 202% 202%;
   transition: transform 0.8s cubic-bezier(0.17, 0.67, 0.28, 1);
 }
 .field0 {
@@ -403,7 +403,7 @@ nav a:hover {
   .planet::before {
     background:
       linear-gradient(#020812a8 0%, #06172c77 52%, transparent 88%),
-      url(images/horizon.webp) 72% bottom/auto 76% no-repeat,
+      url(images/horizon.webp?v=10) 72% bottom/auto 76% no-repeat,
       #020811;
   }
   .planet h1 {

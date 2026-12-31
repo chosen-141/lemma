@@ -220,7 +220,7 @@ function guidedShelf() {
   return (
     '<section class="shelf guided">' +
     section(
-      "Guided projects",
+      "Follow a research plan",
       jump("projects/guided", "All guided projects", "textlink"),
     ) +
     gallery(["packing", "routing", "forget", "moon"].map(find), "guidesGrid") +

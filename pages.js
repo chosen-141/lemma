@@ -133,6 +133,7 @@ function notebook() {
       '<div class="actions">' +
         jump("projects", "Find a project", "pill solid") +
         action("export", "Export notebook") +
+        accountLink("My byline", "textlink") +
         "</div>",
     ) +
     resumeBar(true) +

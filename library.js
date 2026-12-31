@@ -1,5 +1,5 @@
 // Public reads are also available to the GitHub Pages edition.
-// Account operations stay on the publishing site's own origin.
+// Publishing and edit keys stay on the publishing site's own origin.
 const host = "https://lemma-open-research.nayakartik2008.chatgpt.site";
 const mirror = location.hostname === "chosen-141.github.io";
 const api = (mirror ? host : "") + "/api/community";
@@ -42,17 +42,25 @@ const writeLink = (
   css = "pill solid",
 ) =>
   `<a class="${css}" href="${esc(localHref("write/" + project + "/" + kind))}">${esc(label)} ${forward}</a>`;
-const accountLink = (label = "Create account", css = "pill") =>
+const accountLink = (label = "Your byline", css = "pill") =>
   `<a class="${css}" href="${localHref("account")}">${esc(label)}</a>`;
-function identity() {
-  const link = $("#identity");
-  if (!link) return;
-  link.href = localHref("account");
-  link.textContent = club.me
-    ? "@" + club.me.handle
-    : club.signed
-      ? "Set up profile"
-      : "Sign in";
+// Only this key's digest is stored by the service. Never put the key in a URL,
+// publication, notebook export, GitHub request or browser log.
+function browserKey() {
+  if (mirror || location.protocol === "file:") return "";
+  try {
+    const name = "lemma:edit:v1";
+    let value = localStorage.getItem(name);
+    if (!value) {
+      value = Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
+      localStorage.setItem(name, value);
+    }
+    return value;
+  } catch {
+    return "";
+  }
 }
 async function request(query = "", data, pdf) {
   const options = {
@@ -69,6 +77,13 @@ async function request(query = "", data, pdf) {
       body: form,
       headers: { "X-Lemma": "1" },
     });
+  }
+  if (!mirror) {
+    const key = browserKey();
+    if (key) options.headers = { ...options.headers, "X-Lemma-Edit": key };
+    if (data && !key && !club.signed)
+      throw Error("Enable browser storage to publish or reply.");
+    options.redirect = "error";
   }
   const res = await fetch(api + query, options);
   const payload = await res.json();
@@ -90,7 +105,6 @@ async function loadLibrary() {
       .finally(() => {
         loaded = true;
         pending = null;
-        identity();
       });
   return pending;
 }
@@ -259,7 +273,9 @@ function filterLibrary(mode = "all") {
   $("#libraryList").innerHTML =
     loading() +
     (["following", "saved"].includes(mode) && !club.me
-      ? accountLink("Sign in to use this feed")
+      ? mirror
+        ? `<a class="pill" href="${host}/#library/${mode}">Open your feed on Lemma</a>`
+        : empty("Enable browser storage to use this feed.")
       : cards(
           list,
           mode === "following"
@@ -275,7 +291,7 @@ function projectWorks(p, discussionOnly = false) {
       w.project === p.id &&
       (!discussionOnly || w.kind === "Discussion" || w.kind === "Update"),
   );
-  return `<section class="projectWorks"><div class="split"><h2>${discussionOnly ? "Project discussion" : "Publications"}</h2><div class="actions">${discussionOnly ? writeLink(p.id, "Start discussion", "Discussion") : writeLink(p.id, "Write an article") + writeLink(p.id, "Paper", "Paper", "textlink") + writeLink(p.id, "Code", "Code", "textlink") + writeLink(p.id, "Update", "Update", "textlink")}</div></div>${loading()}${cards(list, discussionOnly ? "Start with a question about this project." : "No work published here yet. Share a first observation or an experiment.")}</section>`;
+  return `<section class="projectWorks"><div class="split"><h2>${discussionOnly ? "Project discussion" : "Publications"}</h2><div class="actions">${discussionOnly ? writeLink(p.id, "Start discussion", "Discussion") : writeLink(p.id, "Write an article") + writeLink(p.id, "Paper", "Paper", "textlink") + writeLink(p.id, "Code", "Code", "textlink") + writeLink(p.id, "Update", "Update", "textlink")}</div></div>${loading()}${cards(list, discussionOnly ? "What have you tried? Ask the first question or describe a surprising result." : "No work published here yet. Share a first observation or an experiment.")}</section>`;
 }
 function contributors(p) {
   const users = club.people.filter(
@@ -286,28 +302,25 @@ function contributors(p) {
           w.author === u.handle && (w.project === p.id || "p" + w.id === p.id),
       ),
   );
-  return `<section class="profiles">${loading()}${users.map((u) => `<div class="profileRow"><div>${userLink(u.handle)}<p>${esc(u.bio)}</p></div>${club.me?.handle === u.handle ? accountLink("Edit") : markButton("follow", u.handle, "Follow", "Following")}</div>`).join("")}${!p && !users.length ? accountLink("Create a Lemma profile") : ""}</section>`;
+  return `<section class="profiles">${loading()}${users.map((u) => `<div class="profileRow"><div>${userLink(u.handle)}<p>${esc(u.bio)}</p></div>${club.me?.handle === u.handle ? accountLink("Edit") : markButton("follow", u.handle, "Follow", "Following")}</div>`).join("")}</section>`;
 }
 function authorPage(h) {
-  const person = club.people.find((u) => u.handle === h),
+  const person =
+      club.people.find((u) => u.handle === h) ||
+      (club.me?.handle === h ? club.me : null),
     works = club.works.filter((w) => w.author === h);
   return `<section class="stream">${back("people", "People")}${loading()}<div class="split"><h1>@${esc(h)}</h1>${person ? (h === club.me?.handle ? accountLink("Edit profile") : markButton("follow", h, "Follow", "Following")) : ""}</div><p class="lead">${esc(person?.bio || "")}</p><p class="pubMeta">${works.length} publications · ${person?.followers || 0} followers</p>${cards(works)}</section>`;
 }
 function account() {
   if (!loaded || offline) return loading();
-  if (mirror)
-    return intro(
-      "Account",
-      "Your research profile",
-      "Open the publishing site to sign in and manage your work.",
-      accountLink("Continue"),
-    );
+  if (mirror) return accountLink("Open your byline on Lemma");
   const user = club.me;
-  if (!club.signed)
-    return `<section class="stream narrow"><h1>Join Lemma</h1><p class="lead">Choose a public handle, publish your work and follow other researchers. Your sign-in email stays private.</p><div class="actions"><a class="pill solid" href="/signin-with-chatgpt?return_to=${encodeURIComponent("/?resume=account")}" target="_top">Continue with ChatGPT ${forward}</a></div></section>`;
-  return `<section class="stream narrow"><div class="split"><h1>${user ? "Your profile" : "Create your profile"}</h1><a class="textlink" target="_top" href="/signout-with-chatgpt?return_to=%2F">Sign out</a></div>
- <form id="profileForm"><label class="field">Public handle<input required name="handle" pattern="[a-z][a-z0-9_]{2,25}" placeholder="your_name" maxlength="26" value="${esc(user?.handle)}" ${user ? "readonly" : ""}></label><small>Permanent. Use 3–26 lowercase letters, digits or underscores, starting with a letter.</small><label class="field">Public bio<textarea name="bio" maxlength="300" placeholder="What are you working on?">${esc(user?.bio)}</textarea></label>
- <div class="actions"><button class="pill solid">${user ? "Save changes" : "Create profile"}</button>${user ? jump("author/" + user.handle, "View profile", "textlink") : ""}</div><p role="alert"></p></form>${user ? writeLink("", "Write a publication", "Article", "route") : ""}</section>`;
+  if (!user)
+    return empty("Enable browser storage to manage your contributions.");
+  return `<section class="stream narrow"><h1>Your byline</h1><p class="lead">@${esc(user.handle)}</p>
+ <p>${club.guest ? "This browser holds the key to edit your posts. Clearing site data or changing browsers removes your access." : "This is your existing Lemma byline."}</p>
+ <form id="profileForm"><input type="hidden" name="handle" value="${esc(user.handle)}"><label class="field">Public bio (optional)<textarea name="bio" maxlength="300">${esc(user.bio)}</textarea></label>
+ <div class="actions"><button class="pill solid">Save bio</button>${jump("author/" + user.handle, "View contributions", "textlink")}</div><p role="alert"></p></form></section>`;
 }
 async function mutate(data, pdf) {
   const reply = await request("", data, pdf);
@@ -316,7 +329,7 @@ async function mutate(data, pdf) {
 }
 function startPublic() {
   const [route, id, part] = location.hash.slice(1).split("/");
-  identity();
+
   if ($("#libQuery")) {
     $("#libQuery").oninput = $("#libField").onchange = () => filterLibrary(id);
     filterLibrary(id);
@@ -334,11 +347,7 @@ function startPublic() {
           op: "profile",
           ...Object.fromEntries(new FormData(form)),
         });
-        const dest = sessionStorage.getItem("lemma:return");
-        sessionStorage.removeItem("lemma:return");
-        location.hash = dest?.startsWith("write/")
-          ? dest
-          : "author/" + out.handle;
+        location.hash = "author/" + out.handle;
       } catch (err) {
         form.querySelector('[role="alert"]').textContent = err.message;
       } finally {
@@ -357,7 +366,8 @@ document.addEventListener("click", async (e) => {
       return;
     }
     if (!club.me) {
-      location.href = localHref("account");
+      if (mirror) location.href = host + "/" + location.hash;
+      else toast("Enable browser storage to save changes.");
       return;
     }
     const { mark: kind, key: id } = b.dataset;
@@ -370,6 +380,8 @@ document.addEventListener("click", async (e) => {
         follow: ["Follow", "Following"],
       }[kind][Number(marked(kind, id))];
       if (page === "author") render(false);
+      if (page === "library" && location.hash.endsWith("/saved"))
+        filterLibrary("saved");
     }
   } catch (err) {
     toast(err.message);
@@ -379,14 +391,6 @@ document.addEventListener("click", async (e) => {
 });
 function libraryBoot() {
   loadLibrary().then(() => {
-    if (page === "account" && club.me) {
-      const dest = sessionStorage.getItem("lemma:return");
-      if (dest?.startsWith("write/")) {
-        sessionStorage.removeItem("lemma:return");
-        location.hash = dest;
-        return;
-      }
-    }
     if ($("#libQuery")) filterLibrary(location.hash.split("/")[1]);
     else if ($("#results")) results();
     else if (

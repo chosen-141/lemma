@@ -168,13 +168,13 @@ main:is(
   transition: transform 0.75s cubic-bezier(0.16, 0.74, 0.26, 1);
 }
 .studies {
-  --sheet: url(images/studies.webp);
+  --sheet: url(images/studies.webp?v=10);
 }
 .patterns {
-  --sheet: url(images/patterns.webp);
+  --sheet: url(images/patterns.webp?v=10);
 }
 .systems {
-  --sheet: url(images/systems.webp);
+  --sheet: url(images/systems.webp?v=10);
 }
 .quadrant0 {
   --pos: 0 0;

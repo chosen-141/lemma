@@ -107,11 +107,10 @@ function discuss(category = "all") {
   return (
     intro(
       "Community",
-      "Discuss",
-      "Ask for help, propose an approach or share a result. Publish on Lemma or join a GitHub thread.",
+      "Discussions",
+      "Ask a question or share an observation. Include what you tried so others can build on it.",
       '<div class="actions">' +
         writeLink("", "Start discussion", "Discussion") +
-        action("newThread", "GitHub thread") +
         jump("conjectures", "Conjectures") +
         "</div>",
     ) +
@@ -119,10 +118,11 @@ function discuss(category = "all") {
       ? loading() +
         cards(
           club.works.filter((w) => ["Discussion", "Update"].includes(w.kind)),
-          "No Lemma threads yet.",
+          "No discussions yet. What would you like to investigate?",
         ) +
-        "<h2>GitHub community</h2>"
+        ""
       : "") +
+    `<details class="legacy" ${category === "all" ? "" : "open"}><summary>GitHub discussions</summary><div class="actions">${action("newThread", "Start a GitHub thread")}</div>` +
     '<div class="topicNav">' +
     Object.entries(groups)
       .map(([id, name]) =>
@@ -132,7 +132,8 @@ function discuss(category = "all") {
     '</div><p class="muted">' +
     esc(status) +
     "</p>" +
-    postList(shown)
+    postList(shown) +
+    "</details>"
   );
 }
 function thread(id) {

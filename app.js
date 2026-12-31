@@ -224,6 +224,7 @@ function render(reset = true) {
   main.dataset.page = page;
   const pages = {
     home: landing,
+    credits,
     library: () => library(id),
     read: reader,
     author: () => authorPage(id),
@@ -426,7 +427,7 @@ document.addEventListener("click", async (e) => {
 
       $("#membership").textContent = joined
         ? "Saved on this device. Find it in Notebook."
-        : "Save privately to your notebook. Anyone can read and explore.";
+        : "";
       break;
     }
 
@@ -609,8 +610,6 @@ window.onhashchange = () => {
   dlg.close();
   navigateWithCover();
 };
-if (new URLSearchParams(location.search).get("resume") === "account")
-  history.replaceState(null, "", location.pathname + "#account");
 render();
 libraryBoot();
 sync();
