@@ -24,7 +24,7 @@ with sync_playwright() as p:
  t.wait_for_function('posts.length===5')
  assert 'Grid challenge' not in L('body').inner_text()
  assert L('.worldFields a').count()==4
- assert t.evaluate("projectList().filter(p=>!p.kind).length")==12
+ assert t.evaluate("projectList().filter(p=>!p.kind).length")==60
  assert L('.rail .card').count()==12
  a('slide:next')
  t.wait_for_function("document.querySelector('.rail').scrollLeft>10")
@@ -60,14 +60,14 @@ with sync_playwright() as p:
  t.wait_for_function('!busy')
  for f in ['math','cs','ai','astronomy']:
   goto('field/'+f)
-  assert L('.entry').count()==(5 if f=='math' else 3)
+  assert L('.entry').count()==(17 if f=='math' else 15)
   assert '/lab' in L('.fieldhead .solid').get_attribute('href')
  goto('projects')
- assert L('.entry').count()==14 and not L('.entry b').count()
+ assert L('.entry').count()==62 and not L('.entry b').count()
  L('.search input').fill('count beyond')
  assert L('.entry').count()==1
  a('filter:1');assert L('.entry').count()==0
- a('reset');a('filter:4');assert L('.entry').count()==3
+ a('reset');a('filter:4');assert L('.entry').count()==15
  a('filter:0');goto('project/i6')
  assert 'Community' in L('main').inner_text()
  goto('project/sums');a('join:sums')
@@ -141,7 +141,7 @@ with sync_playwright() as p:
  t.route('https://api.github.com/**',lambda r:r.fulfill(status=404))
  t.reload();t.wait_for_function('!busy')
  assert 'unavailable' in L('main').inner_text().lower()
- goto('projects');assert L('.entry').count()==12
+ goto('projects');assert L('.entry').count()==60
  goto('project/transit/lab');assert '1% dip' in L('.output').inner_text()
  assert not errors,errors
  print('Passed all tests')

@@ -98,7 +98,7 @@ with sync_playwright() as playwright:
     assert L(".entry").count() == 1
     L("#scope").select_option("all")
     L("#sort").select_option("popular")
-    assert L(".entry").count() == 13
+    assert L(".entry").count() == 61
     goto("project/sums/tasks")
     assert L(".workItem").count() == 4
     act("addTask:sums")

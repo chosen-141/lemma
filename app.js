@@ -89,6 +89,7 @@ function save(msg) {
 }
 const find = (id) =>
   problems.find((p) => p.id === id) ||
+  libraryProjects().find((p) => p.id === id) ||
   posts.find(
     (p) =>
       !p.closed && p.id === id && ["Project", "Conjecture"].includes(p.kind),
@@ -217,6 +218,11 @@ function render(reset = true) {
   main.dataset.page = page;
   const pages = {
     home: landing,
+    library: () => library(id),
+    read: reader,
+    author: () => authorPage(id),
+    account,
+    write: writeShell,
     agents: () => agents(),
     watch,
     results: () => resultsPage(),
@@ -243,6 +249,7 @@ function render(reset = true) {
   document.title =
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
+  startPublic();
   alignProjectTabs();
   if ($("#watchForm")) cleanPage = runWatch();
   if ($("#briefproject")) bindBrief(part === "agents" ? preset : undefined);
@@ -318,7 +325,8 @@ document.addEventListener("focusin", (e) => {
   if (!e.target.closest("#primary,.mobile")) closeTools();
 });
 $("#sync").onclick = async () => {
-  await sync();
+  await Promise.all([sync(), loadLibrary()]);
+  if (page === "library") filterLibrary(location.hash.split("/")[1]);
   toast(status);
 };
 document.addEventListener("click", async (e) => {
@@ -590,5 +598,8 @@ window.onhashchange = () => {
   dlg.close();
   navigateWithCover();
 };
+if (new URLSearchParams(location.search).get("resume") === "account")
+  history.replaceState(null, "", location.pathname + "#account");
 render();
+libraryBoot();
 sync();

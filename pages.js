@@ -158,6 +158,8 @@ function notebook() {
           )
           .join("")
       : "") +
+    writeLink("", "New publication") +
+    writerDrafts() +
     section("Drafts") +
     (state.drafts.map(note).join("") ||
       empty("Open a project to write a note or save a workspace result.")) +

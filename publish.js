@@ -1,0 +1,441 @@
+// A small, escaped Markdown subset. Published code is always text.
+function prose(s) {
+  const inline = (line) =>
+    esc(line)
+      .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  return s
+    .split("```")
+    .map((part, i) =>
+      i % 2
+        ? "<pre><code>" + esc(part.trim()) + "</code></pre>"
+        : part
+            .split(/\n\s*\n/)
+            .map((t) => {
+              const m = t.trim().match(/^#{1,3} (.+)$/);
+              if (m) return "<h2>" + inline(m[1]) + "</h2>";
+              if (t.startsWith("> "))
+                return "<blockquote>" + inline(t.slice(2)) + "</blockquote>";
+              return t.trim() ? "<p>" + inline(t) + "</p>" : "";
+            })
+            .join(""),
+    )
+    .join("");
+}
+function exportText(text, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function sourceLink(w) {
+  if (!w.url || !/^https:\/\//i.test(w.url)) return "";
+  try {
+    return link(w.url, "Source · " + new URL(w.url).hostname);
+  } catch {
+    return "";
+  }
+}
+function articleBody(w) {
+  return `<article class="manuscript"><h1>${esc(w.title || "Untitled")}</h1>
+ ${w.summary ? `<p class="abstract">${esc(w.summary)}</p>` : ""}
+ ${w.kind === "Code" && w.body ? `<pre><code>${esc(w.body)}</code></pre>` : prose(w.body || "")}</article>`;
+}
+function draftKey(owner) {
+  return "lemma:writer:" + (owner || "guest");
+}
+function manuscripts(owner = club.me?.handle) {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey(owner)) || "{}");
+  } catch {
+    return {};
+  }
+}
+function writerDrafts() {
+  const list = Object.entries(manuscripts());
+  return list.length
+    ? '<section class="writerDrafts"><h2>On this device</h2>' +
+        list
+          .map(
+            ([id, d]) =>
+              `<div class="split">${go("write/draft/" + id, d.title || "Untitled " + d.kind)}<button data-discard="${esc(id)}">Discard</button></div>`,
+          )
+          .join("") +
+        "</section>"
+    : "";
+}
+const writeShell = () =>
+  '<section class="stream writer" id="writer">' + loading() + "</section>";
+async function openWriter(project = "", kind = "Article") {
+  const node = $("#writer");
+  if (!node || !loaded) return;
+  if (mirror) {
+    node.innerHTML = writeLink(
+      idOK(project) ? project : "",
+      "Continue to editor",
+      formats.includes(kind) ? kind : "Article",
+    );
+    return;
+  }
+  if (!club.me) {
+    node.innerHTML = `<h1>Write on Lemma</h1><p class="lead">Use a public profile to publish articles, project updates, code and papers. Drafts stay in this browser until you publish.</p><div class="actions">${accountLink(club.signed ? "Complete profile" : "Sign in or create account", "pill solid")}${jump("library", "Read the library")}</div>${loading()}`;
+    node.querySelector("a").onclick = () =>
+      sessionStorage.setItem("lemma:return", location.hash.slice(1));
+    return;
+  }
+  const owner = club.me.handle;
+  let key = crypto.randomUUID(),
+    item = {
+      kind: formats.includes(kind) ? kind : "Article",
+      project: find(project)?.id || "",
+      field: find(project)?.f || 0,
+    };
+  if (project === "draft") {
+    const saved = manuscripts(owner)[kind];
+    if (!idOK(kind) || !Object.hasOwn(manuscripts(owner), kind) || !saved) {
+      node.innerHTML = empty("Draft unavailable.");
+      return;
+    }
+    key = kind;
+    item = saved;
+  } else if (project === "edit") {
+    try {
+      item = (await request("?read=" + encodeURIComponent(kind))).item;
+      if (item.author !== owner)
+        throw Error("Only the author can edit this work.");
+    } catch (err) {
+      node.innerHTML = empty(err.message);
+      return;
+    }
+  }
+  if (!node.isConnected) return;
+  node.innerHTML = `<div class="split">${back("library", "Library")}<span id="draftState" role="status">Draft on this device</span></div>
+ <form id="compose"><div class="picker">
+ <label>Format<select name="kind" ${item.id ? "disabled" : ""}>${formats.map((k) => `<option ${item.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+ <label>Project<select name="project"><option value="">Independent work</option>${projectList()
+   .map(
+     (p) =>
+       `<option value="${p.id}" ${item.project === p.id ? "selected" : ""}>${esc(projectName(p))}</option>`,
+   )
+   .join("")}</select></label>
+ <label>Field<select name="field">${fields.map((f, i) => `<option value="${i}" ${+item.field === i ? "selected" : ""}>${f}</option>`).join("")}</select></label></div>
+ <input class="paperTitle" aria-label="Title" required minlength="3" maxlength="140" name="title" placeholder="Title" value="${esc(item.title)}">
+ <textarea name="summary" rows="2" maxlength="600" aria-label="Summary" placeholder="A short summary">${esc(item.summary)}</textarea>
+ <div class="writeTools"><button type="button" data-insert="heading">Heading</button><button type="button" data-insert="bold">Bold</button><button type="button" data-insert="code">Code block</button><button type="button" id="preview">Preview</button></div>
+ <textarea name="body" rows="14" maxlength="60000" aria-label="Manuscript">${esc(item.body)}</textarea><div id="paperPreview" hidden></div>
+ <div class="split"><small id="words"></small><button type="button" id="downloadDraft">Download draft ↓</button></div>
+ <label class="field">Source or repository URL<input type="url" name="url" placeholder="https://" maxlength="600" value="${esc(item.url)}"></label>
+ <label class="field">Programming language<input name="language" maxlength="28" placeholder="Python, Julia…" value="${esc(item.language)}"></label>
+ <label class="field">PDF · up to 5 MiB ${item.attachment ? " · leave blank to keep the current PDF" : ""}<input type="file" name="pdf" accept=".pdf,application/pdf"><small>Reselect attachments when reopening a draft.</small></label>
+ <p class="warning" role="alert"></p>
+ <div class="actions"><button class="pill solid">Review publication ${forward}</button>${jump("library", "Close draft", "textlink")}</div></form>${writerDrafts()}`;
+  const form = $("#compose"),
+    f = form.elements,
+    preview = $("#paperPreview");
+  function values() {
+    const x = {
+      op: "publish",
+      kind: f.kind.value,
+      project: f.kind.value === "Project" ? "" : f.project.value,
+      field: Number(f.field.value),
+      title: f.title.value,
+      body: f.body.value,
+      summary: f.summary.value,
+      url: f.url.value,
+      language: f.language.value,
+    };
+    if (item.id)
+      Object.assign(x, {
+        id: item.id,
+        version: item.version,
+        attachment: item.attachment,
+      });
+    return x;
+  }
+  function saveManuscript() {
+    const drafts = manuscripts(owner);
+    drafts[key] = values();
+    try {
+      localStorage.setItem(draftKey(owner), JSON.stringify(drafts));
+      $("#draftState").textContent = "Saved on this device";
+    } catch {
+      $("#draftState").textContent = "Storage full · download a copy";
+    }
+  }
+  function update() {
+    const data = values(),
+      p = find(data.project),
+      isPaper = data.kind === "Paper",
+      code = data.kind === "Code";
+    f.project.parentNode.hidden = data.kind === "Project";
+    f.field.disabled = !!p;
+    if (p) f.field.value = p.f;
+    f.summary.placeholder = isPaper ? "Abstract · required" : "A short summary";
+    f.summary.required = isPaper;
+    f.pdf.parentNode.hidden = !isPaper;
+    f.language.parentNode.hidden = !code;
+    f.body.placeholder = {
+      Code: "Paste your source code or link a repository below.",
+      Paper: "Write your paper or add a PDF or source link below.",
+      Article: "Start with the question that made you curious…",
+      Discussion: "What would you like others to weigh in on?",
+      Project:
+        "Describe the question, why it matters and a first task for a collaborator.",
+      Update: "What changed since your last experiment?",
+    }[data.kind];
+    f.body.classList.toggle("codeInput", code);
+    node.querySelectorAll("[data-insert]").forEach((b) => (b.hidden = code));
+    if (!preview.hidden) preview.innerHTML = articleBody(data);
+    $("#words").textContent = code
+      ? data.body.split("\n").length + " lines"
+      : (data.body.match(/\S+/g) || []).length + " words";
+  }
+  update();
+  form.oninput = () => {
+    update();
+    saveManuscript();
+  };
+  $("#preview").onclick = (e) => {
+    preview.hidden = !preview.hidden;
+    f.body.hidden = !preview.hidden;
+    e.currentTarget.textContent = preview.hidden ? "Preview" : "Edit";
+    update();
+  };
+  node.querySelectorAll("[data-insert]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const input = f.body,
+          s = input.selectionStart,
+          t = input.selectionEnd;
+        const [open, close, placeholder] = {
+          heading: ["\n\n## ", "\n\n", "Section"],
+          bold: ["**", "**", "Text"],
+          code: ["\n\n```\n", "\n```\n\n", "Code"],
+        }[b.dataset.insert];
+        const val = input.value.slice(s, t) || placeholder;
+        input.setRangeText(open + val + close, s, t);
+        preview.hidden = true;
+        input.hidden = false;
+        $("#preview").textContent = "Preview";
+        input.focus();
+        input.setSelectionRange(s + open.length, s + open.length + val.length);
+        update();
+        saveManuscript();
+      }),
+  );
+  $("#downloadDraft").onclick = () => {
+    const d = values();
+    exportText(
+      [d.title, d.summary, d.body, d.url].join("\n\n"),
+      "lemma-draft.md",
+    );
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const d = values(),
+      pdf = d.kind === "Paper" ? f.pdf.files[0] : null;
+    saveManuscript();
+    const error = form.querySelector('[role="alert"]');
+    if (pdf?.size > 5242880) {
+      error.textContent = "Choose a PDF up to 5 MiB.";
+      return;
+    }
+    if (
+      !d.body.trim() &&
+      !(d.kind === "Paper" && (pdf || item.attachment || d.url)) &&
+      !(d.kind === "Code" && d.url)
+    ) {
+      error.textContent = "Add your work before publishing.";
+      return;
+    }
+    error.textContent = "";
+    modal(
+      "Publish publicly?",
+      `<div class="review"><p>${esc(d.kind)} · @${esc(owner)} · ${esc(find(d.project) ? projectName(find(d.project)) : fields[d.field])}</p>${articleBody(d)}${sourceLink(d)}<p>${pdf ? "PDF · " + esc(pdf.name) : ""}</p></div>
+ <p>Anyone can read and share this work. Earlier versions remain public after edits. Only publish material you have permission to share. Credit sources and disclose AI assistance.</p>
+ <p role="alert"></p><div class="actions"><button id="release" class="pill solid">${d.id ? "Publish new version" : "Publish now"}</button>${action("close", "Keep editing", "textlink")}</div>`,
+    );
+    $("#release").onclick = async (ev) => {
+      const button = ev.currentTarget;
+      button.disabled = true;
+      button.textContent = "Publishing…";
+      try {
+        const out = await mutate(d, pdf);
+        const drafts = manuscripts(owner);
+        delete drafts[key];
+        try {
+          localStorage.setItem(draftKey(owner), JSON.stringify(drafts));
+        } catch {}
+        if (node.isConnected) {
+          dlg.close();
+          location.hash =
+            d.kind === "Project" ? "project/p" + out.id : "read/" + out.id;
+        }
+      } catch (err) {
+        if (button.isConnected) {
+          button.disabled = false;
+          button.textContent = "Try again";
+          $("dialog [role=alert]").textContent = err.message;
+        }
+      }
+    };
+  };
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-discard]");
+  if (b && confirm("Discard this manuscript from this device?")) {
+    const all = manuscripts();
+    delete all[b.dataset.discard];
+    localStorage.setItem(draftKey(club.me?.handle), JSON.stringify(all));
+    b.parentNode.remove();
+    if (location.hash === "#write/draft/" + b.dataset.discard)
+      location.hash = "write";
+  }
+});
+function reader() {
+  return (
+    '<section class="stream reader" id="reader">' +
+    empty("Opening publication…") +
+    "</section>"
+  );
+}
+async function readWork(id, v) {
+  const node = $("#reader");
+  try {
+    if (!loaded) await loadLibrary();
+    const guide = guides.find((g) => g.id === id);
+    const {
+      item: w,
+      latest,
+      comments,
+    } = guide
+      ? { item: guide, latest: 1, comments: [] }
+      : await request(
+          "?read=" +
+            encodeURIComponent(id) +
+            (Number(v) > 0 ? "&v=" + Number(v) : ""),
+        );
+    if (!node.isConnected) return;
+    const mine = club.me?.handle === w.author,
+      p = find(w.project);
+    const citation =
+      "@" +
+      w.author +
+      ". " +
+      w.title +
+      ". Lemma, v" +
+      w.version +
+      ", " +
+      (w.guide ? "" : stamp(w.updated) + ". ") +
+      host +
+      "/#read/" +
+      w.id +
+      "/" +
+      w.version;
+    node.innerHTML = `<div class="split">${back("library", "Library")}<div class="actions">${w.guide ? "" : markButton("star", w.id, "Star", "Starred") + markButton("save", w.id, "Save", "Saved")}<button id="citation">Cite</button></div></div>
+ <div class="pubMeta">${w.guide ? "Lemma guide" : userLink(w.author) + " · " + esc(w.kind) + " · " + stamp(w.updated)}${p ? " · " + jump(projectRoute(p.id), projectName(p), "handle") : ""}${w.guide ? "" : " · v" + w.version}${w.kind === "Paper" ? " · Author submission, unreviewed" : ""}</div>
+ ${articleBody(w)}
+ <div class="actions">${sourceLink(w)}${w.attachment ? `<a class="pill" href="${api}?read=${w.id}&v=${w.version}&pdf=1">Download PDF ↓</a>` : ""}
+ ${w.body ? '<button id="exportWork" class="textlink">Download ' + (w.kind === "Code" ? "code" : "Markdown") + " ↓</button>" : ""}
+ ${w.guide && p ? go(projectRoute(p.id) + "/lab", "Try the experiment", "pill solid") : ""}
+ ${latest > 1 ? `<select id="versions" aria-label="Version">${Array.from({ length: latest }, (_, i) => `<option value="${latest - i}" ${w.version === latest - i ? "selected" : ""}>Version ${latest - i}</option>`).join("")}</select>` : ""}
+ ${mine && !guide && latest === w.version ? jump("write/edit/" + id, "Edit", "textlink") + '<button id="removeWork">Delete</button>' : ""}</div>
+ ${
+   w.guide
+     ? writeLink(w.project, "Write a response", "Article", "route")
+     : `<section class="responses"><h2>Replies</h2>${comments.map((c) => `<article>${userLink(c.author)} · ${stamp(c.created)}<p>${esc(c.body)}</p>${c.author === club.me?.handle ? `<button data-remove-reply="${c.id}">Remove</button>` : ""}</article>`).join("")}
+ ${club.me ? '<form id="replyForm"><textarea maxlength="3000" required aria-label="Reply" placeholder="Write a public reply…"></textarea><button class="pill solid">Reply</button></form>' : mirror ? `<a class="pill" href="${host}/#read/${w.id}">Open on Lemma to reply</a>` : accountLink("Sign in to reply")}</section>`
+ }`;
+    $("#citation").onclick = () =>
+      modal(
+        "Cite this work",
+        '<p id="citationText">' +
+          esc(citation) +
+          '</p><div class="actions">' +
+          action("clip:citationText", "Copy citation") +
+          "</div>",
+      );
+    if ($("#exportWork"))
+      $("#exportWork").onclick = () =>
+        exportText(
+          w.kind === "Code"
+            ? w.body
+            : [w.title, w.summary, w.body, w.url].join("\n\n"),
+          "lemma-" +
+            id +
+            "." +
+            (w.kind === "Code"
+              ? {
+                  python: "py",
+                  javascript: "js",
+                  julia: "jl",
+                  rust: "rs",
+                  lean: "lean",
+                  cpp: "cpp",
+                }[w.language.toLowerCase()] || "txt"
+              : "md"),
+        );
+    if ($("#versions"))
+      $("#versions").onchange = (e) =>
+        (location.hash = "read/" + id + "/" + e.target.value);
+    if ($("#removeWork"))
+      $("#removeWork").onclick = async () => {
+        if (
+          confirm(
+            "Permanently delete this publication, all versions, files and replies?",
+          )
+        ) {
+          try {
+            await mutate({ op: "remove", id });
+            location.hash = "library";
+          } catch (err) {
+            toast(err.message);
+          }
+        }
+      };
+    if ($("#replyForm"))
+      $("#replyForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget,
+          button = form.querySelector("button");
+        button.disabled = true;
+        try {
+          await request("", {
+            op: "reply",
+            id,
+            body: form.querySelector("textarea").value,
+          });
+          if (node.isConnected) {
+            await readWork(id, v);
+            $("#replyForm")?.scrollIntoView({ block: "nearest" });
+            loadLibrary();
+          }
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          button.disabled = false;
+        }
+      };
+    node.querySelectorAll("[data-remove-reply]").forEach(
+      (b) =>
+        (b.onclick = async () => {
+          if (confirm("Remove this reply?")) {
+            try {
+              await request("", {
+                op: "removeReply",
+                id: b.dataset.removeReply,
+              });
+              b.parentNode.remove();
+              loadLibrary();
+            } catch (err) {
+              toast(err.message);
+            }
+          }
+        }),
+    );
+  } catch (err) {
+    if (node.isConnected)
+      node.innerHTML = back("library", "Library") + empty(err.message);
+  }
+}

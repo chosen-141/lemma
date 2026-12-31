@@ -147,6 +147,7 @@ const experiments = {
 };
 const collectionOrder = Object.keys(experiments);
 function cover(p) {
+  if (p.prompt) return study(p);
   const spec = experiments[p.id];
   if (!spec) return picture(p.f);
   return (
@@ -342,7 +343,8 @@ function bindRail() {
 function related(p) {
   const more = collectionOrder
     .map(find)
-    .filter((q) => q.f === p.f && q.id !== p.id);
+    .filter((q) => q.f === p.f && q.id !== p.id)
+    .slice(0, 2);
   return (
     '<section class="shelf">' +
     section(

@@ -2,7 +2,15 @@
 
 [Open Lemma](https://chosen-141.github.io/lemma/) to explore research projects in mathematics, computer science, AI/ML and astronomy. Each starter project has a question, background reading, a workspace, contribution tasks and a public notes section. Check the literature before claiming novelty. Credit earlier work and describe any AI assistance.
 
-The [project gallery](https://chosen-141.github.io/lemma/#projects) puts a short experiment on every starter project. Switch between two examples, then use **Edit these inputs** to continue in the workspace. The cover images are AI-generated illustrations and the charts use the inputs shown.
+The [project gallery](https://chosen-141.github.io/lemma/#projects) includes 60 starter projects, 15 per field. There are 48 guided investigations with procedural artwork and 12 interactive labs with illustrated covers. Projects are prompts for research, with no guarantee of novelty or open status.
+
+## Write and publish
+
+[Open the public library](https://lemma-open-research.nayakartik2008.chatgpt.site/#library) to browse without an account. Sign in with ChatGPT and choose a permanent public handle to publish a project, article, paper, code sample, discussion or update. Save works, follow authors and reply to posts. Unpublished manuscripts stay in the current browser on the publishing site. Download a copy before clearing site data.
+
+Papers support PDF attachments up to 5 MiB. Paste source code or link to a repository. Editing creates a citable version and keeps earlier versions public. Avoid sensitive information in files and metadata. Published work is self-posted and may be unreviewed.
+
+GitHub Pages serves the gallery and public reader. The editor and account links open the hosted application with managed identity, database storage and file storage. The publishing directory contains the API, schema, migration and isolated service tests. Run `cd publishing && node scripts/publication-check.mjs` with Node 24. The route depends on the host’s trusted identity helper and Cloudflare bindings. Never trust raw identity headers on an unprotected origin. The older GitHub issue workflows below remain available separately.
 
 ## Run locally
 
@@ -33,11 +41,11 @@ experiments.js defines the gallery, teaser questions, cover positions and paired
 
 ## Tests
 
-Install Python Playwright and Chromium, then run `python3 tests/browser.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve previews and workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.
+Install Python Playwright and Chromium, then run `python3 tests/browser.py` and `python3 tests/publishing.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve previews and workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.
 
 ## Collaboration and competitions
 
-Use Tasks to track work on one device. Each task opens a tailored brief through **Use AI**. A team suggestion, introduction, discussion thread or result becomes public after you submit the corresponding GitHub issue. The People and Team directories reflect contributors with open Lemma issues. Closing all your entries removes you from those directories after a refresh. Existing GitHub history remains public. Use **Share calculation** in any starter workspace to copy a reproducible link. This exposes the inputs to anyone with the link.
+Use Tasks to track work on one device. Each task opens a tailored brief through **Use AI**. A team suggestion, introduction, discussion thread or result becomes public after you submit the corresponding GitHub issue. GitHub contributor listings reflect open Lemma issues. Public Lemma profiles are managed separately. Closing all your entries removes you from those directories after a refresh. Existing GitHub history remains public. Use **Share calculation** in any starter workspace to copy a reproducible link. This exposes the inputs to anyone with the link.
 
 [Competitions](https://chosen-141.github.io/lemma/#competitions) are ongoing and free. There are no cash awards. The browser scores each submission again, excludes invalid entries and retains the best score per GitHub username. Ties share rank. Moderators can close an entry on GitHub or apply the reviewed label to record review of a research note. This is an honor system with no identity verification beyond GitHub. The research results page links to an external Lean editor for formal checks.
 

@@ -1,5 +1,7 @@
 // Site navigation and lab tools. All personal task status stays in the notebook.
 const icons = {
+  write: "M4 15L16 3l5 5-12 12H4zM13 6l5 5",
+  account: "M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21a8 7 0 0 1 16 0",
   projects: "M3 5q4-2 9 1 5-3 9-1v15q-4-2-9 0-5-2-9 0z M12 6v14",
   competitions:
     "M6 3h12v4q0 8-6 8T6 7zM5 5H2q0 7 6 7m11-7h3q0 7-6 7M12 15v5m-5 1h10",
@@ -22,6 +24,9 @@ const icon = (id) =>
   `<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${icons[id]}"/></svg>`;
 const routes = {
   projects: "Projects",
+  library: "Library",
+  write: "Write",
+  account: "Account",
   competitions: "Competitions",
   discuss: "Discuss",
   people: "People",
@@ -42,6 +47,7 @@ function shell() {
   const dark = state.theme === "dark";
   document.body.classList.toggle("night", dark);
   $('meta[name="theme-color"]').content = dark ? "#151515" : "#ffffff";
+  identity();
   const current =
     {
       problem: "projects",
@@ -57,8 +63,20 @@ function shell() {
     "Search Lemma <kbd>" +
     (navigator.platform.includes("Mac") ? "⌘" : "Ctrl") +
     " K</kbd></button>" +
-    ["competitions", "agents", "discuss", "people", "results", "watch"]
-      .map((id) => `<a href="#${id}">${icon(id)}${routes[id]}</a>`)
+    [
+      "write",
+      "competitions",
+      "agents",
+      "discuss",
+      "people",
+      "results",
+      "watch",
+      "account",
+    ]
+      .map(
+        (id) =>
+          `<a href="${["account", "write"].includes(id) ? localHref(id) : "#" + id}">${icon(id)}${routes[id]}</a>`,
+      )
       .join("") +
     '<button id="mode" data-act="mode">' +
     icon("theme") +
@@ -77,6 +95,8 @@ function landing() {
  <section class="shelf">${section("Research fields", go("fields", "View fields"))}${fieldsView()}</section>
  <section class="shelf takePart">${section("Get involved", go("about", "How it works"))}
  <div class="pathList">${[
+   ["library", "Read the library", "Explore articles, code and papers."],
+   ["write", "Publish your work", "Share a first result or a full manuscript."],
    ["competitions", "Competitions", "Enter a challenge and compare scores."],
    [
      "agents",
@@ -91,7 +111,8 @@ function landing() {
    ],
  ]
    .map(
-     ([id, h, t]) => `<a href="#${id}"><h3>${h}</h3><p>${t}</p>${forward}</a>`,
+     ([id, h, t]) =>
+       `<a href="${id === "write" ? localHref(id) : "#" + id}"><h3>${h}</h3><p>${t}</p>${forward}</a>`,
    )
    .join("")}</div></section>
  <section class="invitation"><div><h2>Have a question of your own?</h2><p>Start a project and invite others to work on it with you.</p></div>${go("create", "Start a project", "pill solid")}</section>`;
@@ -137,6 +158,12 @@ function palette() {
         projectName(p),
         fields[p.f] + " " + p.title + " " + p.topic,
       ]),
+      ...publications().map((w) => [
+        "read/" + w.id,
+        w.title,
+        w.kind + " " + w.author,
+      ]),
+      ...club.people.map((u) => ["author/" + u.handle, "@" + u.handle]),
       ...authors().map((user) => ["people/" + user, "@" + user]),
     ];
     $("#matches").innerHTML =
@@ -179,18 +206,21 @@ document.addEventListener("keydown", (e) => {
   }
 });
 const typeOf = (p) =>
-  p.kind
-    ? "Community"
-    : p.f === 3
-      ? "Simulation"
-      : p.f === 2
-        ? "Experiment"
-        : "Open problem";
+  p.prompt
+    ? "Investigation"
+    : p.kind
+      ? "Community"
+      : p.f === 3
+        ? "Simulation"
+        : p.f === 2
+          ? "Experiment"
+          : "Open problem";
 let sortMode = "featured",
   scope = "all";
 function filters() {
   return `<div class="sorters"><select id="scope" aria-label="Project type">${[
     ["all", "All types"],
+    ["Investigation", "Investigations"],
     ["Open problem", "Open problems"],
     ["Experiment", "Experiments"],
     ["Simulation", "Simulations"],

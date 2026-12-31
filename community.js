@@ -57,7 +57,8 @@ function parsePost(issue) {
       !["Project", "Conjecture", "Thread"].includes(kind) &&
       !(
         typeof root === "string" &&
-        (/^i\d+$/.test(root) || problems.some((p) => p.id === root))
+        (/^(?:i\d+|p[a-f0-9-]{36})$/.test(root) ||
+          problems.some((p) => p.id === root))
       )
     )
       return;
