@@ -91,13 +91,7 @@ function entry(p) {
   return (
     '<a class="entry" href="#problem/' +
     p.id +
-    '"><span class="number">' +
-    (p.i === undefined
-      ? "#" + p.id.slice(1)
-      : String(p.i + 1).padStart(2, "0")) +
-    "</span>" +
-    glyph(p.i ?? p.f) +
-    '<span class="brief"><span class="name">' +
+    '"><span class="brief"><span class="name">' +
     esc(p.title) +
     "</span><small>" +
     esc(p.topic) +
@@ -150,10 +144,9 @@ function results() {
 }
 function home() {
   return (
-    '<div class="hero"><div class="copy"><div class="tag">Open research platform</div><h1>Open problems,<br><em>shared progress.</em></h1><p class="lead">A place to work together on unsolved problems in mathematics, computer science and AI.</p><div class="actions">' +
-    jump("explore", "Explore problems　→", "pill solid") +
-    jump("about", "How it works ↗", "") +
-    '</div></div><figure class="art"><canvas></canvas><figcaption class="artbar"><button aria-label="Previous figure" data-rotate="-1">←</button><span id="fig"></span><button aria-label="Next figure" data-rotate="1">→</button><button id="pause"></button></figcaption></figure></div><section class="section">' +
+    '<div class="hero"><div class="copy"><h1>Solve open problems together.</h1>' +
+    jump("explore", "Explore problems", "pill solid") +
+    '</div><figure class="art"><canvas></canvas><figcaption class="artbar"><button aria-label="Previous figure" data-rotate="-1">←</button><span id="fig"></span><button aria-label="Next figure" data-rotate="1">→</button><button id="pause"></button></figcaption></figure></div><section class="section">' +
     section("Problem index", jump("new", "＋ Propose a problem", "blue")) +
     catalog() +
     "</section>"
@@ -826,6 +819,11 @@ $("#sync").onclick = async () => {
   toast(status);
 };
 document.addEventListener("click", async (e) => {
+  if (e.target.closest(".skip")) {
+    e.preventDefault();
+    main.focus();
+    return;
+  }
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const [act, id, k] = b.dataset.act.split(":");
