@@ -49,7 +49,6 @@ const back = (id = "explore", label = "Explore") =>
   jump(id, "← " + label, "back");
 const empty = (s) => '<div class="empty">' + esc(s) + "</div>";
 let timer,
-  dispose = () => {},
   page = "",
   active = 0,
   query = "",
@@ -80,12 +79,9 @@ function save(msg) {
     return false;
   }
 }
-function bookmark(id) {
-  return action("save:" + id, state.saved.includes(id) ? "✓ Saved" : "＋ Save");
-}
 const find = (id) =>
   problems.find((p) => p.id === id) ||
-  posts.find((p) => p.id === id && p.kind === "Conjecture");
+  posts.find((p) => p.id === id && ["Project", "Conjecture"].includes(p.kind));
 function modal(title, html) {
   dlg.innerHTML =
     '<div class="split"><h3 id="dlgTitle">' +
@@ -104,15 +100,17 @@ function editor(seed = {}) {
     ...seed,
   };
   modal(
-    d.kind === "Conjecture"
-      ? "Propose a conjecture"
-      : d.parent
-        ? "Build on a note"
-        : "Write a note",
+    d.kind === "Project"
+      ? "Start a project"
+      : d.kind === "Conjecture"
+        ? "Propose a conjecture"
+        : d.parent
+          ? "Build on a note"
+          : "Write a note",
     '<form><label class="field">Title<input required maxlength="95" name="title" value="' +
       esc(d.title) +
       '"></label>' +
-      (d.kind === "Conjecture"
+      (["Conjecture", "Project"].includes(d.kind)
         ? '<label class="field">Field<select name="field">' +
           fields
             .map(
@@ -132,13 +130,17 @@ function editor(seed = {}) {
           (d.parent ? " · Based on #" + d.parent.slice(1) : "") +
           "</p>") +
       '<label class="field">' +
-      (d.kind === "Conjecture"
-        ? "What do you think is true? Why?"
-        : "What did you try? What happened?") +
+      (d.kind === "Project"
+        ? "What question are you investigating? Include a first task and a source."
+        : d.kind === "Conjecture"
+          ? "What do you think is true? Why?"
+          : "What did you try? What happened?") +
       '<textarea required name="body" maxlength="1400" placeholder="' +
       esc(
-        examples[d.root]?.cue ||
-          "Include a specific example. Link to sources and credit anyone who helped.",
+        d.kind === "Project"
+          ? "Explain why this question matters, what someone can try first and where to find the data or background reading."
+          : examples[d.root]?.cue ||
+              "Include a specific example. Link to sources and credit anyone who helped.",
       ) +
       '">' +
       esc(d.body) +
@@ -175,10 +177,12 @@ function editor(seed = {}) {
   };
 }
 function render(reset = true) {
-  dispose();
-  dispose = () => {};
-  const [route, id] = location.hash.slice(1).split("/");
+  const [route, id, part] = location.hash.slice(1).split("/");
   page = route || "home";
+  if (page === "create") {
+    history.replaceState(null, "", "#projects");
+    page = "projects";
+  }
   if (page === "new") {
     history.replaceState(null, "", "#conjectures");
     page = "conjectures";
@@ -189,7 +193,12 @@ function render(reset = true) {
   document.querySelectorAll("nav a").forEach((a) => {
     if (
       a.hash ===
-      "#" + (["problem", "conjectures"].includes(page) ? "explore" : page)
+      "#" +
+        (["problem", "project", "explore", "conjectures"].includes(page)
+          ? "projects"
+          : page === "field"
+            ? "fields"
+            : page)
     )
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -202,7 +211,11 @@ function render(reset = true) {
     conjectures,
     notebook,
     arena: () => arena(id),
-    problem: () => problem(find(id)),
+    projects: explore,
+    fields: directory,
+    field: () => fieldView(id),
+    project: () => projectPage(find(id), part),
+    problem: () => projectPage(find(id), part),
     explore,
   };
   main.innerHTML = Object.hasOwn(pages, page)
@@ -211,7 +224,7 @@ function render(reset = true) {
   document.title =
     "Lemma · " +
     (page === "home" ? "Open research" : $("h1")?.textContent || "Research");
-  if (page === "home") dispose = sculpture();
+  if ($("#lab")) bindLab(find(id));
   if ($("#results")) {
     results();
     $(".search input").oninput = (e) => {
@@ -228,6 +241,11 @@ function render(reset = true) {
     main.classList.add("in");
   }
   if (route === "new") editor();
+  if (route === "create")
+    editor({
+      kind: "Project",
+      f: Number.isInteger(+id) && fields[+id] ? +id : 0,
+    });
 }
 $(".mobile").onclick = (e) =>
   e.currentTarget.setAttribute(
@@ -267,9 +285,25 @@ document.addEventListener("click", async (e) => {
       if (dlg.dispatchEvent(new Event("cancel", { cancelable: true })))
         dlg.close();
       break;
-    case "demo":
+    case "capture":
+      if (labReport) editor(labReport);
+      break;
+    case "join": {
+      const joined = !state.saved.includes(id);
+      state.saved = joined
+        ? [id, ...state.saved]
+        : state.saved.filter((x) => x !== id);
+      save(joined ? "Joined in your notebook" : "Left project");
+      b.textContent = joined ? "✓ Joined" : "Join project";
+      b.classList.toggle("solid", !joined);
+      $("#membership").textContent = joined
+        ? "In your notebook. Choose Joined to leave."
+        : "Joining adds this project to your notebook on this device.";
+      break;
+    }
+
     case "answer":
-      explain(act, id, k);
+      explain(id, k);
       break;
     case "exampleNote":
       editor({
@@ -293,17 +327,6 @@ document.addEventListener("click", async (e) => {
       results();
       break;
 
-    case "save":
-      state.saved = state.saved.includes(id)
-        ? state.saved.filter((x) => x !== id)
-        : [id, ...state.saved];
-      b.textContent = state.saved.includes(id) ? "✓ Saved" : "＋ Save";
-      save(
-        state.saved.includes(id)
-          ? "Saved in your notebook"
-          : "Removed from your notebook",
-      );
-      break;
     case "copy":
       try {
         await navigator.clipboard.writeText(location.href);
@@ -318,8 +341,7 @@ document.addEventListener("click", async (e) => {
         kind: "Approach",
         f: find(id).f,
         root: id,
-        title:
-          ["Small case", "Literature survey", "Independent check"][k] || "",
+        title: act === "task" ? (tasksFor(find(id))[k] || "").slice(0, 95) : "",
       });
       break;
     case "fork":

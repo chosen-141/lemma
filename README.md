@@ -1,37 +1,34 @@
 # Lemma
 
-An open research workspace for mathematics, computer science and AI/ML.
-Find an open question, investigate a small case, submit a conjecture or build on an existing approach. Partial results and counterexamples are welcome. Credit prior work and describe any AI assistance.
+[Open Lemma](https://chosen-141.github.io/lemma/) to explore research projects in mathematics, computer science, AI/ML and astronomy. Each starter project has a question, background reading, a workspace, contribution tasks and a public notes section. Check the literature before claiming novelty. Credit earlier work and describe any AI assistance.
 
-## Start
+## Run locally
 
-Open index.html or run `python3 -m http.server 8080` in the project directory. No build, credentials or environment variables are required. The app uses relative assets and hash routes, so it works in the /lemma/ subdirectory.
+Open index.html or run `python3 -m http.server 8080` from this directory. This is a static app with relative URLs and hash navigation. There is no build step. Keep main and the GitHub Pages branch gh-pages in sync. Change the asset version in index.html on each release.
 
-## Publishing
+## Starter projects
 
-Use the public chosen-141/lemma repository with Issues enabled. Push the site files at the root of main, then select Settings → Pages → Deploy from a branch → main → / (root). Check the deployment at https://chosen-141.github.io/lemma/ and test Refresh community. Updating the repository name also requires updating the repository constant and Pages link in app.js.
+| Field | Workspaces |
+| --- | --- |
+| [Mathematics](https://chosen-141.github.io/lemma/#field/math) | Distinct subset sums, Collatz trajectories, union closure |
+| [Computer science](https://chosen-141.github.io/lemma/#field/cs) | Comparison sorting, network signatures, matrix multiplication counts |
+| [AI / ML](https://chosen-141.github.io/lemma/#field/ai) | Answer revision, length generalization, inference budgets |
+| [Astronomy](https://chosen-141.github.io/lemma/#field/astronomy) | Simulated transits, transit forecasts, orbital distances |
 
-## Research workflow
+These are starting points for investigations. The tools run locally. AI workspaces accept evaluation counts and budgets. They do not run models. Astronomy uses an illustrative, deterministic signal and simplified estimates. For observational work, check the linked archive and document the dataset, units and time standard. All landscape illustrations are AI-generated.
 
-- Problems contains nine starting questions, with references and suggested methods in data.js. Read the cited material and check current literature before claiming novelty. The AI experiments are proposed investigations.
-- Conjectures and approaches are local drafts until you choose Share draft and submit the issue on GitHub. GitHub receives the draft when you follow the prefilled link. The first line is structured metadata. Keep it intact. Anyone can read public posts.
-- Forking creates an editable note with a parent issue reference. Discussion takes place on GitHub. A reviewed label signals human review, not formal proof. Check the edit history after changes. Add the label only after reviewing the content.
-- Grid challenge ranks valid point placements for each grid size. The browser rechecks all triples by their integer determinant. Small examples are practice, not new bounds on the general problem.
-- Monthly project rotates across the index by UTC month. Work on the underlying problem persists across months.
-- Notebook saves local data in browser storage on the same origin. Export JSON to keep a copy. Other sites on the same GitHub Pages origin may access that storage. Do not store secrets.
+## Contributing
 
-## Scope
+- Join project adds a shortcut in this browser. Revisit your work in Notebook. Inputs persist while switching tabs in this session. Use Save as draft and then Save draft to store a calculation locally.
+- Start a project creates a draft. Include the question, a first task and a reference. Shared community projects get a discussion and research notes. Custom computational tools require a code contribution.
+- Share draft opens a preview. Continue to GitHub sends the draft to GitHub. Keep the metadata line and submit the prefilled issue to publish under your account. Select Refresh community to fetch new posts.
+- Build on this creates an editable note with a parent issue reference. Use GitHub comments for replies. A reviewed label indicates human review. Check the reasoning and issue history independently.
+- Notebook uses local storage shared by sites on the same origin. Avoid secrets. Export a JSON copy before clearing browser data.
 
-The app reads the latest 1,000 public issues and pull requests combined, skips pull requests and ignores unrelated issues. Anonymous GitHub API rate limits apply. Refresh after publishing. GitHub handles authentication, moderation, account attribution and comments. The site does not execute submitted code. Posts are plain text. Use links for larger artifacts. There is no paid infrastructure, hosted inference, or server-side proof checker.
+## Implementation
+
+The templates and field registry are in projects.js. Starter data, examples and computations are in data.js, guide.js, projects.js and labs.js. Preserve field indexes and stable IDs when editing. Monthly focus rotates on a UTC calendar. Old problem links and archived boards remain accessible. app.js manages routing, drafts and interaction. pages.js renders the catalog and notebook. community.js reads up to 1,000 recent public GitHub issues and pull requests combined and ignores pull requests and unrelated issues. Anonymous API rate limits apply. GitHub handles authentication and moderation.
 
 ## Tests
 
-Install Python Playwright and its Chromium browser, then run `python3 tests/browser.py` from the repository root. Optionally set CHROMIUM_PATH to the Chrome executable. Tests stub GitHub requests, never submit issues, and exercise responsive layout, validation, drafts, forks and offline behavior.
-
-## Interface structure
-
-The home page offers a short guided example or direct access to the problem list. Each of the nine starter problems has a plain-language introduction, an interactive example and a separate technical question. A correct example never counts as a research result.
-
-The site uses deferred scripts in dependency order to support local files and GitHub Pages without a bundler. The index loads the animation, starter data, guided examples, page templates, grid checker and community integration before app.js starts routing. Keep the stable problem IDs in data.js and guide.js in sync. Existing hash links, notebook data and the GitHub issue format remain compatible.
-
-Run the browser suite before release. The tests cover all nine examples, mobile navigation, preserving a selected example on refresh, conflict lines, hints and the GitHub publication handoff. Bump the asset versions in index.html when releasing a change.
+Install Python Playwright and Chromium, then run `python3 tests/browser.py`. Optionally point CHROMIUM_PATH to a browser executable. The suite stubs GitHub, checks all twelve workspaces, verifies the issue handoff without posting, and exercises small screens and GitHub outages.
